@@ -1,0 +1,24 @@
+// Règles fictives du banc : ce qu'un module de règles enregistre auprès du système.
+/* global Hooks, cosmereRPG */
+const source = 'cvp-e2e-rules';
+
+Hooks.once('init', () => {
+  const { api } = cosmereRPG;
+  api.registerPathType({ source, id: 'radiant', label: 'Radiant' });
+  api.registerPowerType({ source, id: 'surge', label: 'Surge', plural: 'Surges' });
+  for (const [id, label] of [
+    ['lampcraft', 'Lampcraft'],
+    ['wickbinding', 'Wickbinding'],
+  ]) {
+    api.registerSkill({ source, id, label, attribute: 'pre', core: false });
+  }
+  api.registerActionListSection({
+    source,
+    id: 'test-light',
+    sortOrder: 50,
+    label: 'Stormlight Actions',
+    itemTypeLabel: 'Stormlight Action',
+    default: false,
+    filter: (item) => item.isAction() && item.getFlag(source, 'light') === true,
+  });
+});

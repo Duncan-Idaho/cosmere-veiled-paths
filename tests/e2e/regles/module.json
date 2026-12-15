@@ -1,0 +1,8 @@
+{
+  "id": "cvp-e2e-rules",
+  "title": "Veiled Paths e2e rules",
+  "description": "Fictional rules for the Veiled Paths test bench.",
+  "version": "0.0.0",
+  "compatibility": { "minimum": "13" },
+  "esmodules": ["regles.js"]
+}

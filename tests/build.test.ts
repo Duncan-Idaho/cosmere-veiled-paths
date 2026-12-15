@@ -33,6 +33,7 @@ describe('module construit', () => {
     const hooks = new Map<string, () => void>();
     vi.stubGlobal('Hooks', {
       once: (name: string, callback: () => void) => hooks.set(name, callback),
+      on: (name: string, callback: () => void) => hooks.set(name, callback),
     });
     await import(pathToFileURL(join(outDir, 'cosmere-veiled-paths.js')).href);
     expect(hooks.has('init')).toBe(true);
