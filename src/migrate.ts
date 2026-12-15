@@ -1,5 +1,5 @@
 import { MODULE_ID } from './constants';
-import type { SheetActor, SheetItem } from './documents';
+import { allItems, type SheetActor, type SheetItem } from './documents';
 import {
   LEGACY_KEY,
   LEGACY_SCOPE,
@@ -19,9 +19,13 @@ export type MigratableActor = SheetActor & { items: Iterable<MigratableItem> };
 
 const flagOf = (item: MigratableItem): unknown => item._source.flags?.[LEGACY_SCOPE]?.[LEGACY_KEY];
 
-/** Les items du personnage que la macro a marqués. */
+/** Les items du personnage, et les actions que ses items portent. */
+const everyItem = (actor: MigratableActor): MigratableItem[] =>
+  [...allItems(actor.items)] as MigratableItem[];
+
+/** Les items du personnage que la macro a marqués, actions portées comprises. */
 export const legacyItems = (actor: MigratableActor): MigratableItem[] =>
-  [...actor.items].filter((item) => flagOf(item) !== undefined && flagOf(item) !== null);
+  everyItem(actor).filter((item) => flagOf(item) !== undefined && flagOf(item) !== null);
 
 const legacyView = (item: MigratableItem): LegacyItem => ({
   id: item.id,
@@ -37,7 +41,7 @@ const legacyView = (item: MigratableItem): LegacyItem => ({
 });
 
 export const planFor = (actor: MigratableActor): Plan =>
-  planMigration([...actor.items].map(legacyView), readWords(), readVeils(actor));
+  planMigration(everyItem(actor).map(legacyView), readWords(), readVeils(actor));
 
 /**
  * Reprend les items caviardés d'un personnage. Les voiles s'enregistrent d'abord (le joueur n'en voit que moins),
@@ -49,7 +53,7 @@ export async function migrateActor(actor: MigratableActor): Promise<Plan> {
   if (plan.lowered.length) {
     await actor.update({ flags: { [MODULE_ID]: { [VEILS_FLAG]: plan.veils } } });
   }
-  const items = new Map([...actor.items].map((item) => [item.id, item]));
+  const items = new Map(everyItem(actor).map((item) => [item.id, item]));
   for (const entry of plan.migrated) {
     await items.get(entry.id)!.update({
       name: entry.original,

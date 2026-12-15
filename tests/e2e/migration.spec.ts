@@ -259,3 +259,124 @@ test('une migration interrompue se reprend', async ({ gm, player }) => {
   await migrate(gm);
   await expectMigrated(gm, player, hero.uuid, ids);
 });
+
+// Actions portées par un item (#20) : mêmes règles que les items du personnage.
+const CARRIED = [
+  {
+    id: 'carrDouble000001',
+    name: 'Dazzle the Moth',
+    revele: false,
+    blocks: 2,
+    text: '<p>Burn Stormlight to dazzle a moth.</p>',
+  },
+  {
+    id: 'carrPlain0000001',
+    name: 'Plain Lantern Swing',
+    revele: true,
+    blocks: 2,
+    text: '<p>Swing the lantern.</p>',
+  },
+  {
+    id: 'carrBroken000001',
+    name: 'Hidden Lantern Trick',
+    revele: false,
+    blocks: 1,
+    text: '<p>Nobody should know.</p>',
+  },
+] as const;
+
+test('une action portée et caviardée est migrée ; relancer ne change rien', async ({
+  gm,
+  player,
+}) => {
+  const hero = await resetHeroes(gm, []);
+  const carried = CARRIED.map(({ id, name, revele, blocks, text }) => {
+    const hidden = secret(revele ? NEUTRAL_TEXT : text);
+    const shown = secret(revele ? text : NEUTRAL_TEXT, true);
+    return {
+      _id: id,
+      name: `Action ${id.slice(4, 8)}`,
+      type: 'action',
+      img: 'icons/svg/light.svg',
+      system: {
+        id: `carried-${id}`,
+        description: { value: blocks === 1 ? hidden : hidden + shown },
+      },
+      flags: { world: { caviarde: { nom: name, neutre: `Action ${id.slice(4, 8)}`, revele } } },
+    };
+  });
+  await gm.evaluate(
+    async ({ uuid, carried }) => {
+      const actor = await fromUuid(uuid);
+      await actor.createEmbeddedDocuments('Item', [
+        { name: 'Carrier', type: 'talent', system: { id: 'carrier' }, items: carried },
+      ]);
+    },
+    { uuid: hero.uuid, carried },
+  );
+
+  const stored = (page: Page) =>
+    page.evaluate(
+      async ({ uuid, ids }) => {
+        const actor = await fromUuid(uuid);
+        const world: any = await new Promise((resolve) => game.socket.emit('world', resolve));
+        const base = world.actors.find(({ _id }: any) => _id === actor.id).items[0].items;
+        const client = actor.items.contents[0].toObject().items;
+        const pick = (list: any[]) =>
+          Object.fromEntries(
+            ids.map((id: string) => {
+              const item = list.find(({ _id }: any) => _id === id);
+              return [
+                id,
+                {
+                  name: item.name,
+                  text: item.system.description.value,
+                  flag: item.flags?.world?.caviarde,
+                },
+              ];
+            }),
+          );
+        return { base: pick(base), client: pick(client) };
+      },
+      { uuid: hero.uuid, ids: CARRIED.map(({ id }) => id) },
+    );
+
+  const content = await migrate(gm);
+  expect(content).toContain('Dazzle the Moth');
+  expect(content).toContain('Hidden Lantern Trick');
+  for (const view of Object.values(await stored(gm))) {
+    expect(view[CARRIED[0].id]).toEqual({
+      name: 'Dazzle the Moth',
+      text: CARRIED[0].text,
+      flag: undefined,
+    });
+    expect(view[CARRIED[1].id]).toEqual({
+      name: 'Plain Lantern Swing',
+      text: CARRIED[1].text,
+      flag: undefined,
+    });
+    // Le doute : l'action reste telle quelle, et signalée.
+    expect(view[CARRIED[2].id]!.flag).toBeDefined();
+    expect(view[CARRIED[2].id]!.name).toBe(`Action ${CARRIED[2].id.slice(4, 8)}`);
+  }
+  // Le joueur ne lit pas l'original de l'action voilée.
+  await expect
+    .poll(async () =>
+      JSON.stringify(
+        await player.evaluate(async (uuid) => {
+          const actor = await fromUuid(uuid);
+          return actor.items.contents[0].items.map((i: any) => [
+            i.name,
+            i.system.description.value,
+          ]);
+        }, hero.uuid),
+      ),
+    )
+    .not.toMatch(SENSITIVE);
+
+  const snapshot = await readItems(gm, hero.uuid);
+  const before = await stored(gm);
+  await migrate(gm);
+  expect(await readItems(gm, hero.uuid)).toEqual(snapshot);
+  expect(await stored(gm)).toEqual(before);
+});

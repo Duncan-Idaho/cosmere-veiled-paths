@@ -90,8 +90,12 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`. Les points marqués
   `radiant` sont tous levés, `lore` pouvant être l'un ou l'autre (étapes 3 et 4 ouvrent, 1 et 2 ferment ; un seul de ces
   trois voiles rebaissé referme). Le module retire `talentTree` du contexte de la fiche de Path (`_prepareContext`
   enveloppé à `ready`), ignore `onTabChange`, et remplace le paragraphe du système par `CVP.Neutral.Tree`. ✔ Aucune
-  donnée d'item n'est touchée (`providesTalent` et les règles lisent toujours l'arbre). Seule la fiche de Path affiche
-  l'arbre dans le système ; les fiches de pouvoir, de talent-tree et les embeds de journal ne sont pas couverts.
+  donnée d'item n'est touchée (`providesTalent` et les règles lisent toujours l'arbre). **Pouvoir (#20)** : la fiche de pouvoir
+  a le même onglet Talents (`TalentsTabMixin`) : même règle, pour un pouvoir qui relève d'un voile (une surge) ; un pouvoir
+  sans voile garde son arbre. ✔ Constaté avant correctif : l'arbre et les textes d'origine s'ouvraient au joueur. Le
+  lien vers la fiche `talent-tree` (onglet Détails, `app-item-details-talents-provider`) est retiré tant que l'arbre est
+  fermé : sans lui, le joueur n'atteint pas cette fiche depuis son personnage. Les fiches de talent-tree ouvertes par un
+  autre chemin (compendium visible, lien de journal) et les embeds de journal ne sont pas couverts.
 - ✔ Le système cache le titre des fenêtres de classe `sheet` : une fiche qui en a besoin le réaffiche en CSS.
 - ✔ Un changement de réglage ne prépare rien à nouveau : le client du joueur appelle `actor.reset()`, qui prépare aussi ses
   items.
@@ -129,11 +133,21 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`. Les points marqués
   stocké n'est jamais lu ni modifié ; une carte du joueur, enregistrée neutre, montre l'original après la révélation.
   Au changement de voile, les cartes de l'acteur sont rendues à nouveau (`ui.chat.updateMessage`).
 - ✔ Fenêtres de dialogue (`DialogV2` et classes en `…Dialog`, hors fiches) : filet au rendu du joueur, avec les voiles
-  baissés de ses personnages. Non essayé : les fenêtres de jet du système (`RollConfigurationDialog`…), couvertes par la
-  même règle de nom de classe.
+  baissés de ses personnages. ✔ Essayé (#20, geste réel du joueur) sur les fenêtres de jet du système
+  (`RollConfigurationDialog` par une compétence, `AttackConfigurationDialog` par l'action d'une arme) : titre et contenu
+  neutres à l'étape 1, même formule que chez le MJ, original une fois révélé. Le titre d'attaque prend `item.name`, déjà
+  neutre dans les données préparées.
 - HUD : le système n'en a pas (le suivi de combat n'affiche que des noms de combattants). Argon
   (`enhancedcombathud-cosmere-rpg`) lit `item.name` et `item.system.description` de l'acteur, donc les données préparées :
   neutre sans code du module (lu dans son code, non essayé en jeu).
+
+## Migration des personnages caviardés (#10, #20)
+
+- Les items marqués par la macro (`flags.world.caviarde`) se migrent depuis le panneau du MJ (`src/migrate.ts`,
+  `src/migration.ts`) : voiles baissés d'abord, puis un item par écriture qui retire aussi son drapeau ; relancée, elle ne
+  change rien. Les **actions portées** par un item (pouvoir, talent, arme) sont lues et migrées de même (`allItems`) ;
+  ✔ elles s'écrivent par `update` de l'action portée. Cas de doute (drapeau illisible, blocs secrets ambigus, aucun voile ne
+  couvre l'item) : laissés tels quels et signalés au MJ.
 
 ## Contenu sous licence
 

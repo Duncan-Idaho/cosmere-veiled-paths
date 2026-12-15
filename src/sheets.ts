@@ -75,8 +75,12 @@ export function markSections(
   }
 }
 
-/** Onglet Talents d'un Path dont l'arbre est fermé : le système n'y met qu'un paragraphe, on y écrit le texte neutre. */
+/**
+ * Fiche dont l'arbre est fermé : le système ne met dans l'onglet Talents qu'un paragraphe, on y écrit le texte neutre.
+ * L'onglet Détails porte un lien vers la fiche de l'arbre, qui montre l'original : on le retire.
+ */
 export function neutraliseTreeTab(element: HTMLElement, text: string): void {
+  element.querySelector('app-item-details-talents-provider')?.remove();
   const tab = element.querySelector('.tab[data-tab="talents"]');
   if (!tab) return;
   tab.replaceChildren(Object.assign(document.createElement('p'), { textContent: text }));
