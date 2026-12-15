@@ -6,9 +6,13 @@ import type { Flagged } from './veils';
 export interface Sheet {
   document: unknown;
   title: string;
+  /** Éditeur de description ouvert dans la fiche d'un item (système). */
+  updatingDescription?: boolean;
+  proseDescHtml?: string;
   render(options?: object): unknown;
 }
 export type SheetItem = VeilableItem & {
+  id: string;
   uuid: string;
   apps: Record<string, Sheet>;
   items?: Iterable<SheetItem>;

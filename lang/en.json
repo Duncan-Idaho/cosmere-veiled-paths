@@ -7,6 +7,10 @@
       "Label": "Unfamiliar",
       "Tree": "You cannot make sense of this yet."
     },
+    "Veiled": {
+      "Item": "Veiled: the player sees a neutral name, image and description for this item.",
+      "Section": "Veiled: the player sees a neutral title here."
+    },
     "Stages": {
       "1": "First steps",
       "2": "Surges",

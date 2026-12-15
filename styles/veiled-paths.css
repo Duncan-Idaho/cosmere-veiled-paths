@@ -44,3 +44,10 @@
 .application.sheet.cvp-panel:not(.minimized) > .window-header .window-title {
   visibility: visible;
 }
+
+/* Repère du MJ : ce que le joueur voit autrement. */
+.cvp-veiled {
+  margin-inline-start: 0.4em;
+  opacity: 0.7;
+  font-size: 0.85em;
+}

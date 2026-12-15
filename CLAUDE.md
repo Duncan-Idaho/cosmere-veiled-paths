@@ -96,6 +96,17 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`. Les points marqués
 - ✔ Un changement de réglage ne prépare rien à nouveau : le client du joueur appelle `actor.reset()`, qui prépare aussi ses
   items.
 
+## Affichage du joueur (#6)
+
+- Dernier filet au rendu des fiches (`neutraliseLabels`) : texte, infobulles, titres et champs qui contiennent un mot d'un
+  voile baissé deviennent « Unfamiliar » ; un champ touché est désactivé (non envoyé avec le formulaire).
+- ✔ Les infobulles des conditions (`data-tooltip`, HTML tiré d'un journal du système) contiennent « Radiant » : le filet
+  les couvre. Identifiant (`system.id`) et onglet Events d'une fiche d'item voilée sont couverts de même.
+- ✔ L'éditeur de description ouvert garde l'original : le module remet `updatingDescription` à faux avant le rendu.
+- Le MJ voit un repère `cvp-veiled` sur les lignes, titres de sections et fiches d'items que le joueur voit neutres.
+- Non résolu : un module de règles dont le filtre de section lit `item.name` voit le nom neutre (l'item change de section
+  chez le joueur) ; le module ne peut pas servir deux noms.
+
 ## Contenu sous licence
 
 Ce dépôt est public et MIT : ni texte, ni image, ni capture des livres ou des modules payants. Le module lit ce contenu en
