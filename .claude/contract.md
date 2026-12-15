@@ -30,7 +30,7 @@ La session fusionne sa PR par `gh pr merge --auto` ; si GitHub refuse `--auto`, 
 
 ## Fermeture
 
-La session ferme l'issue quand sa PR est fusionnée et la CI verte. Les issues `close:human` restent ouvertes.
+La session ferme l'issue quand sa PR est fusionnée et la CI verte. Une issue dont le champ `Fermeture` vaut `humain` reste ouverte. Statut et champs natifs de GitHub (`Attente`, `Modele`, `Priority`, `Fermeture`), jamais de label d'état.
 
 ## Quand solliciter l'humain
 
