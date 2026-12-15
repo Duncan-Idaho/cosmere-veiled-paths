@@ -3,12 +3,25 @@ import { allItems, type Sheet, type SheetActor, type SheetItem } from './documen
 import { VeilPanel } from './panel';
 import { proposeNextStage, type Goal } from './proposal';
 import { readWords, registerWords } from './settings';
-import { lockItemSheet, markSections, markVeiled, neutraliseLabels } from './sheets';
-import { dropVeiledChanges, isCovered, veilPrepared, type VeilableItem } from './veil';
+import {
+  lockItemSheet,
+  markSections,
+  markVeiled,
+  neutraliseLabels,
+  neutraliseTreeTab,
+} from './sheets';
+import {
+  dropVeiledChanges,
+  isCovered,
+  isTreeClosed,
+  veilPrepared,
+  type VeilableItem,
+} from './veil';
 import { readVeils, VEILS, wordVeils, type Flagged } from './veils';
 
 const isGM = () => game.user?.isGM ?? true;
 const veiled = (item: VeilableItem) => !isGM() && isCovered(item, readWords());
+const treeClosed = (item: VeilableItem) => !isGM() && isTreeClosed(item, readWords());
 const neutral = (key: string) => game.i18n!.localize(`CVP.Neutral.${key}`);
 const text = (key: string) => game.i18n!.localize(`CVP.${key}`);
 
@@ -72,6 +85,38 @@ Hooks.once('i18nInit', () => {
   };
 });
 
+// L'onglet Talents d'un Path lit l'arbre par `fromUuid`, hors de l'acteur : on lui retire l'arbre tant qu'il est fermé.
+// Les fiches de Path sont enregistrées par le système à `init` ; à `ready`, elles le sont toutes.
+interface TalentsSheet {
+  item: VeilableItem;
+  tab: string;
+  onTabChange(): Promise<void>;
+  _prepareContext(options: object): Promise<Record<string, unknown>>;
+}
+Hooks.once('ready', () => {
+  const sheets = CONFIG.Item.sheetClasses as unknown as Record<
+    string,
+    Record<string, { cls: { prototype: TalentsSheet } }>
+  >;
+  const patched = new Set<unknown>();
+  for (const { cls } of Object.values(sheets.path ?? {})) {
+    const prototype = cls.prototype;
+    if (patched.has(prototype)) continue;
+    patched.add(prototype);
+    const prepareContext = prototype._prepareContext;
+    prototype._prepareContext = async function (options) {
+      const context = await prepareContext.call(this, options);
+      if (treeClosed(this.item)) context.talentTree = undefined;
+      return context;
+    };
+    // Sans arbre, le système n'a ni taille à donner à la fiche ni vue à dimensionner.
+    const onTabChange = prototype.onTabChange;
+    prototype.onTabChange = function () {
+      return treeClosed(this.item) ? Promise.resolve() : onTabChange.call(this);
+    };
+  }
+});
+
 Hooks.on('updateActor', (actor: unknown, changes: object) => {
   if (!foundry.utils.hasProperty(changes, `flags.${MODULE_ID}`)) return;
   renderItemSheets(actor as SheetActor);
@@ -98,14 +143,24 @@ on('getHeaderControlsActorSheetV2', ({ document }: Sheet, controls: object[]) =>
   });
 });
 
-on('renderItemSheetV2', ({ document }: Sheet, element: HTMLElement) => {
-  const item = document as SheetItem;
+const closedTrees = new WeakMap<object, boolean>();
+
+on('renderItemSheetV2', (sheet: Sheet & Partial<TalentsSheet>, element: HTMLElement) => {
+  const item = sheet.document as SheetItem;
   if (veiled(item)) {
     lockItemSheet(element);
     if (item.actor) neutraliseLabels(element, neutral('Label'), sensitiveFor(item.actor));
   } else if (isGM() && isCovered(item, readWords())) {
     markVeiled(element.querySelector('.sheet-header') ?? element, text('Veiled.Item'));
   }
+  if (item.type !== 'path') return;
+  const closed = treeClosed(item);
+  if (closed) neutraliseTreeTab(element, neutral('Tree'));
+  // L'arbre rouvert sur l'onglet affiché : le système ne dimensionne la vue qu'au changement d'onglet.
+  if (closedTrees.get(sheet) && !closed && sheet.tab === 'talents') {
+    setTimeout(() => void sheet.onTabChange?.());
+  }
+  closedTrees.set(sheet, closed);
 });
 
 on('renderActorSheetV2', ({ document }: Sheet, element: HTMLElement) => {

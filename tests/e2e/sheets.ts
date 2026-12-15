@@ -84,6 +84,19 @@ export async function setVeiled(gm: Page, uuid: string, veiled: boolean): Promis
   );
 }
 
+/** Règle les quatre voiles un par un, par le drapeau ; `lowered` : ceux qui sont baissés. */
+export async function setVeils(gm: Page, uuid: string, lowered: string[]): Promise<void> {
+  await gm.evaluate(
+    async ({ uuid, lowered, id }) => {
+      const state = Object.fromEntries(
+        ['stormlight', 'spren', 'radiant', 'lore'].map((veil) => [veil, lowered.includes(veil)]),
+      );
+      await (await fromUuid(uuid)).setFlag(id, 'veils', state);
+    },
+    { uuid, lowered, id: MODULE_ID },
+  );
+}
+
 /** Les items tels que le client les tient (`_source`) et tels que le serveur les donne à un nouvel arrivant. */
 export async function readItems(page: Page, uuid: string): Promise<{ client: any[]; base: any[] }> {
   return page.evaluate(async (uuid) => {

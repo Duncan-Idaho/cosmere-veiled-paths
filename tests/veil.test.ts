@@ -3,6 +3,7 @@ import { MODULE_ID } from '../src/constants';
 import {
   dropVeiledChanges,
   isCovered,
+  isTreeClosed,
   itemVeils,
   veilPrepared,
   type VeilableItem,
@@ -89,5 +90,27 @@ describe('item neutre', () => {
     const changes = { name: 'x', img: 'x', system: { level: 2, description: { value: 'x' } } };
     dropVeiledChanges(changes);
     expect(changes).toEqual({ system: { level: 2 } });
+  });
+});
+
+describe('arbre de talents d’un Path', () => {
+  const path = (veils: VeilState, subtype = 'radiant') =>
+    item('Order', '', { type: 'path', subtype, veils });
+
+  it('fermé avant l’étape 3, ouvert ensuite', () => {
+    expect(isTreeClosed(path(stageVeils(1)), words)).toBe(true);
+    expect(isTreeClosed(path(stageVeils(2)), words)).toBe(true);
+    expect(isTreeClosed(path(stageVeils(3)), words)).toBe(false);
+    expect(isTreeClosed(path(stageVeils(4)), words)).toBe(false);
+  });
+
+  it('suit chaque voile quand ils sont réglés un par un', () => {
+    expect(isTreeClosed(path({ ...stageVeils(4), spren: true }), words)).toBe(true);
+  });
+
+  it('ne touche ni les Paths héroïques, ni les autres items, ni un item hors personnage', () => {
+    expect(isTreeClosed(path(stageVeils(1), 'heroic'), words)).toBe(false);
+    expect(isTreeClosed(item('Order', '', { type: 'power', subtype: 'surge' }), words)).toBe(false);
+    expect(isTreeClosed({ ...path(stageVeils(1)), actor: null }, words)).toBe(false);
   });
 });

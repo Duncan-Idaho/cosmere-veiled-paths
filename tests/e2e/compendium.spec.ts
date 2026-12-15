@@ -1,8 +1,8 @@
 // Obtention des surges et arbre de talents, compendium visible puis masqué aux joueurs (#4).
-import { ITEMS, NEUTRAL_NAME, PACK } from './content';
+import { ITEMS, PACK } from './content';
 import { expect, test } from './fixtures';
 import { resetHeroes, setPackVisible, type Hero } from './seed';
-import { completeGoal, itemSheet, openActor, powers, setVeiled, showTab } from './sheets';
+import { completeGoal, itemSheet, openActor, powers, setVeiled, setVeils, showTab } from './sheets';
 
 const SURGES = [ITEMS.lampcraft.name, ITEMS.wickbinding.name];
 
@@ -41,7 +41,9 @@ for (const visible of [true, false]) {
       await expect.poll(() => powers(player, hero.uuid)).toEqual(SURGES);
     });
 
-    test('arbre de talents : ouverture, survol, obtention', async ({ player }) => {
+    test('arbre de talents (étape 3) : ouverture, survol, obtention', async ({ gm, player }) => {
+      // Avant l'étape 3 l'arbre est fermé (`tree.spec.ts`) : on l'essaie à l'étape 3.
+      await setVeils(gm, hero.uuid, ['lore']);
       const sheet = await openActor(player);
       await sheet.locator('.path .title').click();
       const path = itemSheet(player, hero.items.path);
@@ -60,7 +62,6 @@ for (const visible of [true, false]) {
         await player.mouse.move(5, 5);
         const { x, y } = await spark();
         await player.mouse.move(x, y, { steps: 4 });
-        // Limite constatée : l'arbre lit l'item d'origine, hors de l'acteur ; il faut le fermer (#7).
         await expect(tooltip).toContainText(ITEMS.spark.name, { timeout: 1_500 });
       }).toPass({ timeout: 30_000 });
       await expect(tooltip).toContainText(ITEMS.spark.description);
@@ -75,7 +76,7 @@ for (const visible of [true, false]) {
               .map((item: any) => [item.name, item._source.name]),
           hero.uuid,
         );
-      await expect.poll(talents).toEqual([[NEUTRAL_NAME, ITEMS.spark.name]]);
+      await expect.poll(talents).toEqual([[ITEMS.spark.name, ITEMS.spark.name]]);
     });
   });
 }
