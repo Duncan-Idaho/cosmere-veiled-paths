@@ -85,6 +85,13 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`. Les points marqués
   types ; les autres viennent des modules de règles.
 - À l'achèvement d'un goal qui donne des items, l'étape suivante est proposée au seul `game.users.activeGM`. Aucun MJ
   connecté : pas de proposition, ni plus tard.
+- **Arbre de talents (#7)** : fermé au joueur quand `isTreeOpen` est faux, pour un Path qui relève d'un voile
+  (`isTreeClosed`) ; les autres Paths ne changent pas. « L'étape 3 est atteinte » se lit : `stormlight`, `spren` et
+  `radiant` sont tous levés, `lore` pouvant être l'un ou l'autre (étapes 3 et 4 ouvrent, 1 et 2 ferment ; un seul de ces
+  trois voiles rebaissé referme). Le module retire `talentTree` du contexte de la fiche de Path (`_prepareContext`
+  enveloppé à `ready`), ignore `onTabChange`, et remplace le paragraphe du système par `CVP.Neutral.Tree`. ✔ Aucune
+  donnée d'item n'est touchée (`providesTalent` et les règles lisent toujours l'arbre). Seule la fiche de Path affiche
+  l'arbre dans le système ; les fiches de pouvoir, de talent-tree et les embeds de journal ne sont pas couverts.
 - ✔ Le système cache le titre des fenêtres de classe `sheet` : une fiche qui en a besoin le réaffiche en CSS.
 - ✔ Un changement de réglage ne prépare rien à nouveau : le client du joueur appelle `actor.reset()`, qui prépare aussi ses
   items.

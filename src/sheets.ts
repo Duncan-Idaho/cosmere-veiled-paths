@@ -23,3 +23,10 @@ export function neutraliseLabels(
     if (isSensitive(control.dataset.tooltip)) control.dataset.tooltip = label;
   }
 }
+
+/** Onglet Talents d'un Path dont l'arbre est fermé : le système n'y met qu'un paragraphe, on y écrit le texte neutre. */
+export function neutraliseTreeTab(element: HTMLElement, text: string): void {
+  const tab = element.querySelector('.tab[data-tab="talents"]');
+  if (!tab) return;
+  tab.replaceChildren(Object.assign(document.createElement('p'), { textContent: text }));
+}

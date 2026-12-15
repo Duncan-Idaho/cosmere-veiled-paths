@@ -1,4 +1,12 @@
-import { readVeils, VEILS, wordVeils, type Flagged, type Veil, type Words } from './veils';
+import {
+  isTreeOpen,
+  readVeils,
+  VEILS,
+  wordVeils,
+  type Flagged,
+  type Veil,
+  type Words,
+} from './veils';
 
 const DESCRIPTIONS = ['value', 'short', 'chat'] as const;
 
@@ -36,6 +44,15 @@ export function isCovered(item: VeilableItem, words: Words): boolean {
   if (!item.actor) return false;
   const state = readVeils(item.actor);
   return VEILS.some((veil) => state[veil]) && itemVeils(item, words).some((veil) => state[veil]);
+}
+
+/**
+ * L'arbre de talents d'un Path est fermé au joueur tant que l'étape 3 n'est pas atteinte (`isTreeOpen`).
+ * Seuls les Paths qui relèvent d'un voile sont concernés : les autres arbres ne changent pas.
+ */
+export function isTreeClosed(item: VeilableItem, words: Words): boolean {
+  if (item.type !== 'path' || !item.actor) return false;
+  return !isTreeOpen(readVeils(item.actor)) && itemVeils(item, words).length > 0;
 }
 
 /** Remplace les textes préparés. À appeler après la préparation du système, qui tire `system.id` du nom. */
