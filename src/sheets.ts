@@ -81,3 +81,20 @@ export function neutraliseTreeTab(element: HTMLElement, text: string): void {
   if (!tab) return;
   tab.replaceChildren(Object.assign(document.createElement('p'), { textContent: text }));
 }
+
+/**
+ * Carte de chat d'une action : elle enregistre le texte de son auteur (neutre si c'est un joueur). On reprend nom et
+ * description de l'item tel que ce client le prépare, neutre ou original selon les voiles. Rien n'est enregistré.
+ * Les nœuds de la section restent en place : le système y a posé ses gestionnaires.
+ */
+export function refreshCard(element: HTMLElement, html: string): void {
+  const section = element.querySelector('.chat-card-section.description');
+  if (!section) return;
+  const fresh = document.createElement('template');
+  fresh.innerHTML = html;
+  for (const selector of ['.summary .name-stacked', '.details .wrapper']) {
+    const target = section.querySelector(selector);
+    const source = fresh.content.querySelector(selector);
+    if (target && source) target.innerHTML = source.innerHTML;
+  }
+}

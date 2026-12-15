@@ -7,6 +7,7 @@ import {
   lockItemSheet,
   markSections,
   markVeiled,
+  refreshCard,
   neutraliseLabels,
   neutraliseTreeTab,
 } from './sheets';
@@ -61,6 +62,56 @@ function onWordsChanged(): void {
     actor.reset();
     actor.render();
     renderItemSheets(actor);
+  }
+}
+
+/** Voiles baissés de l'un des personnages du joueur : ce que le joueur ne doit pas lire dans une fenêtre sans acteur. */
+function sensitiveForUser(): (text: string | null | undefined) => boolean {
+  const words = readWords();
+  const lowered = new Set<string>();
+  for (const actor of game.actors as unknown as Iterable<SheetActor>) {
+    if (!(actor as unknown as { isOwner: boolean }).isOwner) continue;
+    const state = readVeils(actor);
+    for (const veil of VEILS) if (state[veil]) lowered.add(veil);
+  }
+  return (value) => wordVeils(value, words).some((veil) => lowered.has(veil));
+}
+
+interface Message {
+  speakerActor: SheetActor | null;
+  getFlag(scope: string, key: string): unknown;
+  renderHTML(options?: object): Promise<HTMLElement>;
+}
+
+// Les cartes enregistrent le texte de leur auteur : le joueur voit le neutre à l'affichage, quel que soit l'auteur.
+// Le hook `renderChatMessageHTML` passe avant l'enrichissement du système, qui remplace l'en-tête et le contenu.
+Hooks.once('ready', () => {
+  const prototype = CONFIG.ChatMessage.documentClass.prototype as unknown as Message;
+  const render = prototype.renderHTML;
+  prototype.renderHTML = async function (options) {
+    const html = await render.call(this, options);
+    const actor = this.speakerActor;
+    const id = this.getFlag('cosmere-rpg', 'message.item') as string | undefined;
+    const item = id
+      ? [...(actor?.items ?? [])].find((candidate) => id === candidate.id || id === candidate.uuid)
+      : undefined;
+    const describe = (item as { getDescriptionHTML?: () => Promise<string> } | undefined)
+      ?.getDescriptionHTML;
+    if (item && describe) refreshCard(html, await describe.call(item));
+    if (isGM()) return html;
+    const sensitive = actor ? sensitiveFor(actor) : sensitiveForUser();
+    neutraliseLabels(html, neutral('Label'), sensitive);
+    return html;
+  };
+});
+
+/** Les cartes déjà affichées suivent l'état des voiles. */
+function renderChatCards(actor: SheetActor): void {
+  for (const message of game.messages as unknown as Iterable<Message>) {
+    if (message.speakerActor === actor)
+      void (ui.chat as unknown as { updateMessage(message: Message): unknown }).updateMessage(
+        message,
+      );
   }
 }
 
@@ -120,6 +171,7 @@ Hooks.once('ready', () => {
 Hooks.on('updateActor', (actor: unknown, changes: object) => {
   if (!foundry.utils.hasProperty(changes, `flags.${MODULE_ID}`)) return;
   renderItemSheets(actor as SheetActor);
+  if (!isGM()) renderChatCards(actor as SheetActor);
 });
 
 Hooks.on('preUpdateItem', (item: unknown, changes: object) => {
@@ -129,6 +181,14 @@ Hooks.on('preUpdateItem', (item: unknown, changes: object) => {
 // Hooks du système et de ApplicationV2, absents des types de Foundry.
 type AnyHook = (name: string, callback: (...args: never[]) => void) => void;
 const on = Hooks.on.bind(Hooks) as unknown as AnyHook;
+
+// Fenêtres de jet et de dialogue : le titre et le contenu qui nomment ce qu'un voile cache.
+on('renderApplicationV2', (app: Sheet & { element: HTMLElement }, element: HTMLElement) => {
+  if (isGM() || app instanceof foundry.applications.api.DocumentSheetV2) return;
+  if (!/Dialog$/.test(app.constructor.name) && !(app instanceof foundry.applications.api.DialogV2))
+    return;
+  neutraliseLabels(element, neutral('Label'), sensitiveForUser());
+});
 
 on('cosmere-rpg.completeGoal', (goal: Goal) => void proposeNextStage(goal));
 

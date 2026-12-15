@@ -107,6 +107,21 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`. Les points marqués
 - Non résolu : un module de règles dont le filtre de section lit `item.name` voit le nom neutre (l'item change de section
   chez le joueur) ; le module ne peut pas servir deux noms.
 
+## Cartes de chat, dialogues et HUD (#8)
+
+- ✔ Une carte d'action (`message.item`, uuid ou id d'un item de l'acteur qui parle) enregistre le texte de son auteur. Le
+  module enveloppe `renderHTML` de la classe de message (posé à `ready` : le hook `renderChatMessageHTML` passe avant
+  l'enrichissement du système) : il reprend nom et description de l'item tel que ce client le prépare
+  (`getDescriptionHTML`), neutre ou original selon les voiles, puis applique le filet à la carte du joueur. Le texte
+  stocké n'est jamais lu ni modifié ; une carte du joueur, enregistrée neutre, montre l'original après la révélation.
+  Au changement de voile, les cartes de l'acteur sont rendues à nouveau (`ui.chat.updateMessage`).
+- ✔ Fenêtres de dialogue (`DialogV2` et classes en `…Dialog`, hors fiches) : filet au rendu du joueur, avec les voiles
+  baissés de ses personnages. Non essayé : les fenêtres de jet du système (`RollConfigurationDialog`…), couvertes par la
+  même règle de nom de classe.
+- HUD : le système n'en a pas (le suivi de combat n'affiche que des noms de combattants). Argon
+  (`enhancedcombathud-cosmere-rpg`) lit `item.name` et `item.system.description` de l'acteur, donc les données préparées :
+  neutre sans code du module (lu dans son code, non essayé en jeu).
+
 ## Contenu sous licence
 
 Ce dépôt est public et MIT : ni texte, ni image, ni capture des livres ou des modules payants. Le module lit ce contenu en
