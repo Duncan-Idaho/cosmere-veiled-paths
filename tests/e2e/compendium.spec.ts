@@ -74,7 +74,8 @@ for (const visible of [true, false]) {
       const tooltip = player.locator('#tooltip');
       const spark = async () => {
         const box = (await canvas.boundingBox())!;
-        return { x: box.x + box.width / 2 - 120, y: box.y + box.height / 2 };
+        // Position du premier nœud de l'arbre semé, à l'échelle 1 ; sa taille est 60.
+        return { x: box.x + 130, y: box.y + 130 };
       };
       await expect(async () => {
         await player.mouse.move(5, 5);
