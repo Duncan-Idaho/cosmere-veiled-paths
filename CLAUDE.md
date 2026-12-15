@@ -66,7 +66,7 @@ jeu ; les textes neutres sont écrits pour lui.
 ## Connaissances nouvelles
 
 Ce qui servirait au-delà de ce module (Foundry, système, modules tiers) s'écrit dans une section « Pour le pilote » de l'état de l'issue en
-cours, ou d'une issue sans label.
+cours, ou d'une issue en `Backlog`.
 
 ## Instance de test (`tests/e2e/lanceur/`)
 
