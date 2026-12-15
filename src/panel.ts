@@ -1,8 +1,11 @@
 import { MODULE_ID } from './constants';
 import { allItems, type SheetActor } from './documents';
-import { readWords } from './settings';
-import { itemVeils } from './veil';
+import { readWords, readWorldTexts } from './settings';
+import { TEXT_KEYS, TEXTS_FLAG, readTexts } from './texts';
+import { chosenVeil, itemVeils } from './veil';
 import {
+  COVERED_FLAG,
+  readCovered,
   readVeils,
   stageOf,
   STAGES,
@@ -21,6 +24,7 @@ declare class DocumentPanel {
   readonly document: SheetActor;
   get title(): string;
   get isVisible(): boolean;
+  readonly element: HTMLElement;
   render(options?: object): Promise<unknown>;
   _prepareContext(): Promise<object>;
 }
@@ -46,6 +50,9 @@ export class VeilPanel extends Base {
       setStage: VeilPanel.#setStage,
       setVeil: VeilPanel.#setVeil,
       openItem: VeilPanel.#openItem,
+      coverItem: VeilPanel.#coverItem,
+      uncoverItem: VeilPanel.#uncoverItem,
+      saveTexts: VeilPanel.#saveTexts,
     },
   };
 
@@ -71,11 +78,14 @@ export class VeilPanel extends Base {
     const current = stageOf(state);
     const words = readWords();
     const topic = (veil: Veil) => game.i18n!.localize(`CVP.Veils.${veil}.Name`);
-    const items = [...allItems(this.document.items)]
+    const all = [...allItems(this.document.items)];
+    const items = all
       .map((item) => ({ item, veils: itemVeils(item, words) }))
       .filter(({ veils }) => veils.length)
       .map(({ item, veils }) => ({
         uuid: item.uuid,
+        id: item.id,
+        chosen: Boolean(chosenVeil(item)),
         name: item.name,
         topics: veils.map(topic).join(', '),
         hidden: veils.some((veil) => state[veil]),
@@ -95,6 +105,19 @@ export class VeilPanel extends Base {
         lowered: state[veil],
       })),
       items,
+      candidates: all
+        .filter((item) => !itemVeils(item, words).length)
+        .map((item) => ({ id: item.id, name: item.name }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+      veilChoices: VEILS.map((veil) => ({ veil, name: `CVP.Veils.${veil}.Name` })),
+      texts: TEXT_KEYS.map((key) => ({
+        key,
+        label: `CVP.Panel.Texts.${key}`,
+        value: readTexts(this.document)[key] ?? '',
+        placeholder:
+          readWorldTexts()[key]?.trim() ||
+          game.i18n!.localize(`CVP.Neutral.${key[0]!.toUpperCase()}${key.slice(1)}`),
+      })),
     };
   }
 
@@ -107,6 +130,33 @@ export class VeilPanel extends Base {
     await saveVeils(this.document, { ...readVeils(this.document), [value]: checked });
   }
 
+  static async #coverItem(this: VeilPanel) {
+    const field = (name: string) =>
+      this.element.querySelector<HTMLSelectElement>(`[name="${name}"]`)?.value;
+    const id = field('cover-item');
+    const veil = field('cover-veil');
+    if (!id || !veil) return;
+    await this.document.update({ flags: { [MODULE_ID]: { [COVERED_FLAG]: { [id]: veil } } } });
+  }
+
+  static async #uncoverItem(this: VeilPanel, _event: Event, target: HTMLElement) {
+    const { id } = target.dataset;
+    if (!id || !(id in readCovered(this.document))) return;
+    await this.document.update({
+      flags: { [MODULE_ID]: { [COVERED_FLAG]: { [`-=${id}`]: null } } },
+    });
+  }
+
+  static async #saveTexts(this: VeilPanel) {
+    const texts = Object.fromEntries(
+      TEXT_KEYS.map((key) => [
+        key,
+        this.element.querySelector<HTMLInputElement>(`[name="text-${key}"]`)?.value.trim() ?? '',
+      ]),
+    );
+    await saveTexts(this.document, texts);
+  }
+
   static #openItem(this: VeilPanel, _event: Event, target: HTMLElement) {
     const { uuid } = target.dataset;
     const item = [...allItems(this.document.items)].find((candidate) => candidate.uuid === uuid);
@@ -114,3 +164,6 @@ export class VeilPanel extends Base {
     void sheet?.render({ force: true });
   }
 }
+
+export const saveTexts = (actor: SheetActor, texts: Record<string, string>): Promise<unknown> =>
+  actor.update({ flags: { [MODULE_ID]: { [TEXTS_FLAG]: texts } } });

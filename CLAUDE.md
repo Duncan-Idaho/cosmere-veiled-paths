@@ -107,6 +107,19 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`. Les points marqués
 - Non résolu : un module de règles dont le filtre de section lit `item.name` voit le nom neutre (l'item change de section
   chez le joueur) ; le module ne peut pas servir deux noms.
 
+## Options du MJ (#9)
+
+- Textes neutres (`src/texts.ts`) : nom, description, titre/étiquette, arbre. Ordre : variante du personnage (drapeau
+  `texts`, saisie dans le panneau) → réglage du monde `texts.<clé>` → texte par défaut (`CVP.Neutral`). Un texte vidé
+  revient au suivant. Rien n'est écrit dans un item.
+- Voile à l'ajout : réglage `veilOnAdd` (défaut faux). Le MJ actif baisse les quatre voiles quand un Path qui relève d'un
+  voile est ajouté à un personnage dont le drapeau `veils` n'existe pas encore.
+- Annonce : réglages `announce.message` et `announce.sound` (défaut vrai). Le client du joueur propriétaire compare l'état
+  des voiles au dernier connu (`announce.ts`) ; seuls les voiles levés sont nommés, rien quand on en baisse un. Son :
+  `sounds/notify.wav`, fourni par Foundry.
+- Autre item voilé : drapeau de l'acteur `covered` `{ idItem: voile }`, réglé dans le panneau ; l'item suit alors les mêmes
+  règles que les autres (`chosenVeil`, `itemVeils`).
+
 ## Contenu sous licence
 
 Ce dépôt est public et MIT : ni texte, ni image, ni capture des livres ou des modules payants. Le module lit ce contenu en

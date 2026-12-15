@@ -1,0 +1,221 @@
+// Options du MJ (#9) : textes neutres, voile à l'ajout, annonce de la révélation, autre item voilé.
+import type { Locator, Page } from '@playwright/test';
+import { HERO, ITEMS, MODULE_ID, NEUTRAL_NAME, SENSITIVE, type ItemKey } from './content';
+import { expect, test } from './fixtures';
+import { resetHeroes } from './seed';
+import { openActor, readItems, showTab } from './sheets';
+
+const KEYS: ItemKey[] = ['path', 'goal', 'inhale', 'lampcraft', 'spark', 'flame'];
+const panel = (page: Page) => page.locator('.cvp-panel');
+
+async function openPanel(page: Page): Promise<Locator> {
+  const sheet = await openActor(page, HERO);
+  await sheet.locator('.window-header [data-action="toggleControls"]').click();
+  await sheet.locator('.controls-dropdown [data-action="cvpOpenPanel"]').click();
+  await expect(panel(page)).toBeVisible();
+  return panel(page);
+}
+
+const setSetting = (page: Page, name: string, value: unknown) =>
+  page.evaluate(({ id, name, value }) => game.settings.set(id, name, value), {
+    id: MODULE_ID,
+    name,
+    value,
+  });
+
+const veils = (page: Page, uuid: string) =>
+  page.evaluate(async (uuid) => (await fromUuid(uuid)).flags['cosmere-veiled-paths']?.veils, uuid);
+
+test.afterEach(async ({ gm }) => {
+  for (const name of ['texts.name', 'texts.description', 'texts.label', 'texts.tree']) {
+    await setSetting(gm, name, '');
+  }
+  await setSetting(gm, 'veilOnAdd', false);
+  await setSetting(gm, 'announce.message', true);
+  await setSetting(gm, 'announce.sound', true);
+});
+
+test('textes neutres : réglage du monde, variante du personnage, texte vidé, rien dans les items', async ({
+  gm,
+  player,
+}) => {
+  const hero = await resetHeroes(gm, KEYS);
+  const before = (await readItems(gm, hero.uuid)).base;
+  const opened = await openPanel(gm);
+  await opened.locator('[data-action="setStage"][data-stage="1"]').click();
+  const sheet = await openActor(player);
+  await showTab(sheet, 'actions');
+  const inhale = sheet.locator(`[data-item-id="${hero.items.inhale}"] .name`);
+  await expect(inhale).toContainText(NEUTRAL_NAME);
+
+  // Le monde change : le joueur le voit sans recharger.
+  await setSetting(gm, 'texts.name', 'Hazy thing');
+  await expect(inhale).toContainText('Hazy thing');
+
+  // La variante du personnage l'emporte.
+  await opened.locator('[name="text-name"]').fill('Mine alone');
+  await opened.locator('[data-action="saveTexts"]').click();
+  await expect(inhale).toContainText('Mine alone');
+
+  // Vidée, elle revient au monde ; le monde vidé, au texte par défaut.
+  await opened.locator('[name="text-name"]').fill('');
+  await opened.locator('[data-action="saveTexts"]').click();
+  await expect(inhale).toContainText('Hazy thing');
+  await setSetting(gm, 'texts.name', '');
+  await expect(inhale).toContainText(NEUTRAL_NAME);
+
+  // Le texte neutre n'est jamais enregistré dans un item.
+  for (const page of [gm, player]) {
+    expect((await readItems(page, hero.uuid)).base).toEqual(before);
+  }
+  const text = await sheet.innerText();
+  expect(text).not.toMatch(SENSITIVE);
+});
+
+test('réglages : seulement pour le MJ', async ({ gm, player }) => {
+  for (const [page, count] of [
+    [gm, 10],
+    [player, 0],
+  ] as const) {
+    await page.evaluate(() => void game.settings.sheet.render(true));
+    const settings = page.locator('#settings-config');
+    await expect(settings).toBeVisible();
+    await expect(settings.locator(`[name^="${MODULE_ID}."]`)).toHaveCount(count);
+    await page.keyboard.press('Escape');
+  }
+});
+
+test('voile à l’ajout : désactivé par défaut, puis actif', async ({ gm }) => {
+  const hero = await resetHeroes(gm, ['inhale']);
+  const add = (key: ItemKey) =>
+    gm.evaluate(
+      async ({ uuid, name }) => {
+        const actor = await fromUuid(uuid);
+        const pack = game.packs.get('world.cvp-e2e-items');
+        const original = (await pack.getDocuments()).find((item: any) => item.name === name);
+        await actor.createEmbeddedDocuments('Item', [original.toObject()]);
+      },
+      { uuid: hero.uuid, name: ITEMS[key].name },
+    );
+
+  await add('path');
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+  expect(await veils(gm, hero.uuid)).toBeUndefined();
+
+  await gm.evaluate(
+    async (uuid) =>
+      (await fromUuid(uuid)).items
+        .filter((i: any) => i.type === 'path')
+        .forEach((i: any) => i.delete()),
+    hero.uuid,
+  );
+  await setSetting(gm, 'veilOnAdd', true);
+  await add('path');
+  await expect
+    .poll(() => veils(gm, hero.uuid))
+    .toEqual({ stormlight: true, spren: true, radiant: true, lore: true });
+});
+
+test('annonce : seulement ce qui est révélé, jamais en voilant, désactivable', async ({
+  gm,
+  player,
+}) => {
+  const hero = await resetHeroes(gm, KEYS);
+  const opened = await openPanel(gm);
+  const stage = (n: number) => opened.locator(`[data-action="setStage"][data-stage="${n}"]`);
+  await stage(1).click();
+  await openActor(player);
+  await player.evaluate(() => {
+    const w = window as any;
+    w.cvpNotes = [];
+    w.cvpSounds = 0;
+    const info = ui.notifications.info.bind(ui.notifications);
+    ui.notifications.info = (message: string, ...rest: any[]) => (
+      w.cvpNotes.push(message),
+      info(message, ...rest)
+    );
+    const audio = foundry.audio.AudioHelper;
+    const play = audio.play.bind(audio);
+    audio.play = (...args: any[]) => (w.cvpSounds++, play(...args));
+  });
+  const notes = () => player.evaluate(() => (window as any).cvpNotes as string[]);
+  const sounds = () => player.evaluate(() => (window as any).cvpSounds as number);
+
+  await stage(2).click();
+  await expect.poll(notes).toHaveLength(1);
+  const [note] = await notes();
+  expect(note).toContain('Stormlight');
+  expect(note).not.toMatch(/spren|radiant|order lore/i);
+  expect(await sounds()).toBe(1);
+  expect(await notes.call(null)).toHaveLength(1);
+
+  // Voiler à nouveau : rien.
+  await stage(1).click();
+  await expect.poll(() => veils(gm, hero.uuid)).toMatchObject({ stormlight: true });
+  await new Promise((resolve) => setTimeout(resolve, 800));
+  expect(await notes()).toHaveLength(1);
+  expect(await sounds()).toBe(1);
+
+  // Désactivés.
+  await setSetting(gm, 'announce.message', false);
+  await setSetting(gm, 'announce.sound', false);
+  await stage(2).click();
+  await expect.poll(() => veils(gm, hero.uuid)).toMatchObject({ stormlight: false });
+  await new Promise((resolve) => setTimeout(resolve, 800));
+  expect(await notes()).toHaveLength(1);
+  expect(await sounds()).toBe(1);
+});
+
+test('autre item voilé au choix du MJ : même affichage et même verrou', async ({ gm, player }) => {
+  const hero = await resetHeroes(gm, KEYS);
+  const before = (await readItems(gm, hero.uuid)).base;
+  const opened = await openPanel(gm);
+  await opened.locator('[data-action="setStage"][data-stage="1"]').click();
+  const sheet = await openActor(player);
+  await showTab(sheet, 'talents');
+  const flame = ITEMS.flame.name;
+  // « Steady Flame » parle de spren : on choisit un item sans mot à y trouver.
+  const plain = await gm.evaluate(async (uuid) => {
+    const actor = await fromUuid(uuid);
+    const [item] = await actor.createEmbeddedDocuments('Item', [
+      {
+        name: 'Plain Pebble',
+        type: 'equipment',
+        system: { description: { value: '<p>A pebble.</p>' } },
+      },
+    ]);
+    return item.id as string;
+  }, hero.uuid);
+  await expect(
+    opened.locator('[name="cover-item"] option', { hasText: 'Plain Pebble' }),
+  ).toHaveCount(1);
+  void flame;
+
+  await opened.locator('[name="cover-item"]').selectOption(plain);
+  await opened.locator('[name="cover-veil"]').selectOption('spren');
+  await opened.locator('[data-action="coverItem"]').click();
+  await expect(opened.locator('.cvp-items li', { hasText: 'Plain Pebble' })).toContainText('Spren');
+
+  const name = (page: Page) =>
+    page.evaluate(async ({ uuid, id }) => (await fromUuid(uuid)).items.get(id).name, {
+      uuid: hero.uuid,
+      id: plain,
+    });
+  await expect.poll(() => name(player)).toBe(NEUTRAL_NAME);
+  expect(await name(gm)).toBe('Plain Pebble');
+
+  // Le voile levé, l'item se révèle ; rebaissé, il se voile de nouveau.
+  await opened.locator('input[value="spren"]').click();
+  await expect.poll(() => name(player)).toBe('Plain Pebble');
+  await opened.locator('input[value="spren"]').click();
+  await expect.poll(() => name(player)).toBe(NEUTRAL_NAME);
+
+  // Rien d'enregistré dans l'item.
+  const stored = (await readItems(player, hero.uuid)).base.find((i: any) => i._id === plain);
+  expect(stored.name).toBe('Plain Pebble');
+  void before;
+
+  // Retrait du choix.
+  await opened.locator(`[data-action="uncoverItem"][data-id="${plain}"]`).click();
+  await expect.poll(() => name(player)).toBe('Plain Pebble');
+});

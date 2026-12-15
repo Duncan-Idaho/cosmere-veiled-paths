@@ -46,6 +46,20 @@ export const TREE_VEILS: readonly Veil[] = ['stormlight', 'spren', 'radiant'];
 
 export const isTreeOpen = (state: VeilState): boolean => TREE_VEILS.every((veil) => !state[veil]);
 
+/** Voiles qui passent de baissés à levés : ce que le joueur découvre. Baisser un voile ne révèle rien. */
+export const revealedVeils = (before: VeilState, after: VeilState): Veil[] =>
+  VEILS.filter((veil) => before[veil] && !after[veil]);
+
+/** Drapeau de l'acteur : les autres items que le MJ voile, par identifiant d'item, avec le voile qui les couvre. */
+export const COVERED_FLAG = 'covered';
+
+export function readCovered({ flags }: Flagged): Record<string, Veil> {
+  const stored = (flags[MODULE_ID]?.[COVERED_FLAG] ?? {}) as Record<string, unknown>;
+  return Object.fromEntries(
+    Object.entries(stored).filter(([, veil]) => VEILS.includes(veil as Veil)),
+  ) as Record<string, Veil>;
+}
+
 /** L'étape dont l'état est exactement le préréglage ; sinon, rien : les voiles sont réglés un par un. */
 export function stageOf(state: VeilState): Stage | undefined {
   return STAGES.find((stage) => {
