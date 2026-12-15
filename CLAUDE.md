@@ -75,6 +75,20 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`. Les points marqués
 - Foundry 13 est la version de travail ; rien qui casse en 14 : pas d'AppV1 nouvelle, pas de jQuery dans les hooks de
   rendu, éléments DOM natifs.
 
+## État des voiles (#5)
+
+- Drapeau de l'acteur `flags.cosmere-veiled-paths.veils` : `{ stormlight, spren, radiant, lore }`, `true` = baissé. Les
+  quatre sont toujours écrits ensemble ; sans drapeau, tout est révélé. L'étape n'est **pas** enregistrée : elle se déduit
+  de l'état (`stageOf`), et n'existe pas quand les voiles sont réglés un par un.
+- Un item relève d'un voile par ses mots (réglages du monde `words.stormlight`, `words.spren`, `words.radiant`) ou par son
+  type : Path autre que `heroic` (Order lore), pouvoir autre que `none` (Stormlight). Le système ne connaît que ces deux
+  types ; les autres viennent des modules de règles.
+- À l'achèvement d'un goal qui donne des items, l'étape suivante est proposée au seul `game.users.activeGM`. Aucun MJ
+  connecté : pas de proposition, ni plus tard.
+- ✔ Le système cache le titre des fenêtres de classe `sheet` : une fiche qui en a besoin le réaffiche en CSS.
+- ✔ Un changement de réglage ne prépare rien à nouveau : le client du joueur appelle `actor.reset()`, qui prépare aussi ses
+  items.
+
 ## Contenu sous licence
 
 Ce dépôt est public et MIT : ni texte, ni image, ni capture des livres ou des modules payants. Le module lit ce contenu en

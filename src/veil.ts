@@ -1,8 +1,5 @@
-import { MODULE_ID, VEILED_FLAG } from './constants';
+import { readVeils, VEILS, wordVeils, type Flagged, type Veil, type Words } from './veils';
 
-// Prototype (#4) : un seul voile, des textes et une liste de mots provisoires.
-
-const SENSITIVE = /stormlight|spren|radiant/i;
 const DESCRIPTIONS = ['value', 'short', 'chat'] as const;
 
 type Descriptions = Partial<Record<(typeof DESCRIPTIONS)[number], string | null>>;
@@ -12,8 +9,8 @@ export interface VeilableItem {
   name: string;
   type: string;
   system: { description?: Descriptions };
-  readonly _source: { name: string; system: { description?: Descriptions } };
-  readonly actor: { readonly flags: Record<string, Record<string, unknown> | undefined> } | null;
+  readonly _source: { name: string; system: { type?: string; description?: Descriptions } };
+  readonly actor: Flagged | null;
 }
 
 export interface NeutralTexts {
@@ -21,24 +18,30 @@ export interface NeutralTexts {
   description: string;
 }
 
-export const isSensitive = (text: string | null | undefined): boolean => SENSITIVE.test(text ?? '');
+/**
+ * Voiles dont relève un item. Toujours jugé sur l'original, jamais sur les données préparées.
+ * Le système ne connaît que les Paths `heroic` et les pouvoirs `none` : les autres types viennent des modules de
+ * règles (Radiant Path, surge).
+ */
+export function itemVeils({ type, _source: { name, system } }: VeilableItem, words: Words): Veil[] {
+  const texts = [name, ...DESCRIPTIONS.map((key) => system.description?.[key] ?? '')];
+  const found = new Set<Veil>(wordVeils(texts.join('\n'), words));
+  if (type === 'path' && (system.type ?? 'heroic') !== 'heroic') found.add('lore');
+  if (type === 'power' && (system.type ?? 'none') !== 'none') found.add('stormlight');
+  return VEILS.filter((veil) => found.has(veil));
+}
 
-const sensitiveName = ({ _source }: VeilableItem) => isSensitive(_source.name);
-const sensitiveDescription = ({ _source }: VeilableItem) =>
-  DESCRIPTIONS.some((key) => isSensitive(_source.system.description?.[key]));
-
-/** L'item est-il neutre à l'affichage ? Toujours jugé sur l'original, jamais sur les données préparées. */
-export function isVeiled(item: VeilableItem, isGM: boolean): boolean {
-  return (
-    !isGM &&
-    item.actor?.flags[MODULE_ID]?.[VEILED_FLAG] === true &&
-    (sensitiveName(item) || sensitiveDescription(item))
-  );
+/** L'item reste neutre pour le joueur tant que l'un de ses voiles est baissé. */
+export function isCovered(item: VeilableItem, words: Words): boolean {
+  if (!item.actor) return false;
+  const state = readVeils(item.actor);
+  return VEILS.some((veil) => state[veil]) && itemVeils(item, words).some((veil) => state[veil]);
 }
 
 /** Remplace les textes préparés. À appeler après la préparation du système, qui tire `system.id` du nom. */
-export function veilPrepared(item: VeilableItem, texts: NeutralTexts): void {
-  if (sensitiveName(item)) item.name = texts.name;
+export function veilPrepared(item: VeilableItem, words: Words, texts: NeutralTexts): void {
+  // Le nom de l'ordre est toujours visible.
+  if (item.type !== 'path' && wordVeils(item._source.name, words).length) item.name = texts.name;
   const { description } = item.system;
   if (!description) return;
   for (const key of DESCRIPTIONS) if (description[key]) description[key] = texts.description;

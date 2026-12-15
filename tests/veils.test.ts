@@ -1,0 +1,71 @@
+import { describe, expect, it } from 'vitest';
+import { MODULE_ID } from '../src/constants';
+import {
+  nextStage,
+  parseWords,
+  readVeils,
+  stageOf,
+  STAGES,
+  stageVeils,
+  VEILS,
+  wordVeils,
+  type VeilState,
+} from '../src/veils';
+
+const lowered = (state: VeilState) => VEILS.filter((veil) => state[veil]);
+const flags = (veils: unknown) => ({ flags: { [MODULE_ID]: { veils } } });
+
+describe('étapes', () => {
+  it('suivent le tableau des décisions', () => {
+    expect(STAGES.map((stage) => lowered(stageVeils(stage)))).toEqual([
+      ['stormlight', 'spren', 'radiant', 'lore'],
+      ['spren', 'radiant', 'lore'],
+      ['lore'],
+      [],
+    ]);
+  });
+
+  it('se déduisent de l’état, ou de rien quand un voile est réglé seul', () => {
+    for (const stage of STAGES) expect(stageOf(stageVeils(stage))).toBe(stage);
+    expect(stageOf({ ...stageVeils(1), spren: false })).toBeUndefined();
+    expect(stageOf({ ...stageVeils(2), stormlight: true })).toBe(1);
+  });
+
+  it('se proposent une à une, jamais sur un réglage voile par voile ni quand tout est révélé', () => {
+    expect(STAGES.map((stage) => nextStage(stageVeils(stage)))).toEqual([2, 3, 4, undefined]);
+    expect(nextStage({ ...stageVeils(1), spren: false })).toBeUndefined();
+  });
+});
+
+describe('état enregistré', () => {
+  it('ne baisse aucun voile sans drapeau, ni pour une valeur inattendue', () => {
+    expect(lowered(readVeils({ flags: {} }))).toEqual([]);
+    expect(lowered(readVeils(flags(undefined)))).toEqual([]);
+    expect(lowered(readVeils(flags({ spren: 'yes', lore: 1, other: true })))).toEqual([]);
+  });
+
+  it('se relit tel qu’enregistré', () => {
+    expect(readVeils(flags(stageVeils(2)))).toEqual(stageVeils(2));
+  });
+});
+
+describe('liste de mots', () => {
+  const words = { stormlight: ['stormlight'], spren: ['spren'], radiant: ['radiant', 'ideal'] };
+
+  it('accepte virgules, lignes et espaces, et ignore les entrées vides', () => {
+    expect(parseWords(' Stormlight, ,Living Light\nglow,')).toEqual([
+      'stormlight',
+      'living light',
+      'glow',
+    ]);
+    expect(parseWords('')).toEqual([]);
+  });
+
+  it('range un texte sous chaque voile concerné', () => {
+    expect(wordVeils('A lampspren drinks STORMLIGHT', words)).toEqual(['stormlight', 'spren']);
+    expect(wordVeils('First Ideal', words)).toEqual(['radiant']);
+    expect(wordVeils('A lamp', words)).toEqual([]);
+    expect(wordVeils(null, words)).toEqual([]);
+    expect(wordVeils('anything', { stormlight: [], spren: [], radiant: [] })).toEqual([]);
+  });
+});

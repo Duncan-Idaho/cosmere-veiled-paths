@@ -1,0 +1,33 @@
+import type { VeilableItem } from './veil';
+import type { Flagged } from './veils';
+
+// Ce que le module emploie des documents et fenêtres de Foundry et du système, dont les types ne sont pas publiés.
+
+export interface Sheet {
+  document: unknown;
+  title: string;
+  render(options?: object): unknown;
+}
+export type SheetItem = VeilableItem & {
+  uuid: string;
+  apps: Record<string, Sheet>;
+  items?: Iterable<SheetItem>;
+};
+export type SheetActor = Flagged & {
+  id: string;
+  uuid: string;
+  name: string;
+  type: string;
+  items: Iterable<SheetItem>;
+  render(): unknown;
+  reset(): void;
+  update(changes: object): Promise<unknown>;
+};
+
+/** Les items de l'acteur, et les actions portées par ces items. */
+export function* allItems(items: Iterable<SheetItem>): Generator<SheetItem> {
+  for (const item of items) {
+    yield item;
+    yield* allItems(item.items ?? []);
+  }
+}

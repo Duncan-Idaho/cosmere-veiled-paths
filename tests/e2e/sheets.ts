@@ -3,6 +3,27 @@ import type { Locator, Page } from '@playwright/test';
 import { HERO, MODULE_ID } from './content';
 import { expect } from './fixtures';
 
+/** Les trois coches d'un goal, à la souris. */
+export async function completeGoal(sheet: Locator, id: string): Promise<void> {
+  await showTab(sheet, 'goals');
+  const goal = sheet.locator(`[data-id="${id}"]`);
+  for (let step = 1; step <= 3; step++) {
+    await goal.locator('[data-action="adjust-goal-progress"]').click();
+    await expect(goal.locator('.pip.active')).toHaveCount(step);
+  }
+}
+
+/** Noms enregistrés des pouvoirs du personnage. */
+export const powers = (page: Page, uuid: string): Promise<string[]> =>
+  page.evaluate(
+    async (uuid) =>
+      (await fromUuid(uuid)).items
+        .filter((item: any) => item.type === 'power')
+        .map((item: any) => item._source.name)
+        .sort(),
+    uuid,
+  );
+
 export type Tab = 'details' | 'talents' | 'actions' | 'goals';
 
 export const actorSheet = (page: Page): Locator => page.locator('.application.sheet.actor');
@@ -46,11 +67,18 @@ export async function editItem(page: Page, sheet: Locator, tab: Tab, id: string)
   return opened;
 }
 
-/** Le MJ voile ou révèle : pas encore de panneau, donc par le drapeau provisoire. */
+/** Tout voiler ou tout révéler, par le drapeau ; le panneau a ses essais (`panel.spec.ts`). */
 export async function setVeiled(gm: Page, uuid: string, veiled: boolean): Promise<void> {
   await gm.evaluate(
     async ({ uuid, veiled, id }) => {
-      await (await fromUuid(uuid)).setFlag(id, 'prototypeVeiled', veiled);
+      await (
+        await fromUuid(uuid)
+      ).setFlag(id, 'veils', {
+        stormlight: veiled,
+        spren: veiled,
+        radiant: veiled,
+        lore: veiled,
+      });
     },
     { uuid, veiled, id: MODULE_ID },
   );
