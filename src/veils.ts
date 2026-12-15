@@ -37,6 +37,15 @@ export function readVeils({ flags }: Flagged): VeilState {
   return stateOf((veil) => stored?.[veil] === true);
 }
 
+/**
+ * Voiles que l'étape 3 « Choosing talents » lève. Quand les voiles sont réglés un par un, « l'étape 3 est atteinte »
+ * si tous ces voiles sont levés (peu importe le reste : le fond de l'ordre peut rester baissé, ou être levé, comme
+ * à l'étape 4). Un seul d'entre eux rebaissé referme l'arbre.
+ */
+export const TREE_VEILS: readonly Veil[] = ['stormlight', 'spren', 'radiant'];
+
+export const isTreeOpen = (state: VeilState): boolean => TREE_VEILS.every((veil) => !state[veil]);
+
 /** L'étape dont l'état est exactement le préréglage ; sinon, rien : les voiles sont réglés un par un. */
 export function stageOf(state: VeilState): Stage | undefined {
   return STAGES.find((stage) => {

@@ -4,7 +4,8 @@
     "Neutral": {
       "Name": "Something unfamiliar",
       "Description": "You do not understand this yet.",
-      "Label": "Unfamiliar"
+      "Label": "Unfamiliar",
+      "Tree": "You cannot make sense of this yet."
     },
     "Stages": {
       "1": "First steps",

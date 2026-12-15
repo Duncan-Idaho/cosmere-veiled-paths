@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MODULE_ID } from '../src/constants';
 import {
+  isTreeOpen,
   nextStage,
   parseWords,
   readVeils,
@@ -67,5 +68,27 @@ describe('liste de mots', () => {
     expect(wordVeils('A lamp', words)).toEqual([]);
     expect(wordVeils(null, words)).toEqual([]);
     expect(wordVeils('anything', { stormlight: [], spren: [], radiant: [] })).toEqual([]);
+  });
+});
+
+describe('arbre de talents', () => {
+  const state = (...down: (typeof VEILS)[number][]) =>
+    Object.fromEntries(VEILS.map((veil) => [veil, down.includes(veil)])) as VeilState;
+
+  it('s’ouvre de l’étape 3 à l’étape 4, jamais avant', () => {
+    expect(STAGES.map((stage) => isTreeOpen(stageVeils(stage)))).toEqual([
+      false,
+      false,
+      true,
+      true,
+    ]);
+  });
+
+  it('voiles réglés un par un : ouvert quand stormlight, spren et radiant sont levés, quel que soit le fond', () => {
+    expect(isTreeOpen(state('lore'))).toBe(true);
+    expect(isTreeOpen(state())).toBe(true);
+    expect(isTreeOpen(state('spren'))).toBe(false);
+    expect(isTreeOpen(state('radiant', 'lore'))).toBe(false);
+    expect(isTreeOpen(state('stormlight'))).toBe(false);
   });
 });
