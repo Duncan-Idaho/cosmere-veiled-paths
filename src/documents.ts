@@ -25,6 +25,7 @@ export type SheetActor = Flagged & {
   items: Iterable<SheetItem>;
   render(): unknown;
   reset(): void;
+  isOwner: boolean;
   update(changes: object): Promise<unknown>;
 };
 

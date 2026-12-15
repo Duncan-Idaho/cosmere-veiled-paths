@@ -2,7 +2,9 @@ import { MODULE_ID } from './constants';
 import { allItems, type Sheet, type SheetActor, type SheetItem } from './documents';
 import { VeilPanel } from './panel';
 import { proposeNextStage, type Goal } from './proposal';
-import { readWords, registerWords } from './settings';
+import { announceReveal, rememberVeils } from './announce';
+import { readOption, readWords, readWorldTexts, registerSettings } from './settings';
+import { escapeHtml, readTexts, resolveText, type TextKey } from './texts';
 import {
   lockItemSheet,
   markSections,
@@ -15,15 +17,23 @@ import {
   dropVeiledChanges,
   isCovered,
   isTreeClosed,
+  itemVeils,
   veilPrepared,
   type VeilableItem,
 } from './veil';
-import { readVeils, VEILS, wordVeils, type Flagged } from './veils';
+import { readVeils, VEILS, VEILS_FLAG, wordVeils, type Flagged } from './veils';
 
 const isGM = () => game.user?.isGM ?? true;
 const veiled = (item: VeilableItem) => !isGM() && isCovered(item, readWords());
 const treeClosed = (item: VeilableItem) => !isGM() && isTreeClosed(item, readWords());
-const neutral = (key: string) => game.i18n!.localize(`CVP.Neutral.${key}`);
+/** Texte neutre d'un personnage : sa variante, puis le réglage du monde, puis le texte par défaut. */
+const neutralFor = (actor: Flagged | null, key: TextKey): string =>
+  resolveText(
+    key,
+    actor ? readTexts(actor) : undefined,
+    readWorldTexts(),
+    game.i18n!.localize(`CVP.Neutral.${key[0]!.toUpperCase()}${key.slice(1)}`),
+  );
 const text = (key: string) => game.i18n!.localize(`CVP.${key}`);
 
 /** Un texte est sensible quand il contient un mot d'un voile baissé de ce personnage. */
@@ -100,7 +110,7 @@ Hooks.once('ready', () => {
     if (item && describe) refreshCard(html, await describe.call(item));
     if (isGM()) return html;
     const sensitive = actor ? sensitiveFor(actor) : sensitiveForUser();
-    neutraliseLabels(html, neutral('Label'), sensitive);
+    neutraliseLabels(html, neutralFor(actor ?? null, 'label'), sensitive);
     return html;
   };
 });
@@ -116,7 +126,7 @@ function renderChatCards(actor: SheetActor): void {
 }
 
 Hooks.once('init', () => {
-  registerWords(onWordsChanged);
+  registerSettings(onWordsChanged);
 });
 
 // `i18nInit` : le système a posé sa classe d'item (`init`), les textes sont chargés, et aucun document n'est
@@ -130,8 +140,8 @@ Hooks.once('i18nInit', () => {
     prepare.call(this);
     if (!veiled(this)) return;
     veilPrepared(this, readWords(), {
-      name: neutral('Name'),
-      description: `<p>${neutral('Description')}</p>`,
+      name: neutralFor(this.actor, 'name'),
+      description: `<p>${escapeHtml(neutralFor(this.actor, 'description'))}</p>`,
     });
   };
 });
@@ -170,8 +180,26 @@ Hooks.once('ready', () => {
 
 Hooks.on('updateActor', (actor: unknown, changes: object) => {
   if (!foundry.utils.hasProperty(changes, `flags.${MODULE_ID}`)) return;
+  announceReveal(actor as SheetActor);
   renderItemSheets(actor as SheetActor);
   if (!isGM()) renderChatCards(actor as SheetActor);
+});
+
+Hooks.once('ready', () => rememberVeils(game.actors as unknown as Iterable<SheetActor>));
+Hooks.on('createActor', (actor: unknown) => rememberVeils([actor as SheetActor]));
+
+// Un Path voilé dès son ajout : le MJ actif seulement (le hook passe chez chaque client), et jamais sur un personnage
+// dont les voiles ont déjà été réglés.
+Hooks.on('createItem', (item: unknown) => {
+  const { actor, type } = item as VeilableItem & { actor: SheetActor | null };
+  if (!game.users?.activeGM?.isSelf || type !== 'path' || actor?.type !== 'character') return;
+  if (!readOption('veilOnAdd') || actor.flags[MODULE_ID]?.[VEILS_FLAG]) return;
+  if (!itemVeils(item as VeilableItem, readWords()).length) return;
+  void actor.update({
+    flags: {
+      [MODULE_ID]: { [VEILS_FLAG]: { stormlight: true, spren: true, radiant: true, lore: true } },
+    },
+  });
 });
 
 Hooks.on('preUpdateItem', (item: unknown, changes: object) => {
@@ -187,7 +215,7 @@ on('renderApplicationV2', (app: Sheet & { element: HTMLElement }, element: HTMLE
   if (isGM() || app instanceof foundry.applications.api.DocumentSheetV2) return;
   if (!/Dialog$/.test(app.constructor.name) && !(app instanceof foundry.applications.api.DialogV2))
     return;
-  neutraliseLabels(element, neutral('Label'), sensitiveForUser());
+  neutraliseLabels(element, neutralFor(null, 'label'), sensitiveForUser());
 });
 
 on('cosmere-rpg.completeGoal', (goal: Goal) => void proposeNextStage(goal));
@@ -209,13 +237,14 @@ on('renderItemSheetV2', (sheet: Sheet & Partial<TalentsSheet>, element: HTMLElem
   const item = sheet.document as SheetItem;
   if (veiled(item)) {
     lockItemSheet(element);
-    if (item.actor) neutraliseLabels(element, neutral('Label'), sensitiveFor(item.actor));
+    if (item.actor)
+      neutraliseLabels(element, neutralFor(item.actor, 'label'), sensitiveFor(item.actor));
   } else if (isGM() && isCovered(item, readWords())) {
     markVeiled(element.querySelector('.sheet-header') ?? element, text('Veiled.Item'));
   }
   if (item.type !== 'path') return;
   const closed = treeClosed(item);
-  if (closed) neutraliseTreeTab(element, neutral('Tree'));
+  if (closed) neutraliseTreeTab(element, neutralFor(item.actor, 'tree'));
   // L'arbre rouvert sur l'onglet affiché : le système ne dimensionne la vue qu'au changement d'onglet.
   if (closedTrees.get(sheet) && !closed && sheet.tab === 'talents') {
     setTimeout(() => void sheet.onTabChange?.());
@@ -226,7 +255,7 @@ on('renderItemSheetV2', (sheet: Sheet & Partial<TalentsSheet>, element: HTMLElem
 on('renderActorSheetV2', ({ document }: Sheet, element: HTMLElement) => {
   const actor = document as SheetActor;
   const sensitive = sensitiveFor(actor);
-  if (!isGM()) return neutraliseLabels(element, neutral('Label'), sensitive);
+  if (!isGM()) return neutraliseLabels(element, neutralFor(actor, 'label'), sensitive);
   const words = readWords();
   const covered = new Set<string>();
   for (const item of allItems(actor.items)) if (isCovered(item, words)) covered.add(item.id);

@@ -1,5 +1,6 @@
 import {
   isTreeOpen,
+  readCovered,
   readVeils,
   VEILS,
   wordVeils,
@@ -14,6 +15,7 @@ type Descriptions = Partial<Record<(typeof DESCRIPTIONS)[number], string | null>
 
 /** Ce que le voile lit et écrit sur un item ; `_source` n'est jamais écrit. */
 export interface VeilableItem {
+  readonly id?: string | null;
   name: string;
   type: string;
   system: { description?: Descriptions };
@@ -31,12 +33,23 @@ export interface NeutralTexts {
  * Le système ne connaît que les Paths `heroic` et les pouvoirs `none` : les autres types viennent des modules de
  * règles (Radiant Path, surge).
  */
-export function itemVeils({ type, _source: { name, system } }: VeilableItem, words: Words): Veil[] {
+export function itemVeils(item: VeilableItem, words: Words): Veil[] {
+  const {
+    type,
+    _source: { name, system },
+  } = item;
   const texts = [name, ...DESCRIPTIONS.map((key) => system.description?.[key] ?? '')];
   const found = new Set<Veil>(wordVeils(texts.join('\n'), words));
   if (type === 'path' && (system.type ?? 'heroic') !== 'heroic') found.add('lore');
   if (type === 'power' && (system.type ?? 'none') !== 'none') found.add('stormlight');
+  const chosen = chosenVeil(item);
+  if (chosen) found.add(chosen);
   return VEILS.filter((veil) => found.has(veil));
+}
+
+/** Voile que le MJ a choisi pour cet item, quels que soient ses mots. */
+export function chosenVeil(item: VeilableItem): Veil | undefined {
+  return item.actor && item.id ? readCovered(item.actor)[item.id] : undefined;
 }
 
 /** L'item reste neutre pour le joueur tant que l'un de ses voiles est baissé. */
@@ -58,7 +71,9 @@ export function isTreeClosed(item: VeilableItem, words: Words): boolean {
 /** Remplace les textes préparés. À appeler après la préparation du système, qui tire `system.id` du nom. */
 export function veilPrepared(item: VeilableItem, words: Words, texts: NeutralTexts): void {
   // Le nom de l'ordre est toujours visible.
-  if (item.type !== 'path' && wordVeils(item._source.name, words).length) item.name = texts.name;
+  if (chosenVeil(item) || (item.type !== 'path' && wordVeils(item._source.name, words).length)) {
+    item.name = texts.name;
+  }
   const { description } = item.system;
   if (!description) return;
   for (const key of DESCRIPTIONS) if (description[key]) description[key] = texts.description;

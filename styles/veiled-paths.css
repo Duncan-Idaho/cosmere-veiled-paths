@@ -30,7 +30,7 @@
 
 .cvp-items li {
   display: grid;
-  grid-template-columns: 2fr 2fr 1fr;
+  grid-template-columns: 2fr 2fr auto 1fr;
   gap: 0.5rem;
   margin: 0;
   padding: 0.25rem 0;
@@ -50,4 +50,24 @@
   margin-inline-start: 0.4em;
   opacity: 0.7;
   font-size: 0.85em;
+}
+
+.application.cvp-panel {
+  max-height: 90vh;
+}
+
+.application.cvp-panel .window-content {
+  overflow-y: auto;
+}
+
+.cvp-cover {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.cvp-text {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 0.5rem;
+  align-items: center;
 }

@@ -45,7 +45,20 @@
       "ItemsHint": "The words to look for are in the module settings.",
       "NoItems": "Nothing to hide on this character.",
       "Hidden": "Hidden",
-      "Shown": "Shown"
+      "Shown": "Shown",
+      "Uncover": "Stop covering",
+      "Cover": "Cover another item",
+      "CoverHint": "Pick an item of this character and the veil that covers it. It then follows the same rules as the items above.",
+      "CoverAction": "Cover",
+      "TextsTitle": "Neutral texts for this character",
+      "TextsHint": "Leave a field empty to use the world setting, or the default text.",
+      "TextsSave": "Save texts",
+      "Texts": {
+        "name": "Name",
+        "description": "Description",
+        "label": "Title or label",
+        "tree": "Talent tree"
+      }
     },
     "Proposal": {
       "Title": "Veiled Paths: goal reached",
@@ -69,7 +82,39 @@
           "Name": "Words about Radiants",
           "Hint": "Same rules, for the Radiant veil."
         }
+      },
+      "Texts": {
+        "Hint": "Neutral text the player sees instead of what is veiled. Empty: the default text. A character can have its own in the veil panel.",
+        "name": {
+          "Name": "Neutral name"
+        },
+        "description": {
+          "Name": "Neutral description"
+        },
+        "label": {
+          "Name": "Neutral title or label"
+        },
+        "tree": {
+          "Name": "Neutral talent tree text"
+        }
+      },
+      "VeilOnAdd": {
+        "Name": "Veil a Radiant Path when added",
+        "Hint": "A Radiant Path added to a character who has no veil settings yet is veiled completely."
+      },
+      "Announce": {
+        "message": {
+          "Name": "Tell the player when something is revealed",
+          "Hint": "A notification to the player who owns the character. It names only what was just revealed."
+        },
+        "sound": {
+          "Name": "Play a sound when something is revealed",
+          "Hint": "A sound provided by Foundry, played for the player who owns the character."
+        }
       }
+    },
+    "Announce": {
+      "Text": "{name}: something becomes clear to you ({topics})."
     },
     "Migration": {
       "Legend": "Macro redaction",

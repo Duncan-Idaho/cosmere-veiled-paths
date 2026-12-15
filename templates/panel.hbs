@@ -42,6 +42,12 @@
         <li data-uuid='{{uuid}}'>
           <a data-action='openItem' data-uuid='{{uuid}}'>{{name}}</a>
           <span class='cvp-topics'>{{topics}}</span>
+          {{#if chosen}}<button
+              type='button'
+              name='uncover-{{id}}'
+              data-action='uncoverItem'
+              data-id='{{id}}'
+            >{{localize 'CVP.Panel.Uncover'}}</button>{{/if}}
           <span class='cvp-state'>{{#if hidden}}{{localize 'CVP.Panel.Hidden'}}{{else}}{{localize
                 'CVP.Panel.Shown'
               }}{{/if}}</span>
@@ -50,6 +56,32 @@
         <li>{{localize 'CVP.Panel.NoItems'}}</li>
       {{/each}}
     </ul>
+  </fieldset>
+
+  <fieldset>
+    <legend>{{localize 'CVP.Panel.Cover'}}</legend>
+    <p class='hint'>{{localize 'CVP.Panel.CoverHint'}}</p>
+    <div class='cvp-cover'>
+      <select name='cover-item'>
+        {{#each candidates}}<option value='{{id}}'>{{name}}</option>{{/each}}
+      </select>
+      <select name='cover-veil'>
+        {{#each veilChoices}}<option value='{{veil}}'>{{localize name}}</option>{{/each}}
+      </select>
+      <button type='button' name='cover' data-action='coverItem'>{{localize 'CVP.Panel.CoverAction'}}</button>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>{{localize 'CVP.Panel.TextsTitle'}}</legend>
+    <p class='hint'>{{localize 'CVP.Panel.TextsHint'}}</p>
+    {{#each texts}}
+      <label class='cvp-text'>
+        <span>{{localize label}}</span>
+        <input type='text' name='text-{{key}}' value='{{value}}' placeholder='{{placeholder}}' />
+      </label>
+    {{/each}}
+    <button type='button' name='save-texts' data-action='saveTexts'>{{localize 'CVP.Panel.TextsSave'}}</button>
   </fieldset>
 
   {{#if legacy}}
