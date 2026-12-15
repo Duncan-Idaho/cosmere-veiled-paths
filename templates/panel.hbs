@@ -51,4 +51,14 @@
       {{/each}}
     </ul>
   </fieldset>
+
+  {{#if legacy}}
+    <fieldset class='cvp-migration'>
+      <legend>{{localize 'CVP.Migration.Legend'}}</legend>
+      <p class='hint'>{{localize 'CVP.Migration.Hint'}} ({{legacy}})</p>
+      <button type='button' name='migrate' data-action='migrate'>{{localize
+          'CVP.Migration.Button'
+        }}</button>
+    </fieldset>
+  {{/if}}
 </div>
