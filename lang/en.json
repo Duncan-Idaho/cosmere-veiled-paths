@@ -1,10 +1,70 @@
 {
   "CVP": {
     "Title": "Veiled Paths",
-    "Prototype": {
+    "Neutral": {
       "Name": "Something unfamiliar",
       "Description": "You do not understand this yet.",
       "Label": "Unfamiliar"
+    },
+    "Stages": {
+      "1": "First steps",
+      "2": "Surges",
+      "3": "Choosing talents",
+      "4": "Revealed"
+    },
+    "Veils": {
+      "stormlight": {
+        "Name": "Stormlight",
+        "Hint": "Stormlight actions and the texts of the surges."
+      },
+      "spren": {
+        "Name": "Spren",
+        "Hint": "Every text that mentions spren."
+      },
+      "radiant": {
+        "Name": "Radiant",
+        "Hint": "The word “Radiant”, wherever it appears."
+      },
+      "lore": {
+        "Name": "Order lore",
+        "Hint": "The description of the Path. The name of the order stays visible."
+      }
+    },
+    "Panel": {
+      "Open": "Veiled Paths",
+      "Title": "Veiled Paths: {name}",
+      "Stage": "Stage",
+      "Custom": "Custom: the veils below match no stage.",
+      "Veils": "Hidden from the player",
+      "Items": "Items with something to hide",
+      "ItemsHint": "The words to look for are in the module settings.",
+      "NoItems": "Nothing to hide on this character.",
+      "Hidden": "Hidden",
+      "Shown": "Shown"
+    },
+    "Proposal": {
+      "Title": "Veiled Paths: goal reached",
+      "Text": "{name} reached a goal. Move to the stage “{stage}”? The player will discover: {topics}.",
+      "TextCustom": "{name} reached a goal. Their veils are set one by one: open the panel to reveal more.",
+      "Move": "Move to this stage",
+      "OpenPanel": "Open the panel",
+      "Later": "Not now"
+    },
+    "Settings": {
+      "Words": {
+        "stormlight": {
+          "Name": "Words about Stormlight",
+          "Hint": "Separated by commas. An item whose name or text contains one of them is covered by the Stormlight veil. Upper and lower case are the same, and parts of words count."
+        },
+        "spren": {
+          "Name": "Words about spren",
+          "Hint": "Same rules, for the Spren veil."
+        },
+        "radiant": {
+          "Name": "Words about Radiants",
+          "Hint": "Same rules, for the Radiant veil."
+        }
+      }
     }
   }
 }

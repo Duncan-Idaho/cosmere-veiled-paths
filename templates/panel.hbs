@@ -1,0 +1,54 @@
+<div class='cvp-body standard-form'>
+  <fieldset>
+    <legend>{{localize 'CVP.Panel.Stage'}}</legend>
+    <div class='cvp-stages'>
+      {{#each stages}}
+        <button
+          type='button'
+          name='stage-{{stage}}'
+          data-action='setStage'
+          data-stage='{{stage}}'
+          aria-pressed='{{active}}'
+        >{{stage}}. {{localize label}}</button>
+      {{/each}}
+    </div>
+    {{#if custom}}<p class='hint cvp-custom'>{{localize 'CVP.Panel.Custom'}}</p>{{/if}}
+  </fieldset>
+
+  <fieldset>
+    <legend>{{localize 'CVP.Panel.Veils'}}</legend>
+    {{#each veils}}
+      <label class='cvp-veil'>
+        <input
+          type='checkbox'
+          name='veil-{{veil}}'
+          value='{{veil}}'
+          data-action='setVeil'
+          {{checked lowered}}
+        />
+        <span>
+          <strong>{{localize name}}</strong>
+          <span class='hint'>{{localize hint}}</span>
+        </span>
+      </label>
+    {{/each}}
+  </fieldset>
+
+  <fieldset>
+    <legend>{{localize 'CVP.Panel.Items'}}</legend>
+    <p class='hint'>{{localize 'CVP.Panel.ItemsHint'}}</p>
+    <ul class='cvp-items'>
+      {{#each items}}
+        <li data-uuid='{{uuid}}'>
+          <a data-action='openItem' data-uuid='{{uuid}}'>{{name}}</a>
+          <span class='cvp-topics'>{{topics}}</span>
+          <span class='cvp-state'>{{#if hidden}}{{localize 'CVP.Panel.Hidden'}}{{else}}{{localize
+                'CVP.Panel.Shown'
+              }}{{/if}}</span>
+        </li>
+      {{else}}
+        <li>{{localize 'CVP.Panel.NoItems'}}</li>
+      {{/each}}
+    </ul>
+  </fieldset>
+</div>

@@ -25,6 +25,7 @@ describe('module construit', () => {
       ...manifest.esmodules,
       ...manifest.styles,
       ...manifest.languages.map(({ path }) => path),
+      'templates/panel.hbs',
       'README.md',
       'LICENSE',
     ];
@@ -34,6 +35,12 @@ describe('module construit', () => {
     vi.stubGlobal('Hooks', {
       once: (name: string, callback: () => void) => hooks.set(name, callback),
       on: (name: string, callback: () => void) => hooks.set(name, callback),
+    });
+    // Le panneau hérite d'une fenêtre de Foundry dès le chargement.
+    vi.stubGlobal('foundry', {
+      applications: {
+        api: { DocumentSheetV2: class {}, HandlebarsApplicationMixin: (base: unknown) => base },
+      },
     });
     await import(pathToFileURL(join(outDir, 'cosmere-veiled-paths.js')).href);
     expect(hooks.has('init')).toBe(true);

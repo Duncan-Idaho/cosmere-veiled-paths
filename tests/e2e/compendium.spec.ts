@@ -1,31 +1,10 @@
 // Obtention des surges et arbre de talents, compendium visible puis masqué aux joueurs (#4).
-import type { Locator, Page } from '@playwright/test';
 import { ITEMS, NEUTRAL_NAME, PACK } from './content';
 import { expect, test } from './fixtures';
 import { resetHeroes, setPackVisible, type Hero } from './seed';
-import { itemSheet, openActor, setVeiled, showTab } from './sheets';
+import { completeGoal, itemSheet, openActor, powers, setVeiled, showTab } from './sheets';
 
 const SURGES = [ITEMS.lampcraft.name, ITEMS.wickbinding.name];
-
-/** Les trois coches, à la souris. */
-async function completeGoal(page: Page, sheet: Locator, hero: Hero) {
-  await showTab(sheet, 'goals');
-  const goal = sheet.locator(`[data-id="${hero.items.goal}"]`);
-  for (let step = 1; step <= 3; step++) {
-    await goal.locator('[data-action="adjust-goal-progress"]').click();
-    await expect(goal.locator('.pip.active')).toHaveCount(step);
-  }
-}
-
-const powers = (page: Page, uuid: string): Promise<string[]> =>
-  page.evaluate(
-    async (uuid) =>
-      (await fromUuid(uuid)).items
-        .filter((item: any) => item.type === 'power')
-        .map((item: any) => item._source.name)
-        .sort(),
-    uuid,
-  );
 
 for (const visible of [true, false]) {
   test.describe(visible ? 'compendium visible' : 'compendium masqué', () => {
@@ -43,7 +22,7 @@ for (const visible of [true, false]) {
     for (const who of ['MJ', 'joueur'] as const) {
       test(`3e coche par le ${who}, les deux connectés`, async ({ gm, player }, info) => {
         const page = who === 'MJ' ? gm : player;
-        await completeGoal(page, await openActor(page), hero);
+        await completeGoal(await openActor(page), hero.items.goal);
         await expect
           .poll(async () => [...new Set(await powers(player, hero.uuid))])
           .toEqual(SURGES);
@@ -58,7 +37,7 @@ for (const visible of [true, false]) {
 
     test('3e coche par le joueur seul connecté', async ({ gmSession, player }) => {
       await gmSession.context.close();
-      await completeGoal(player, await openActor(player), hero);
+      await completeGoal(await openActor(player), hero.items.goal);
       await expect.poll(() => powers(player, hero.uuid)).toEqual(SURGES);
     });
 

@@ -1,5 +1,3 @@
-import { isSensitive } from './veil';
-
 /** Verrouille nom, image et description d'une fiche d'item neutre. */
 export function lockItemSheet(element: HTMLElement): void {
   const name = element.querySelector<HTMLInputElement>('.sheet-header input[name="name"]');
@@ -12,7 +10,11 @@ export function lockItemSheet(element: HTMLElement): void {
 }
 
 /** Étiquettes enregistrées par les modules de règles : aucune donnée d'item à préparer, on change le rendu. */
-export function neutraliseLabels(element: HTMLElement, label: string): void {
+export function neutraliseLabels(
+  element: HTMLElement,
+  label: string,
+  isSensitive: (text: string | null | undefined) => boolean,
+): void {
   const titles = '[data-section-id] > .header .title, .path .item-type';
   for (const title of element.querySelectorAll(titles)) {
     if (isSensitive(title.textContent)) title.textContent = label;
