@@ -1,0 +1,17 @@
+{
+  "id": "cosmere-veiled-paths",
+  "title": "Cosmere Veiled Paths",
+  "description": "<p>Keep Radiant Path spoilers off a character sheet until the GM reveals them, one step at a time.</p><p><strong>AI notice:</strong> this module is written by an AI (Claude), under human direction.</p>",
+  "version": "0.0.0",
+  "authors": [{ "name": "Edouard Paumier" }],
+  "compatibility": { "minimum": "13", "verified": "13.351" },
+  "relationships": {
+    "systems": [{ "id": "cosmere-rpg", "type": "system", "compatibility": { "minimum": "3.0.0" } }]
+  },
+  "esmodules": ["cosmere-veiled-paths.js"],
+  "styles": ["styles/veiled-paths.css"],
+  "languages": [{ "lang": "en", "name": "English", "path": "lang/en.json" }],
+  "url": "https://github.com/Duncan-Idaho/cosmere-veiled-paths",
+  "license": "LICENSE",
+  "readme": "README.md"
+}
