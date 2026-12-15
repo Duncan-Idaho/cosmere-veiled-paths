@@ -70,6 +70,22 @@
           "Hint": "Same rules, for the Radiant veil."
         }
       }
+    },
+    "Migration": {
+      "Legend": "Macro redaction",
+      "Hint": "Some items still carry the mark of the old redaction macro. Migrating restores their names and texts and hands the hiding over to the veils.",
+      "Button": "Migrate this character",
+      "Title": "Veiled Paths: migration",
+      "Close": "Close",
+      "Nothing": "{name}: no item carries the mark of the macro. Nothing changed.",
+      "Done": "{name}: {count} item(s) restored.",
+      "Lowered": "Veils lowered to keep the hidden items hidden: {veils}.",
+      "VeiledAnyway": "Revealed by the macro, but the player now sees them neutral because they share a veil with a hidden item. Lift the veil in the panel to show them:",
+      "Skipped": {
+        "flag": "Left unchanged: the mark of the macro cannot be read.",
+        "blocks": "Left unchanged: the description is not exactly one pair of secret blocks, one revealed and one not. Check them by hand.",
+        "no-veil": "Left unchanged: hidden by the macro, but no veil covers them, so restoring them would show them. Add their words to the module settings, then migrate again."
+      }
     }
   }
 }

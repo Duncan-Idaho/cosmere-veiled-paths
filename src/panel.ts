@@ -1,5 +1,6 @@
 import { MODULE_ID } from './constants';
 import { allItems, type SheetActor } from './documents';
+import { legacyItems, runMigration, type MigratableActor } from './migrate';
 import { readWords } from './settings';
 import { itemVeils } from './veil';
 import {
@@ -46,6 +47,7 @@ export class VeilPanel extends Base {
       setStage: VeilPanel.#setStage,
       setVeil: VeilPanel.#setVeil,
       openItem: VeilPanel.#openItem,
+      migrate: VeilPanel.#migrate,
     },
   };
 
@@ -95,6 +97,7 @@ export class VeilPanel extends Base {
         lowered: state[veil],
       })),
       items,
+      legacy: legacyItems(this.document as MigratableActor).length,
     };
   }
 
@@ -105,6 +108,10 @@ export class VeilPanel extends Base {
   static async #setVeil(this: VeilPanel, _event: Event, target: HTMLElement) {
     const { checked, value } = target as HTMLInputElement;
     await saveVeils(this.document, { ...readVeils(this.document), [value]: checked });
+  }
+
+  static async #migrate(this: VeilPanel) {
+    await runMigration(this.document as MigratableActor);
   }
 
   static #openItem(this: VeilPanel, _event: Event, target: HTMLElement) {
