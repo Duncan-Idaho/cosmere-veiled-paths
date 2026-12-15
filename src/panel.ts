@@ -1,5 +1,6 @@
 import { MODULE_ID } from './constants';
 import { allItems, type SheetActor } from './documents';
+import { legacyItems, runMigration, type MigratableActor } from './migrate';
 import { readWords, readWorldTexts } from './settings';
 import { TEXT_KEYS, TEXTS_FLAG, readTexts } from './texts';
 import { chosenVeil, itemVeils } from './veil';
@@ -53,6 +54,7 @@ export class VeilPanel extends Base {
       coverItem: VeilPanel.#coverItem,
       uncoverItem: VeilPanel.#uncoverItem,
       saveTexts: VeilPanel.#saveTexts,
+      migrate: VeilPanel.#migrate,
     },
   };
 
@@ -118,6 +120,7 @@ export class VeilPanel extends Base {
           readWorldTexts()[key]?.trim() ||
           game.i18n!.localize(`CVP.Neutral.${key[0]!.toUpperCase()}${key.slice(1)}`),
       })),
+      legacy: legacyItems(this.document as MigratableActor).length,
     };
   }
 
@@ -155,6 +158,10 @@ export class VeilPanel extends Base {
       ]),
     );
     await saveTexts(this.document, texts);
+  }
+
+  static async #migrate(this: VeilPanel) {
+    await runMigration(this.document as MigratableActor);
   }
 
   static #openItem(this: VeilPanel, _event: Event, target: HTMLElement) {
