@@ -108,9 +108,15 @@ describe('arbre de talents d’un Path', () => {
     expect(isTreeClosed(path({ ...stageVeils(4), spren: true }), words)).toBe(true);
   });
 
+  it('couvre aussi une surge, pas un pouvoir qu’aucun voile ne touche', () => {
+    const surge = item('Order', '', { type: 'power', subtype: 'surge' });
+    expect(isTreeClosed(surge, words)).toBe(true);
+    expect(isTreeClosed(item('Knack', '', { type: 'power', subtype: 'none' }), words)).toBe(false);
+  });
+
   it('ne touche ni les Paths héroïques, ni les autres items, ni un item hors personnage', () => {
     expect(isTreeClosed(path(stageVeils(1), 'heroic'), words)).toBe(false);
-    expect(isTreeClosed(item('Order', '', { type: 'power', subtype: 'surge' }), words)).toBe(false);
+    expect(isTreeClosed(item('Order', '', { type: 'talent' }), words)).toBe(false);
     expect(isTreeClosed({ ...path(stageVeils(1)), actor: null }, words)).toBe(false);
   });
 });

@@ -113,6 +113,8 @@ export async function seedWorld(page: Page): Promise<void> {
         },
         { pack: pack.collection },
       );
+      // Le pouvoir porte le même arbre : sa fiche a elle aussi un onglet Talents (`TalentsTabMixin`).
+      await lampcraft.update({ 'system.talentTree': tree.uuid });
       await create('path', 'path', {
         id: 'test-radiant-lantern',
         type: 'radiant',

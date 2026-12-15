@@ -59,12 +59,15 @@ export function isCovered(item: VeilableItem, words: Words): boolean {
   return VEILS.some((veil) => state[veil]) && itemVeils(item, words).some((veil) => state[veil]);
 }
 
+/** Types d'item dont la fiche porte l'onglet Talents (`TalentsTabMixin` du système). */
+export const TREE_TYPES = ['path', 'power'] as const;
+
 /**
- * L'arbre de talents d'un Path est fermé au joueur tant que l'étape 3 n'est pas atteinte (`isTreeOpen`).
- * Seuls les Paths qui relèvent d'un voile sont concernés : les autres arbres ne changent pas.
+ * L'arbre de talents d'un Path ou d'un pouvoir est fermé au joueur tant que l'étape 3 n'est pas atteinte
+ * (`isTreeOpen`). Seuls les items qui relèvent d'un voile sont concernés : les autres arbres ne changent pas.
  */
 export function isTreeClosed(item: VeilableItem, words: Words): boolean {
-  if (item.type !== 'path' || !item.actor) return false;
+  if (!(TREE_TYPES as readonly string[]).includes(item.type) || !item.actor) return false;
   return !isTreeOpen(readVeils(item.actor)) && itemVeils(item, words).length > 0;
 }
 

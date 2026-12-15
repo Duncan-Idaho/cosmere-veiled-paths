@@ -18,6 +18,7 @@ import {
   isCovered,
   isTreeClosed,
   itemVeils,
+  TREE_TYPES,
   veilPrepared,
   type VeilableItem,
 } from './veil';
@@ -146,8 +147,8 @@ Hooks.once('i18nInit', () => {
   };
 });
 
-// L'onglet Talents d'un Path lit l'arbre par `fromUuid`, hors de l'acteur : on lui retire l'arbre tant qu'il est fermé.
-// Les fiches de Path sont enregistrées par le système à `init` ; à `ready`, elles le sont toutes.
+// L'onglet Talents d'un Path ou d'un pouvoir lit l'arbre par `fromUuid`, hors de l'acteur : on lui retire l'arbre tant qu'il est fermé.
+// Les fiches de Path et de pouvoir sont enregistrées par le système à `init` ; à `ready`, elles le sont toutes.
 interface TalentsSheet {
   item: VeilableItem;
   tab: string;
@@ -160,7 +161,8 @@ Hooks.once('ready', () => {
     Record<string, { cls: { prototype: TalentsSheet } }>
   >;
   const patched = new Set<unknown>();
-  for (const { cls } of Object.values(sheets.path ?? {})) {
+  const classes = TREE_TYPES.flatMap((type) => Object.values(sheets[type] ?? {}));
+  for (const { cls } of classes) {
     const prototype = cls.prototype;
     if (patched.has(prototype)) continue;
     patched.add(prototype);
@@ -242,7 +244,7 @@ on('renderItemSheetV2', (sheet: Sheet & Partial<TalentsSheet>, element: HTMLElem
   } else if (isGM() && isCovered(item, readWords())) {
     markVeiled(element.querySelector('.sheet-header') ?? element, text('Veiled.Item'));
   }
-  if (item.type !== 'path') return;
+  if (!(TREE_TYPES as readonly string[]).includes(item.type)) return;
   const closed = treeClosed(item);
   if (closed) neutraliseTreeTab(element, neutralFor(item.actor, 'tree'));
   // L'arbre rouvert sur l'onglet affiché : le système ne dimensionne la vue qu'au changement d'onglet.
