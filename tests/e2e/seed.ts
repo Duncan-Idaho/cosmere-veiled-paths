@@ -61,7 +61,20 @@ export async function seedWorld(page: Page): Promise<void> {
         id: 'wickbinding',
         type: 'surge',
       });
-      const spark = await create('spark', 'talent', { id: 'spark' });
+      const spark = await create(
+        'spark',
+        'talent',
+        { id: 'spark' },
+        {
+          effects: [
+            {
+              name: 'Spren glow',
+              img: 'icons/svg/light.svg',
+              description: '<p>Radiant light surrounds you.</p>',
+            },
+          ],
+        },
+      );
       const flame = await create('flame', 'talent', { id: 'flame' });
       await create('inhale', 'action', { id: 'inhale' });
 
@@ -100,14 +113,18 @@ export async function seedWorld(page: Page): Promise<void> {
         },
         { pack: pack.collection },
       );
-      await create('path', 'path', { id: 'test-lantern', type: 'radiant', talentTree: tree.uuid });
+      await create('path', 'path', {
+        id: 'test-radiant-lantern',
+        type: 'radiant',
+        talentTree: tree.uuid,
+      });
       await create('goal', 'goal', {
         id: 'test-words',
         level: 0,
         events: {
           [rule]: {
             id: rule,
-            description: 'Grant both surges',
+            description: 'Grant the Stormlight surges',
             order: 0,
             event: 'goal-complete',
             handler: {

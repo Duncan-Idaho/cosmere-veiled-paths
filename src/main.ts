@@ -1,20 +1,33 @@
 import { MODULE_ID } from './constants';
-import { allItems, type Sheet, type SheetActor } from './documents';
+import { allItems, type Sheet, type SheetActor, type SheetItem } from './documents';
 import { VeilPanel } from './panel';
 import { proposeNextStage, type Goal } from './proposal';
 import { readWords, registerWords } from './settings';
-import { lockItemSheet, neutraliseLabels } from './sheets';
+import { lockItemSheet, markSections, markVeiled, neutraliseLabels } from './sheets';
 import { dropVeiledChanges, isCovered, veilPrepared, type VeilableItem } from './veil';
-import { readVeils, VEILS, wordVeils } from './veils';
+import { readVeils, VEILS, wordVeils, type Flagged } from './veils';
 
 const isGM = () => game.user?.isGM ?? true;
 const veiled = (item: VeilableItem) => !isGM() && isCovered(item, readWords());
 const neutral = (key: string) => game.i18n!.localize(`CVP.Neutral.${key}`);
+const text = (key: string) => game.i18n!.localize(`CVP.${key}`);
+
+/** Un texte est sensible quand il contient un mot d'un voile baissé de ce personnage. */
+function sensitiveFor(actor: Flagged): (text: string | null | undefined) => boolean {
+  const state = readVeils(actor);
+  const words = readWords();
+  return (value) => wordVeils(value, words).some((veil) => state[veil]);
+}
 
 // Foundry rend la fiche de l'acteur modifié, pas celles de ses items.
 function renderItemSheets(actor: SheetActor): void {
   for (const item of allItems(actor.items)) {
     for (const app of Object.values(item.apps)) {
+      // L'éditeur ouvert porte l'original : on le ferme avant qu'il ne reste affiché.
+      if (veiled(item) && app.updatingDescription) {
+        app.updatingDescription = false;
+        app.proseDescHtml = '';
+      }
       // Le titre d'une fenêtre ouverte ne suit que si on le donne.
       app.render({ window: { title: app.title } });
     }
@@ -60,7 +73,7 @@ Hooks.once('i18nInit', () => {
 });
 
 Hooks.on('updateActor', (actor: unknown, changes: object) => {
-  if (isGM() || !foundry.utils.hasProperty(changes, `flags.${MODULE_ID}`)) return;
+  if (!foundry.utils.hasProperty(changes, `flags.${MODULE_ID}`)) return;
   renderItemSheets(actor as SheetActor);
 });
 
@@ -86,14 +99,21 @@ on('getHeaderControlsActorSheetV2', ({ document }: Sheet, controls: object[]) =>
 });
 
 on('renderItemSheetV2', ({ document }: Sheet, element: HTMLElement) => {
-  if (veiled(document as VeilableItem)) lockItemSheet(element);
+  const item = document as SheetItem;
+  if (veiled(item)) {
+    lockItemSheet(element);
+    if (item.actor) neutraliseLabels(element, neutral('Label'), sensitiveFor(item.actor));
+  } else if (isGM() && isCovered(item, readWords())) {
+    markVeiled(element.querySelector('.sheet-header') ?? element, text('Veiled.Item'));
+  }
 });
 
 on('renderActorSheetV2', ({ document }: Sheet, element: HTMLElement) => {
-  if (isGM()) return;
-  const state = readVeils(document as SheetActor);
+  const actor = document as SheetActor;
+  const sensitive = sensitiveFor(actor);
+  if (!isGM()) return neutraliseLabels(element, neutral('Label'), sensitive);
   const words = readWords();
-  neutraliseLabels(element, neutral('Label'), (text) =>
-    wordVeils(text, words).some((veil) => state[veil]),
-  );
+  const covered = new Set<string>();
+  for (const item of allItems(actor.items)) if (isCovered(item, words)) covered.add(item.id);
+  markSections(element, text('Veiled.Section'), sensitive, covered);
 });

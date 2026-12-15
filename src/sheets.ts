@@ -1,4 +1,9 @@
-/** Verrouille nom, image et description d'une fiche d'item neutre. */
+const TEXT_ATTRIBUTES = ['data-tooltip', 'title', 'placeholder', 'aria-label'] as const;
+const FIELDS = 'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), textarea';
+
+type IsSensitive = (text: string | null | undefined) => boolean;
+
+/** Verrouille nom, image, description et identifiant d'une fiche d'item neutre. */
 export function lockItemSheet(element: HTMLElement): void {
   const name = element.querySelector<HTMLInputElement>('.sheet-header input[name="name"]');
   // `disabled` et non `readonly` : Foundry laisse un champ désactivé hors du formulaire envoyé.
@@ -9,17 +14,63 @@ export function lockItemSheet(element: HTMLElement): void {
   for (const edit of element.querySelectorAll('[data-action="edit-description"]')) edit.remove();
 }
 
-/** Étiquettes enregistrées par les modules de règles : aucune donnée d'item à préparer, on change le rendu. */
+/**
+ * Dernier filet, au rendu : ce que le système écrit hors des données de l'item (étiquettes enregistrées par les
+ * modules de règles, infobulles des conditions, identifiant, règles d'événements, effets). Texte, infobulles et
+ * champs qui contiennent un mot d'un voile baissé sont remplacés par l'étiquette neutre.
+ */
 export function neutraliseLabels(
   element: HTMLElement,
   label: string,
-  isSensitive: (text: string | null | undefined) => boolean,
+  isSensitive: IsSensitive,
 ): void {
-  const titles = '[data-section-id] > .header .title, .path .item-type';
-  for (const title of element.querySelectorAll(titles)) {
-    if (isSensitive(title.textContent)) title.textContent = label;
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, {
+    acceptNode: ({ parentElement, nodeValue }) =>
+      parentElement?.closest('script, style, textarea, prose-mirror') || !isSensitive(nodeValue)
+        ? NodeFilter.FILTER_REJECT
+        : NodeFilter.FILTER_ACCEPT,
+  });
+  const texts: Text[] = [];
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) texts.push(node as Text);
+  for (const text of texts) text.nodeValue = label;
+
+  for (const attribute of TEXT_ATTRIBUTES) {
+    for (const target of element.querySelectorAll(`[${attribute}]`)) {
+      if (isSensitive(target.getAttribute(attribute))) target.setAttribute(attribute, label);
+    }
   }
-  for (const control of element.querySelectorAll<HTMLElement>('[data-section-id] [data-tooltip]')) {
-    if (isSensitive(control.dataset.tooltip)) control.dataset.tooltip = label;
+  for (const field of element.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(FIELDS)) {
+    if (!isSensitive(field.value)) continue;
+    field.value = label;
+    // Un champ désactivé n'est pas envoyé avec le formulaire : le neutre ne s'enregistre pas.
+    field.disabled = true;
+  }
+}
+
+/** Repère du MJ : ce que le joueur voit autrement. */
+export function markVeiled(target: Element, tooltip: string): void {
+  if (target.querySelector(':scope > .cvp-veiled')) return;
+  const mark = document.createElement('i');
+  mark.className = 'cvp-veiled fa-solid fa-eye-slash';
+  mark.dataset.tooltip = tooltip;
+  mark.setAttribute('aria-label', tooltip);
+  target.append(mark);
+}
+
+/** Titres de sections et lignes d'items à repérer pour le MJ. */
+export function markSections(
+  element: HTMLElement,
+  tooltip: string,
+  isSensitive: IsSensitive,
+  veiledItems: ReadonlySet<string>,
+): void {
+  for (const title of element.querySelectorAll(
+    '[data-section-id] > .header .title, .path .item-type',
+  )) {
+    if (isSensitive(title.textContent)) markVeiled(title, tooltip);
+  }
+  for (const row of element.querySelectorAll<HTMLElement>('[data-item-id], [data-id]')) {
+    const id = row.dataset.itemId ?? row.dataset.id;
+    if (id && veiledItems.has(id)) markVeiled(row.querySelector('.name') ?? row, tooltip);
   }
 }

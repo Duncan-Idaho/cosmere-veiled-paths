@@ -123,7 +123,9 @@ test('voilé avant l’arrivée du joueur : aucun onglet ne montre l’original'
     async (uuid) => (await fromUuid(uuid)).items.map((item: any) => item.system.id),
     hero.uuid,
   );
-  expect(ids).toEqual(expect.arrayContaining(['test-lantern', 'test-words', 'inhale', 'spark']));
+  expect(ids).toEqual(
+    expect.arrayContaining(['test-radiant-lantern', 'test-words', 'inhale', 'spark']),
+  );
 });
 
 test.describe('rien de neutre n’est enregistré', () => {
