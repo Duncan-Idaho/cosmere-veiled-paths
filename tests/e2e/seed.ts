@@ -1,0 +1,192 @@
+// Prépare le monde d'essai, par l'API de Foundry, depuis une session MJ.
+import type { Page } from '@playwright/test';
+import { HERO, ITEMS, OTHER_HERO, PACK, PLAYER, RULES_ID, type ItemKey } from './content';
+import { waitForReady } from './foundry';
+
+/** Coche ou décoche des modules dans le monde, puis recharge. */
+export async function enableModules(page: Page, ids: string[], active = true): Promise<void> {
+  await page.evaluate(
+    async ({ modules, active }) => {
+      const missing = modules.filter((id) => !game.modules.get(id));
+      if (missing.length) throw new Error(`modules absents de l'instance : ${missing.join(', ')}`);
+      const configuration = { ...game.settings.get('core', 'moduleConfiguration') };
+      for (const id of modules) configuration[id] = active;
+      await game.settings.set('core', 'moduleConfiguration', configuration);
+    },
+    { modules: ids, active },
+  );
+  await page.reload();
+  await waitForReady(page);
+}
+
+/** Le joueur, sans mot de passe, et le compendium des items fictifs. */
+export async function seedWorld(page: Page): Promise<void> {
+  await page.evaluate(
+    async ({ player, packName, texts }) => {
+      if (!game.users.getName(player)) {
+        await User.create({ name: player, role: CONST.USER_ROLES.PLAYER });
+      }
+      if (game.packs.get(`world.${packName}`)) return;
+      const pack = await foundry.documents.collections.CompendiumCollection.createCompendium({
+        name: packName,
+        label: 'Test items',
+        type: 'Item',
+      });
+      const create = (key: keyof typeof texts, type: string, system: object, more: object = {}) =>
+        Item.implementation.create(
+          {
+            name: texts[key].name,
+            type,
+            img: 'icons/svg/light.svg',
+            system: { ...system, description: { value: `<p>${texts[key].description}</p>` } },
+            ...more,
+          },
+          { pack: pack.collection },
+        );
+
+      const flare = {
+        _id: foundry.utils.randomID(),
+        name: texts.flare.name,
+        type: 'action',
+        img: 'icons/svg/light.svg',
+        system: { description: { value: `<p>${texts.flare.description}</p>` } },
+      };
+      const lampcraft = await create(
+        'lampcraft',
+        'power',
+        { id: 'lampcraft', type: 'surge' },
+        { items: [flare] },
+      );
+      const wickbinding = await create('wickbinding', 'power', {
+        id: 'wickbinding',
+        type: 'surge',
+      });
+      const spark = await create('spark', 'talent', { id: 'spark' });
+      const flame = await create('flame', 'talent', { id: 'flame' });
+      await create('inhale', 'action', { id: 'inhale' });
+
+      const [first, second, rule, need] = Array.from({ length: 4 }, () =>
+        foundry.utils.randomID(),
+      ) as [string, string, string, string];
+      const node = (id: string, talent: any, x: number, prerequisites: object) => ({
+        id,
+        type: 'talent',
+        position: { x, y: 100 },
+        size: { width: 60, height: 60 },
+        uuid: talent.uuid,
+        talentId: talent.system.id,
+        prerequisites,
+        connections: {},
+      });
+      const tree = await Item.implementation.create(
+        {
+          name: 'Test Lantern tree',
+          type: 'talent_tree',
+          system: {
+            viewBounds: { x: 250, y: 150, width: 500, height: 300 },
+            display: { width: 500, height: 300 },
+            nodes: {
+              [first]: node(first, spark, 100, {}),
+              [second]: node(second, flame, 300, {
+                [need]: {
+                  id: need,
+                  type: 'talent',
+                  managed: false,
+                  talents: { spark: { id: 'spark', uuid: spark.uuid, label: texts.spark.name } },
+                },
+              }),
+            },
+          },
+        },
+        { pack: pack.collection },
+      );
+      await create('path', 'path', { id: 'test-lantern', type: 'radiant', talentTree: tree.uuid });
+      await create('goal', 'goal', {
+        id: 'test-words',
+        level: 0,
+        events: {
+          [rule]: {
+            id: rule,
+            description: 'Grant both surges',
+            order: 0,
+            event: 'goal-complete',
+            handler: {
+              type: 'grant-items',
+              items: [{ uuid: lampcraft.uuid }, { uuid: wickbinding.uuid }],
+            },
+          },
+        },
+      });
+    },
+    { player: PLAYER, packName: PACK, texts: ITEMS },
+  );
+}
+
+export interface Hero {
+  uuid: string;
+  otherUuid: string;
+  /** `_id` des items du personnage, par nom du banc. */
+  items: Record<ItemKey, string>;
+}
+
+/** Refait les deux personnages du joueur ; `keys` : les items du premier, copiés du compendium. */
+export async function resetHeroes(page: Page, keys: ItemKey[]): Promise<Hero> {
+  return page.evaluate(
+    async ({ keys, texts, hero, otherHero, player, packName, rules }) => {
+      await Actor.deleteDocuments(game.actors.map((actor: any) => actor.id));
+      await ChatMessage.deleteDocuments(game.messages.map((message: any) => message.id));
+      const ownership = { [game.users.getName(player).id]: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER };
+      // Foundry ne rend pas forcément les documents créés dans l'ordre demandé : on les retrouve par leur nom.
+      await Actor.implementation.create([
+        { name: hero, type: 'character', ownership },
+        { name: otherHero, type: 'character', ownership },
+      ]);
+      const actor = game.actors.getName(hero);
+      const other = game.actors.getName(otherHero);
+      const originals = await game.packs.get(`world.${packName}`).getDocuments();
+      const data = keys.map((key) => {
+        const item = originals.find(({ name }: any) => name === texts[key].name).toObject();
+        if (key === 'inhale') item.flags[rules] = { light: true };
+        return item;
+      });
+      await actor.createEmbeddedDocuments('Item', data);
+      // Le système relie ensuite les talents à leur Path, sans qu'on puisse l'attendre.
+      for (let previous = '', quiet = 0; quiet < 3;) {
+        await new Promise((resolve) => setTimeout(resolve, 200));
+        const current = JSON.stringify(actor.toObject().items);
+        quiet = current === previous ? quiet + 1 : 0;
+        previous = current;
+      }
+      return {
+        uuid: actor.uuid,
+        otherUuid: other.uuid,
+        items: Object.fromEntries(
+          keys.map((key) => [key, actor.items.getName(texts[key].name).id]),
+        ) as any,
+      };
+    },
+    {
+      keys,
+      texts: ITEMS,
+      hero: HERO,
+      otherHero: OTHER_HERO,
+      player: PLAYER,
+      packName: PACK,
+      rules: RULES_ID,
+    },
+  );
+}
+
+/** Rend le compendium visible ou non aux joueurs, puis recharge le joueur : c'est ce qu'il lit en arrivant. */
+export async function setPackVisible(gm: Page, player: Page, visible: boolean): Promise<void> {
+  await gm.evaluate(
+    async ({ packName, level }) => {
+      await game.packs.get(`world.${packName}`).configure({
+        ownership: { PLAYER: level, TRUSTED: 'INHERIT', ASSISTANT: 'OWNER', GAMEMASTER: 'OWNER' },
+      });
+    },
+    { packName: PACK, level: visible ? 'OBSERVER' : 'NONE' },
+  );
+  await player.reload();
+  await waitForReady(player);
+}

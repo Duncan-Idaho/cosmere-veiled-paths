@@ -38,21 +38,38 @@ versions sont tenues à jour par des issues de ce dépôt quand elles changent.
 
 ## Ce qu'il faut savoir
 
-Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`. Lu dans le code, pas encore essayé en jeu.
+Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`. Les points marqués ✔ sont constatés dans l'instance de test
+(#4, `npm run test:e2e`) ; les autres sont lus dans le code seulement.
 
-- La fiche ouvre les **copies** portées par l'acteur (`src/system/applications/actor/components/character/paths.ts`).
+- ✔ Approche retenue : sur le client du joueur, nom et description neutres dans les **données préparées** de l'item
+  (`src/veil.ts`), jugés sur `_source`, jamais écrits dedans. Le remplacement enveloppe `prepareDerivedData` de
+  `CONFIG.Item.documentClass`, posé au hook `i18nInit` : à `setup`, les documents du monde sont déjà préparés. Il passe
+  après la préparation du système, qui peut tirer `system.id` du nom.
+- ✔ Modifier un drapeau de l'acteur réinitialise et prépare tous ses items, actions portées par un item comprises.
+  Foundry ne rend alors que la fiche de l'acteur (lu dans son code) : le module rend lui-même les fiches d'items ouvertes,
+  en donnant le titre de fenêtre.
+- ✔ La fiche ouvre les **copies** portées par l'acteur (`src/system/applications/actor/components/character/paths.ts`).
   L'onglet Talents d'un Path lit l'arbre et ses items d'origine par `fromUuid` : au survol, nom, description et
-  prérequis viennent de là, pas de l'acteur (`src/system/applications/item/components/talent-tree/talent-tree-view.ts`).
+  prérequis viennent de là, pas de l'acteur (`src/system/applications/item/components/talent-tree/talent-tree-view.ts`) :
+  l'approche n'y change rien.
 - Titres de sections des actions : dérivés du nom du Path ou du pouvoir, ou étiquettes enregistrées par les modules de
-  règles (`src/system/applications/actor/components/actions-list.ts`).
+  règles (`src/system/applications/actor/components/actions-list.ts`). Les premiers suivent les données préparées ; ✔ les
+  étiquettes enregistrées se changent au rendu.
 - Une description est enrichie sans l'option `secrets` : un bloc secret non révélé est absent, même pour le MJ
   (`src/system/applications/item/base.ts`).
-- Le champ du nom de la fiche d'item est lié à `item.name` (`src/templates/item/parts/header.hbs`) : un nom neutre
-  affiché là peut être enregistré à la place de l'original. Verrouiller nom, image et description.
+- ✔ Le champ du nom de la fiche d'item est lié à `item.name` (`src/templates/item/parts/header.hbs`) et le formulaire est
+  envoyé entier : modifier n'importe quel champ enregistre le nom affiché. D'où deux protections : champs désactivés
+  (`disabled`) dans la fiche, et `preUpdateItem` qui retire nom, image et description d'un item voilé.
+- ✔ Glisser un item vers un autre personnage copie `_source` : la copie porte l'original.
+- ✔ Une carte de chat enregistre le texte vu par son auteur : neutre si le joueur agit, original si c'est le MJ.
 - `system.id` sert aux règles (unicité des pouvoirs, talents et goals acquis : `src/system/documents/actor.ts`) ; les
   liens entre Path, talents et actions passent par l'`uuid` des relations (`src/system/documents/item.ts`).
-- Récompense d'un goal : exécutée par le client de celui qui coche (hôte `Source` par défaut, `src/system/api/item.ts`),
-  qui lit les items par `fromUuid` (`src/system/hooks/item-event-system/handlers/grant-items.ts`).
+- ✔ Récompense d'un goal : exécutée par **chaque client connecté**, pas seulement par celui qui coche. Le hook
+  `completeGoal` ne transmet pas l'utilisateur (`src/system/hooks/item.ts`), et l'hôte `Source` exécute alors partout
+  (`src/system/hooks/item-event-system/index.ts`). MJ et joueur connectés, les surges arrivent souvent en double, avec
+  ou sans ce module ; un seul client connecté, une fois.
+- ✔ Un compendium masqué aux joueurs n'empêche ni `fromUuid` chez le joueur, ni la récompense d'un goal, ni l'arbre de
+  talents (ouverture, survol, obtention).
 - Le rendu partiel d'un composant passe par `application.render`
   (`src/system/applications/component-system/component.ts`), donc par le hook de rendu de la fiche.
 - Foundry 13 est la version de travail ; rien qui casse en 14 : pas d'AppV1 nouvelle, pas de jQuery dans les hooks de
@@ -98,9 +115,23 @@ npm run build      # le module, dans dist/
 npm run typecheck
 npm run lint       # npm run format pour corriger
 npm test
+npm run test:e2e   # banc en jeu, sur le poste seulement
 ```
 
 - Vite, une entrée (`src/main.ts`) ; `dist/` est le dossier du module.
 - Tests Vitest dans `tests/**/*.test.ts` ; `tests/build.test.ts` construit le module et le charge avec une doublure.
 - Textes dans `lang/en.json`, clés sous `CVP` ; classes CSS au préfixe `cvp-`.
 - Un essai en jeu fait le geste réel (souris, dialogues), en MJ **et** en joueur.
+
+### Banc e2e (Playwright, sur le poste seulement)
+
+- Licence de Foundry : **pas en CI**. À rejouer avant de fusionner une PR qui change ce qui se voit en jeu.
+- `npm run test:e2e` construit le module et part d'une instance neuve `cvp-e2e-<empreinte du worktree>`, arrêtée par pid à
+  la fin. `E2E_KEEP=1` la laisse en marche ; `E2E_URL=<adresse>` rejoue dessus (mise au point seulement).
+- Un MJ (`Gamemaster`) et un joueur (`Joueur e2e`) sans mot de passe, en sessions séparées (`fixtures.ts`) ; les
+  personnages sont refaits à chaque essai (`seed.ts`, `resetHeroes`), les gestes sont dans `sheets.ts`.
+- Items fictifs dans `content.ts`, types et sections que donnerait un module de règles dans `regles/`. Aucun texte ni image
+  sous licence.
+- « Enregistré » se juge sur `_source` des deux clients **et** sur ce que le serveur donne à un nouvel arrivant
+  (`readItems`).
+- Navigateur absent : `npx playwright install chromium`.

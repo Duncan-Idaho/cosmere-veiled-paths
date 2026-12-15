@@ -1,5 +1,10 @@
 {
   "CVP": {
-    "Title": "Veiled Paths"
+    "Title": "Veiled Paths",
+    "Prototype": {
+      "Name": "Something unfamiliar",
+      "Description": "You do not understand this yet.",
+      "Label": "Unfamiliar"
+    }
   }
 }
