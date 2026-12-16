@@ -204,7 +204,7 @@ for (const who of ['MJ', 'joueur'] as const) {
     await completeGoal(await openActor(page), hero.items.goal);
     await expect(proposal(gm)).toBeVisible();
     await expect(proposal(gm)).toContainText('Surges');
-    await expect.poll(async () => [...new Set(await powers(gm, hero.uuid))]).toEqual(SURGES);
+    await expect.poll(() => powers(gm, hero.uuid)).toEqual(SURGES);
     expect(await stored(gm, hero.uuid)).toEqual(ALL);
     await expect(proposal(player)).toHaveCount(0);
 

@@ -1,10 +1,18 @@
 // Obtention des surges et arbre de talents, compendium visible puis masqué aux joueurs (#4).
+import type { Page } from '@playwright/test';
 import { ITEMS, PACK } from './content';
 import { expect, test } from './fixtures';
 import { resetHeroes, setPackVisible, type Hero } from './seed';
 import { completeGoal, itemSheet, openActor, powers, setVeiled, setVeils, showTab } from './sheets';
 
 const SURGES = [ITEMS.lampcraft.name, ITEMS.wickbinding.name];
+
+/** Les deux surges, une seule fois chacune (#13) : on laisse à un autre client le temps d'en ajouter. */
+async function expectSurgesOnce(gm: Page, player: Page, hero: Hero): Promise<void> {
+  await expect.poll(async () => [...new Set(await powers(player, hero.uuid))]).toEqual(SURGES);
+  await player.waitForTimeout(1_500);
+  for (const page of [gm, player]) expect(await powers(page, hero.uuid)).toEqual(SURGES);
+}
 
 for (const visible of [true, false]) {
   test.describe(visible ? 'compendium visible' : 'compendium masqué', () => {
@@ -20,25 +28,39 @@ for (const visible of [true, false]) {
     });
 
     for (const who of ['MJ', 'joueur'] as const) {
-      test(`3e coche par le ${who}, les deux connectés`, async ({ gm, player }, info) => {
-        const page = who === 'MJ' ? gm : player;
-        await completeGoal(await openActor(page), hero.items.goal);
-        await expect
-          .poll(async () => [...new Set(await powers(player, hero.uuid))])
-          .toEqual(SURGES);
-        // Le système exécute la récompense chez chaque client connecté : des doublons sont possibles
-        // (course entre clients). On les note, on ne les exige pas.
-        await page.waitForTimeout(1_500);
-        const count = (await powers(gm, hero.uuid)).length;
-        info.annotations.push({ type: 'pouvoirs obtenus', description: String(count) });
-        console.log(`pouvoirs obtenus (${who}, compendium visible : ${visible}) : ${count}`);
+      test(`3e coche par le ${who}, les deux connectés`, async ({ gm, player }) => {
+        await completeGoal(await openActor(who === 'MJ' ? gm : player), hero.items.goal);
+        await expectSurgesOnce(gm, player, hero);
+      });
+
+      test(`3e coche par le ${who}, un joueur non propriétaire en plus`, async ({
+        gm,
+        player,
+        bystanderSession,
+      }) => {
+        await completeGoal(await openActor(who === 'MJ' ? gm : player), hero.items.goal);
+        await expectSurgesOnce(gm, player, hero);
+        // Sans le contournement, sa console porte une erreur qui cite le nom original du goal.
+        expect(bystanderSession.errors).toEqual([]);
       });
     }
 
     test('3e coche par le joueur seul connecté', async ({ gmSession, player }) => {
       await gmSession.context.close();
       await completeGoal(await openActor(player), hero.items.goal);
-      await expect.poll(() => powers(player, hero.uuid)).toEqual(SURGES);
+      await expectSurgesOnce(player, player, hero);
+    });
+
+    test('3e coche par le MJ seul connecté', async ({ gm, playerSession }) => {
+      await playerSession.context.close();
+      await completeGoal(await openActor(gm), hero.items.goal);
+      await expectSurgesOnce(gm, gm, hero);
+    });
+
+    test('3e coche d’un personnage sans voile', async ({ gm, player }) => {
+      await setVeiled(gm, hero.uuid, false);
+      await completeGoal(await openActor(gm), hero.items.goal);
+      await expectSurgesOnce(gm, player, hero);
     });
 
     test('arbre de talents (étape 3) : ouverture, survol, obtention', async ({ gm, player }) => {
