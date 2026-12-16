@@ -64,10 +64,9 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`. Les points marqués
 - ✔ Une carte de chat enregistre le texte vu par son auteur : neutre si le joueur agit, original si c'est le MJ.
 - `system.id` sert aux règles (unicité des pouvoirs, talents et goals acquis : `src/system/documents/actor.ts`) ; les
   liens entre Path, talents et actions passent par l'`uuid` des relations (`src/system/documents/item.ts`).
-- ✔ Récompense d'un goal : exécutée par **chaque client connecté**, pas seulement par celui qui coche. Le hook
-  `completeGoal` ne transmet pas l'utilisateur (`src/system/hooks/item.ts`), et l'hôte `Source` exécute alors partout
-  (`src/system/hooks/item-event-system/index.ts`). MJ et joueur connectés, les surges arrivent souvent en double, avec
-  ou sans ce module ; un seul client connecté, une fois.
+- ✔ Récompense d'un goal : le système l'exécute chez **chaque client connecté**, pas seulement chez celui qui coche. Le
+  hook `completeGoal` ne transmet pas l'utilisateur (`src/system/hooks/item.ts`), et l'hôte `Source` exécute alors partout
+  (`src/system/hooks/item-event-system/index.ts`). Le module le contourne : voir « Récompense d'un goal (#13) ».
 - ✔ Un compendium masqué aux joueurs n'empêche ni `fromUuid` chez le joueur, ni la récompense d'un goal, ni l'arbre de
   talents (ouverture, survol, obtention).
 - Le rendu partiel d'un composant passe par `application.render`
@@ -99,6 +98,18 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`. Les points marqués
 - ✔ Le système cache le titre des fenêtres de classe `sheet` : une fiche qui en a besoin le réaffiche en CSS.
 - ✔ Un changement de réglage ne prépare rien à nouveau : le client du joueur appelle `actor.reset()`, qui prépare aussi ses
   items.
+
+## Récompense d'un goal (#13)
+
+- Contournement du défaut de `cosmere-rpg` 3.1.2 (surges en double), pour les goals de tout personnage, voilé ou non :
+  `src/goals.ts` enveloppe la `condition` de l'événement `goal-complete` (posé à `ready`). Seul le client qui a coché,
+  connu par `updateItem`, exécute la récompense ; aucun item n'est supprimé après coup. ✔ Constaté à plusieurs clients.
+- Il s'efface de lui-même si le système passe plus que le goal à `completeGoal`, ou change l'hôte de l'événement. Pour le
+  retirer, une fois le minimum déclaré du système corrigé : supprimer `src/goals.ts`, `tests/goals.test.ts` et leur
+  branchement dans `src/main.ts` ; `tests/e2e/compendium.spec.ts` doit rester vert.
+- Si le système n'appelle un jour `completeGoal` que chez celui qui coche, la proposition d'étape au MJ (`proposal.ts`)
+  est à revoir : elle compte sur ce hook chez le MJ.
+- `goal-progress` a le même défaut (lu dans le code) et garde le comportement du système, comme les autres événements.
 
 ## Affichage du joueur (#6)
 
@@ -202,7 +213,8 @@ npm run test:e2e   # banc en jeu, sur le poste seulement
 - Licence de Foundry : **pas en CI**. À rejouer avant de fusionner une PR qui change ce qui se voit en jeu.
 - `npm run test:e2e` construit le module et part d'une instance neuve `cvp-e2e-<empreinte du worktree>`, arrêtée par pid à
   la fin. `E2E_KEEP=1` la laisse en marche ; `E2E_URL=<adresse>` rejoue dessus (mise au point seulement).
-- Un MJ (`Gamemaster`) et un joueur (`Joueur e2e`) sans mot de passe, en sessions séparées (`fixtures.ts`) ; les
+- Un MJ (`Gamemaster`), un joueur (`Joueur e2e`) et, si l'essai le demande, un joueur sans personnage
+  (`Autre joueur e2e`), sans mot de passe, en sessions séparées (`fixtures.ts`) ; les
   personnages sont refaits à chaque essai (`seed.ts`, `resetHeroes`), les gestes sont dans `sheets.ts`.
 - Items fictifs dans `content.ts`, types et sections que donnerait un module de règles dans `regles/`. Aucun texte ni image
   sous licence.

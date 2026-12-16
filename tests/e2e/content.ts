@@ -6,6 +6,8 @@ export const RULES_ID = 'cvp-e2e-rules';
 export const WORLD = 'essai';
 export const GM = 'Gamemaster';
 export const PLAYER = 'Joueur e2e';
+/** Un second joueur, propriétaire d'aucun personnage. */
+export const BYSTANDER = 'Autre joueur e2e';
 export const HERO = 'Test Wanderer';
 export const OTHER_HERO = 'Second Wanderer';
 export const PACK = 'cvp-e2e-items';

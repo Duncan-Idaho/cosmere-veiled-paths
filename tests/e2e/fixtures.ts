@@ -1,10 +1,12 @@
 import { expect, test as base, type Page } from '@playwright/test';
-import { GM, MODULE_ID, moduleErrors, PLAYER } from './content';
+import { BYSTANDER, GM, MODULE_ID, moduleErrors, PLAYER } from './content';
 import { join, leave, type Session } from './foundry';
 
 interface Fixtures {
   gmSession: Session;
   playerSession: Session;
+  /** Second joueur, propriétaire d'aucun personnage : connecté seulement si l'essai le demande. */
+  bystanderSession: Session;
   /** Page connectée en MJ. */
   gm: Page;
   /** Page connectée avec l'utilisateur joueur. */
@@ -32,6 +34,10 @@ export const test = base.extend<Fixtures>({
   playerSession: async ({ browser, baseURL, gmSession }, use) => {
     void gmSession; // demandée pour l'ordre de connexion seulement
     await session(browser, baseURL!, PLAYER, use);
+  },
+  bystanderSession: async ({ browser, baseURL, playerSession }, use) => {
+    void playerSession; // demandée pour l'ordre de connexion seulement
+    await session(browser, baseURL!, BYSTANDER, use);
   },
   gm: async ({ gmSession }, use) => use(gmSession.page),
   player: async ({ playerSession }, use) => use(playerSession.page),

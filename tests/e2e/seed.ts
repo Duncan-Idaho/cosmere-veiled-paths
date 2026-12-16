@@ -1,6 +1,15 @@
 // Prépare le monde d'essai, par l'API de Foundry, depuis une session MJ.
 import type { Page } from '@playwright/test';
-import { HERO, ITEMS, OTHER_HERO, PACK, PLAYER, RULES_ID, type ItemKey } from './content';
+import {
+  BYSTANDER,
+  HERO,
+  ITEMS,
+  OTHER_HERO,
+  PACK,
+  PLAYER,
+  RULES_ID,
+  type ItemKey,
+} from './content';
 import { waitForReady } from './foundry';
 
 /** Coche ou décoche des modules dans le monde, puis recharge. */
@@ -19,12 +28,14 @@ export async function enableModules(page: Page, ids: string[], active = true): P
   await waitForReady(page);
 }
 
-/** Le joueur, sans mot de passe, et le compendium des items fictifs. */
+/** Les joueurs, sans mot de passe, et le compendium des items fictifs. */
 export async function seedWorld(page: Page): Promise<void> {
   await page.evaluate(
-    async ({ player, packName, texts }) => {
-      if (!game.users.getName(player)) {
-        await User.create({ name: player, role: CONST.USER_ROLES.PLAYER });
+    async ({ players, packName, texts }) => {
+      for (const name of players) {
+        if (!game.users.getName(name)) {
+          await User.create({ name, role: CONST.USER_ROLES.PLAYER });
+        }
       }
       if (game.packs.get(`world.${packName}`)) return;
       const pack = await foundry.documents.collections.CompendiumCollection.createCompendium({
@@ -137,7 +148,7 @@ export async function seedWorld(page: Page): Promise<void> {
         },
       });
     },
-    { player: PLAYER, packName: PACK, texts: ITEMS },
+    { players: [PLAYER, BYSTANDER], packName: PACK, texts: ITEMS },
   );
 }
 

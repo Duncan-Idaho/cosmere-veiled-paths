@@ -1,5 +1,6 @@
 import { MODULE_ID } from './constants';
 import { allItems, type Sheet, type SheetActor, type SheetItem } from './documents';
+import { completeOnce, type EventType } from './goals';
 import { VeilPanel } from './panel';
 import { proposeNextStage, type Goal } from './proposal';
 import { announceReveal, rememberVeils } from './announce';
@@ -218,6 +219,23 @@ on('renderApplicationV2', (app: Sheet & { element: HTMLElement }, element: HTMLE
   if (!/Dialog$/.test(app.constructor.name) && !(app instanceof foundry.applications.api.DialogV2))
     return;
   neutraliseLabels(element, neutralFor(null, 'label'), sensitiveForUser());
+});
+
+// Récompense d'un goal une seule fois (#13). Le système appelle `completeGoal` pendant `updateItem`, sans l'utilisateur, et
+// ne lit la condition de l'événement qu'après tous les écouteurs de `updateItem` : l'auteur est alors noté.
+const goalAuthors = new WeakMap<object, string>();
+Hooks.on('updateItem', (item: object, _changes: object, _options: object, userId: string) => {
+  if ((item as VeilableItem).type === 'goal') goalAuthors.set(item, userId);
+});
+Hooks.once('ready', () => {
+  const { COSMERE } = CONFIG as unknown as {
+    COSMERE?: { items?: { events?: { types?: Record<string, EventType> } } };
+  };
+  completeOnce(
+    COSMERE?.items?.events?.types?.['goal-complete'],
+    (goal) => goalAuthors.get(goal),
+    () => game.userId,
+  );
 });
 
 on('cosmere-rpg.completeGoal', (goal: Goal) => void proposeNextStage(goal));
