@@ -1,7 +1,8 @@
 // Migration des personnages caviardés par la macro (#10) : textes fictifs, geste réel du MJ, effet chez le joueur.
 import type { Locator, Page } from '@playwright/test';
-import { HERO, ITEMS, MODULE_ID, NEUTRAL_DESCRIPTION, NEUTRAL_NAME, SENSITIVE } from './content';
+import { HERO, ITEMS, MODULE_ID, SENSITIVE, VEILED } from './content';
 import { expect, test } from './fixtures';
+import { lowered } from './leaks';
 import { resetHeroes } from './seed';
 import { openActor, readItems } from './sheets';
 
@@ -177,12 +178,7 @@ async function expectMigrated(gm: Page, player: Page, uuid: string, ids: Record<
       }
     }
   }
-  expect(await storedVeils(gm, uuid)).toEqual({
-    stormlight: true,
-    spren: true,
-    radiant: true,
-    lore: false,
-  });
+  expect(await storedVeils(gm, uuid)).toEqual(lowered('stormlight', 'spren', 'radiant'));
 }
 
 test('les items caviardés reprennent leurs noms et textes ; le joueur ne voit rien de plus', async ({
@@ -200,36 +196,33 @@ test('les items caviardés reprennent leurs noms et textes ; le joueur ne voit r
   await expectMigrated(gm, player, hero.uuid, ids);
 
   // Le joueur : neutre pour ce que la macro cachait (et ce qui partage ses voiles), rien d'autre ne change.
-  await expect.poll(async () => (await seen(player, hero.uuid, ids)).b.name).toBe(NEUTRAL_NAME);
+  await expect
+    .poll(async () => (await seen(player, hero.uuid, ids)).b.name)
+    .toBe(VEILED.spark.name);
   const after = await seen(player, hero.uuid, ids);
   for (const key of ['a', 'b', 'd']) {
     const view = after[key]!;
     expect(`${view.name} ${view.text}`).not.toMatch(SENSITIVE);
-    expect(view.text).toContain(NEUTRAL_DESCRIPTION);
+    expect(view.text).toContain('Second line, “quoted” &amp; kept.');
   }
-  // Règle du module (#6) : le nom ne devient neutre que s'il contient lui-même un mot d'un voile.
   expect([after.a!.name, after.b!.name, after.d!.name]).toEqual([
     LEGACY[0]!.name,
-    NEUTRAL_NAME,
-    NEUTRAL_NAME,
+    VEILED.spark.name,
+    VEILED.inhale.name,
   ]);
   expect(after.c).toEqual({ name: 'Plain Lantern', text: LEGACY[2]!.original });
-  // Les items laissés tels quels : même nom ; le texte est le même, ou neutre quand un voile baissé les couvre.
+  // Les items laissés tels quels : même nom ; le texte est le même, ou réécrit quand un voile baissé le couvre.
   for (const key of KEPT) {
     expect(after[key]!.name).toBe(before[key]!.name);
-    expect([before[key]!.text, `<p>${NEUTRAL_DESCRIPTION}</p>`]).toContain(after[key]!.text);
+    if (key === 'e') expect(after.e!.text).not.toMatch(SENSITIVE);
+    else expect(after[key]!.text).toBe(before[key]!.text);
   }
 
   // Relancée, elle ne change rien.
   const snapshot = await readItems(gm, hero.uuid);
   await migrate(gm);
   expect(await readItems(gm, hero.uuid)).toEqual(snapshot);
-  expect(await storedVeils(gm, hero.uuid)).toEqual({
-    stormlight: true,
-    spren: true,
-    radiant: true,
-    lore: false,
-  });
+  expect(await storedVeils(gm, hero.uuid)).toEqual(lowered('stormlight', 'spren', 'radiant'));
 });
 
 test('une migration interrompue se reprend', async ({ gm, player }) => {
@@ -237,10 +230,10 @@ test('une migration interrompue se reprend', async ({ gm, player }) => {
   const ids = await seedMacro(gm, hero.uuid);
   // Interrompue après les voiles et le premier item.
   await gm.evaluate(
-    async ({ uuid, id, item, original, name }) => {
+    async ({ uuid, id, item, original, name, veils }) => {
       const actor = await fromUuid(uuid);
       await actor.update({
-        flags: { [id]: { veils: { stormlight: true, spren: false, radiant: false, lore: false } } },
+        flags: { [id]: { veils } },
       });
       await actor.items.get(item).update({
         name,
@@ -254,6 +247,7 @@ test('une migration interrompue se reprend', async ({ gm, player }) => {
       item: ids.a!,
       original: LEGACY[0]!.original,
       name: LEGACY[0]!.name,
+      veils: lowered('stormlight'),
     },
   );
   await migrate(gm);

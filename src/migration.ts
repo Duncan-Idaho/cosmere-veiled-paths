@@ -1,5 +1,5 @@
-import { itemVeils, type VeilableItem } from './veil';
-import { VEILS, type Veil, type VeilState, type Words } from './veils';
+import { itemVeils, type Judge, type VeilableItem } from './veil';
+import { VEILS, type Veil, type VeilState } from './veils';
 
 /** Scope et clé du drapeau que la macro posait sur chaque item caviardé. */
 export const LEGACY_SCOPE = 'world';
@@ -75,8 +75,8 @@ export interface LegacyItem {
   type: string;
   /** Nom actuel (neutre). */
   name: string;
-  /** `_source.system.type`. */
-  subtype?: string;
+  /** `_source.system.id` : avec le type, ce qui fait reconnaître l'item. */
+  identifier?: string | null;
   description: { value: string; short?: string | null; chat?: string | null };
   flag: unknown;
 }
@@ -114,11 +114,7 @@ export interface Plan {
  * baissé pour un item cache aussi ceux de ses semblables, même révélés par la macro. Un item caviardé qu'aucun voile
  * ne couvre reste tel quel (le retirer le montrerait) et se signale.
  */
-export function planMigration(
-  items: readonly LegacyItem[],
-  words: Words,
-  current: VeilState,
-): Plan {
+export function planMigration(items: readonly LegacyItem[], by: Judge, current: VeilState): Plan {
   const candidates: Omit<Migrated, 'veiledAnyway'>[] = [];
   const skipped: Skipped[] = [];
   for (const item of items) {
@@ -142,11 +138,11 @@ export function planMigration(
       system: {},
       _source: {
         name: flag.nom,
-        system: { type: item.subtype, description: { ...item.description, value: description } },
+        system: { id: item.identifier, description: { ...item.description, value: description } },
       },
       actor: null,
     };
-    const veils = itemVeils(original, words);
+    const veils = itemVeils(original, by);
     if (!flag.revele && !veils.length) {
       skip('no-veil');
       continue;

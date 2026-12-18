@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MODULE_ID } from '../src/constants';
 import { escapeHtml, readTexts, resolveText } from '../src/texts';
+import { by } from './judge';
 import { readCovered, revealedVeils, stageVeils } from '../src/veils';
 import { itemVeils, veilPrepared, type VeilableItem } from '../src/veil';
 
@@ -22,7 +23,7 @@ describe('textes neutres', () => {
 
 describe('révélation', () => {
   it('ne compte que les voiles levés', () => {
-    expect(revealedVeils(stageVeils(1), stageVeils(2))).toEqual(['stormlight']);
+    expect(revealedVeils(stageVeils(1), stageVeils(2))).toEqual(['stormlight', 'philosophy']);
     expect(revealedVeils(stageVeils(3), stageVeils(1))).toEqual([]);
     expect(revealedVeils(stageVeils(4), stageVeils(4))).toEqual([]);
   });
@@ -34,17 +35,16 @@ describe('item voilé au choix', () => {
     const data = () => ({ name: 'Plain', system: { description: { value: 'Nothing' } } });
     return { id, ...data(), type: 'talent', _source: data(), actor: { flags } };
   };
-  const words = { stormlight: ['stormlight'], spren: ['spren'], radiant: ['radiant'] };
 
   it('relève du voile choisi, sans mot à y trouver', () => {
     expect(readCovered({ flags })).toEqual({ i1: 'spren' });
-    expect(itemVeils(item('i1'), words)).toEqual(['spren']);
-    expect(itemVeils(item('i3'), words)).toEqual([]);
+    expect(itemVeils(item('i1'), by)).toEqual(['spren']);
+    expect(itemVeils(item('i3'), by)).toEqual([]);
   });
 
   it('prend le nom et la description neutres', () => {
     const covered = item('i1');
-    veilPrepared(covered, words, { name: 'N', description: 'D' });
+    veilPrepared(covered, by, { name: 'N', description: 'D', empty: 'E' });
     expect(covered.name).toBe('N');
     expect(covered.system.description?.value).toBe('D');
   });

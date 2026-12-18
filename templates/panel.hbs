@@ -58,6 +58,21 @@
     </ul>
   </fieldset>
 
+  {{#if reviews}}
+    <fieldset class='cvp-reviews'>
+      <legend>{{localize 'CVP.Panel.Reviews'}}</legend>
+      <p class='hint'>{{localize 'CVP.Panel.ReviewsHint'}}</p>
+      <ul>
+        {{#each reviews}}
+          <li data-uuid='{{uuid}}'>
+            <a data-action='openItem' data-uuid='{{uuid}}'>{{name}}</a>
+            <span>{{text}}</span>
+          </li>
+        {{/each}}
+      </ul>
+    </fieldset>
+  {{/if}}
+
   <fieldset>
     <legend>{{localize 'CVP.Panel.Cover'}}</legend>
     <p class='hint'>{{localize 'CVP.Panel.CoverHint'}}</p>

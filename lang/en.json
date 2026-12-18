@@ -5,11 +5,12 @@
       "Name": "Something unfamiliar",
       "Description": "You do not understand this yet.",
       "Label": "Unfamiliar",
-      "Tree": "You cannot make sense of this yet."
+      "Tree": "You cannot make sense of this yet.",
+      "Path": "There is more to this path than you know yet. It will become clear as you play."
     },
     "Veiled": {
-      "Item": "Veiled: the player sees a neutral name, image and description for this item.",
-      "Section": "Veiled: the player sees a neutral title here."
+      "Item": "Veiled: the player reads a different name or description for this item. Its image is the original.",
+      "Section": "Veiled: the player reads a different title here."
     },
     "Stages": {
       "1": "First steps",
@@ -18,21 +19,29 @@
       "4": "Revealed"
     },
     "Veils": {
+      "surges": {
+        "Name": "Surges",
+        "Hint": "Which surges are coming, and their talent trees. A surge or a talent already gained keeps its name and text."
+      },
       "stormlight": {
         "Name": "Stormlight",
-        "Hint": "Stormlight actions and the texts of the surges."
+        "Hint": "That Investiture comes from Stormlight, and so from spheres."
       },
       "spren": {
         "Name": "Spren",
-        "Hint": "Every text that mentions spren."
+        "Hint": "That the magic comes from a spren and their bond."
       },
       "radiant": {
         "Name": "Radiant",
-        "Hint": "The word “Radiant”, wherever it appears."
+        "Hint": "Ideals, squires, the Knights Radiant, and the type of the Path."
+      },
+      "philosophy": {
+        "Name": "Philosophy",
+        "Hint": "In the description of the Path: the philosophy of the order and the recommended heroic paths."
       },
       "lore": {
         "Name": "Order lore",
-        "Hint": "The description of the Path. The name of the order stays visible."
+        "Hint": "In the description of the Path: presentation, history and GM tips. The name of the order stays visible."
       }
     },
     "Panel": {
@@ -42,13 +51,15 @@
       "Custom": "Custom: the veils below match no stage.",
       "Veils": "Hidden from the player",
       "Items": "Items with something to hide",
-      "ItemsHint": "The words to look for are in the module settings.",
+      "ItemsHint": "The player keeps the rules of these items: only the passages about a lowered veil are rewritten.",
       "NoItems": "Nothing to hide on this character.",
       "Hidden": "Hidden",
       "Shown": "Shown",
+      "Reviews": "Texts to check",
+      "ReviewsHint": "The module never changes a text you wrote.",
       "Uncover": "Stop covering",
       "Cover": "Cover another item",
-      "CoverHint": "Pick an item of this character and the veil that covers it. It then follows the same rules as the items above.",
+      "CoverHint": "Pick an item of this character and the veil that covers it. While that veil is lowered, the player sees the neutral name and description below.",
       "CoverAction": "Cover",
       "TextsTitle": "Neutral texts for this character",
       "TextsHint": "Leave a field empty to use the world setting, or the default text.",
@@ -72,7 +83,7 @@
       "Words": {
         "stormlight": {
           "Name": "Words about Stormlight",
-          "Hint": "Separated by commas. An item whose name or text contains one of them is covered by the Stormlight veil. Upper and lower case are the same, and parts of words count."
+          "Hint": "Separated by commas. Only used for a text the module does not recognise: replaced if it comes from an updated content module, or pointed out to you if you wrote it. Upper and lower case are the same, and parts of words count."
         },
         "spren": {
           "Name": "Words about spren",
@@ -84,7 +95,7 @@
         }
       },
       "Texts": {
-        "Hint": "Neutral text the player sees instead of what is veiled. Empty: the default text. A character can have its own in the veil panel.",
+        "Hint": "Neutral text used for an item you cover by hand, an unknown label or a closed talent tree. Empty: the default text. A character can have its own in the veil panel.",
         "name": {
           "Name": "Neutral name"
         },
@@ -129,8 +140,12 @@
       "Skipped": {
         "flag": "Left unchanged: the mark of the macro cannot be read.",
         "blocks": "Left unchanged: the description is not exactly one pair of secret blocks, one revealed and one not. Check them by hand.",
-        "no-veil": "Left unchanged: hidden by the macro, but no veil covers them, so restoring them would show them. Add their words to the module settings, then migrate again."
+        "no-veil": "Left unchanged: hidden by the macro, but the module does not recognise them, so restoring them would show them. Restore them by hand, then cover them in the panel."
       }
+    },
+    "Review": {
+      "Own": "Your own text still shows the player: {words}.",
+      "Updated": "The text of this item changed in its module: only known words are replaced for the player."
     }
   }
 }

@@ -1,122 +1,162 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { buildCatalogue } from '../scripts/build-catalogue';
+import { addCatalogue } from '../src/catalogue';
 import { MODULE_ID } from '../src/constants';
 import {
   dropVeiledChanges,
   isCovered,
   isTreeClosed,
   itemVeils,
+  reviewOf,
   veilPrepared,
+  type Judge,
   type VeilableItem,
 } from '../src/veil';
 import { stageVeils, type VeilState } from '../src/veils';
+import { RULES, SOURCES } from './e2e/catalogue';
+import { ITEMS, itemHtml, VEILED, type ItemKey } from './e2e/content';
+import { by } from './judge';
 
-const texts = { name: 'Neutral', description: '<p>Neutral</p>' };
-const words = { stormlight: ['stormlight'], spren: ['spren'], radiant: ['radiant'] };
+const texts = { name: 'Neutral', description: '<p>Neutral</p>', empty: '<p>More later</p>' };
+
+beforeAll(() => addCatalogue(buildCatalogue(SOURCES, RULES)));
 
 interface Options {
   veils?: VeilState;
   type?: string;
-  subtype?: string;
+  id?: string;
+  covered?: Record<string, string>;
 }
 
 function item(
   name: string,
-  description: string,
-  { veils = stageVeils(1), type = 'talent', subtype }: Options = {},
+  html: string,
+  { veils = stageVeils(1), type = 'talent', id, covered = {} }: Options = {},
 ): VeilableItem {
-  const data = () => ({
-    name,
-    system: { type: subtype, description: { value: description, short: '' } },
-  });
-  return { ...data(), type, _source: data(), actor: { flags: { [MODULE_ID]: { veils } } } };
+  const data = () => ({ name, system: { id, description: { value: html, short: '' } } });
+  return {
+    id: 'i1',
+    ...data(),
+    type,
+    _source: data(),
+    actor: { flags: { [MODULE_ID]: { veils, covered } } },
+  };
 }
 
-describe('voiles d’un item', () => {
-  it('viennent des mots du nom et du texte', () => {
-    expect(itemVeils(item('Radiant Spark', '<p>A spren.</p>'), words)).toEqual([
-      'spren',
-      'radiant',
-    ]);
-    expect(itemVeils(item('Lampcraft', '<p>A lamp.</p>'), words)).toEqual([]);
+const known = (key: ItemKey, veils = stageVeils(1)) => {
+  const { type, system } = SOURCES.find(({ name }) => name === ITEMS[key].name)!;
+  return item(ITEMS[key].name, itemHtml(key), { type, id: system.id, veils });
+};
+const seen = (veilable: VeilableItem, judge: Judge = by) => {
+  veilPrepared(veilable, judge, texts);
+  return [veilable.name, veilable.system.description?.value];
+};
+
+describe('reconnaissance', () => {
+  it('par type et identifiant : un item hors catalogue n’est pas touché, même s’il dit un mot voilé', () => {
+    const own = item('Spren Net', '<p>Catches a spren.</p>', { id: 'spren-net' });
+    expect(itemVeils(own, by)).toEqual([]);
+    expect(isCovered(own, by)).toBe(false);
+    expect(seen(own)).toEqual(['Spren Net', '<p>Catches a spren.</p>']);
+    expect(reviewOf(own, by, stageVeils(1))).toBeUndefined();
   });
 
-  it('viennent aussi du type : Radiant Path et surge, pas Path héroïque', () => {
-    const path = (subtype: string) => item('Order', '', { type: 'path', subtype });
-    expect(itemVeils(path('radiant'), words)).toEqual(['lore']);
-    expect(itemVeils(path('heroic'), words)).toEqual([]);
-    const power = (subtype: string) => item('Lampcraft', '', { type: 'power', subtype });
-    expect(itemVeils(power('surge'), words)).toEqual(['stormlight']);
-    expect(itemVeils(power('none'), words)).toEqual([]);
+  it('donne les voiles de ses passages', () => {
+    expect(itemVeils(known('spark'), by)).toEqual(['spren', 'radiant']);
+    expect(itemVeils(known('inhale'), by)).toEqual(['stormlight']);
+    expect(itemVeils(known('path'), by)).toEqual(['spren', 'radiant', 'philosophy', 'lore']);
   });
 });
 
-describe('item neutre', () => {
-  it('le reste tant que l’un de ses voiles est baissé', () => {
-    const at = (stage: 1 | 2 | 3) =>
-      isCovered(item('Flare', 'Stormlight and spren', { veils: stageVeils(stage) }), words);
-    expect([at(1), at(2), at(3)]).toEqual([true, true, false]);
-    const onlySpren = { ...stageVeils(4), spren: true };
-    expect(isCovered(item('Radiant Spark', 'spren', { veils: onlySpren }), words)).toBe(true);
-    expect(isCovered(item('Radiant Spark', '', { veils: onlySpren }), words)).toBe(false);
-  });
-
-  it('ne concerne ni un item sans rien à cacher, ni un item hors d’un personnage', () => {
-    expect(isCovered(item('Lampcraft', 'A lamp'), words)).toBe(false);
-    expect(isCovered({ ...item('Radiant Spark', ''), actor: null }, words)).toBe(false);
+describe('item réécrit', () => {
+  it('passage par passage, selon les voiles baissés', () => {
+    expect(seen(known('spark'))).toEqual([VEILED.spark.name, `<p>${VEILED.spark.description}</p>`]);
+    expect(seen(known('spark', { ...stageVeils(4), spren: true }))).toEqual([
+      ITEMS.spark.name,
+      `<p>${VEILED.spark.description}</p>`,
+    ]);
+    expect(seen(known('spark', stageVeils(4)))).toEqual([ITEMS.spark.name, itemHtml('spark')]);
+    expect(isCovered(known('spark', stageVeils(3)), by)).toBe(false);
   });
 
   it('remplace les données préparées, jamais _source, et se rejoue sans effet', () => {
-    const veiled = item('Radiant Spark', '<p>A spren.</p>');
+    const veiled = known('spark');
     const source = structuredClone(veiled._source);
-    veilPrepared(veiled, words, texts);
-    veilPrepared(veiled, words, texts);
-    expect(veiled.name).toBe('Neutral');
-    expect(veiled.system.description).toEqual({ value: '<p>Neutral</p>', short: '' });
+    expect(seen(veiled)).toEqual(seen(veiled));
     expect(veiled._source).toEqual(source);
-    expect(isCovered(veiled, words)).toBe(true);
   });
 
-  it('garde un nom qui ne dit rien, et toujours celui de l’ordre', () => {
-    const plain = item('Lampcraft', '<p>A spren.</p>');
-    veilPrepared(plain, words, texts);
-    expect(plain.name).toBe('Lampcraft');
-    const path = item('Radiant Order', 'x', { type: 'path', subtype: 'radiant' });
-    veilPrepared(path, words, texts);
-    expect(path.name).toBe('Radiant Order');
-    expect(path.system.description?.value).toBe(texts.description);
+  it('Path : nom toujours visible, sections selon leur voile, texte générique quand tout est caché', () => {
+    expect(seen(known('path'))).toEqual([ITEMS.path.name, texts.empty]);
+    expect(seen(known('path', stageVeils(2)))[1]).toBe(
+      '<h3>Lantern Philosophy</h3><p>Keep every lamp lit.</p>',
+    );
+    expect(seen(known('path', stageVeils(4)))[1]).toBe(itemHtml('path'));
   });
 
-  it('retire nom, image et description d’une modification, et rien d’autre', () => {
+  it('voilé à la main : textes génériques tant que le voile choisi est baissé', () => {
+    const make = (veils: VeilState) =>
+      item('Pebble', '<p>A pebble.</p>', { veils, covered: { i1: 'lore' } });
+    expect(seen(make(stageVeils(1)))).toEqual([texts.name, texts.description]);
+    expect(seen(make(stageVeils(4)))).toEqual(['Pebble', '<p>A pebble.</p>']);
+  });
+
+  it('ne concerne pas un item hors d’un personnage', () => {
+    expect(isCovered({ ...known('spark'), actor: null }, by)).toBe(false);
+  });
+
+  it('retire nom et description d’une modification, et rien d’autre', () => {
     const changes = { name: 'x', img: 'x', system: { level: 2, description: { value: 'x' } } };
     dropVeiledChanges(changes);
-    expect(changes).toEqual({ system: { level: 2 } });
+    expect(changes).toEqual({ img: 'x', system: { level: 2 } });
   });
 });
 
-describe('arbre de talents d’un Path', () => {
-  const path = (veils: VeilState, subtype = 'radiant') =>
-    item('Order', '', { type: 'path', subtype, veils });
+describe('bloc inconnu', () => {
+  const own = '<p>Ask your spren about Stormlight.</p>';
+  const make = (veils = stageVeils(1)) =>
+    item(ITEMS.goal.name, itemHtml('goal') + own, { type: 'goal', id: 'test-words', veils });
+  const official = (answer: boolean | undefined): Judge => ({ ...by, isOfficial: () => answer });
 
-  it('fermé avant l’étape 3, ouvert ensuite', () => {
-    expect(isTreeClosed(path(stageVeils(1)), words)).toBe(true);
-    expect(isTreeClosed(path(stageVeils(2)), words)).toBe(true);
-    expect(isTreeClosed(path(stageVeils(3)), words)).toBe(false);
-    expect(isTreeClosed(path(stageVeils(4)), words)).toBe(false);
+  it('écrit par le MJ : intact, et ses mots encore voilés sont signalés', () => {
+    expect(seen(make())[1]).toBe(`<p>${VEILED.goal.description}</p>${own}`);
+    expect(reviewOf(make(), by, stageVeils(1))).toEqual({
+      words: ['stormlight', 'spren'],
+      updated: false,
+    });
+    expect(reviewOf(make(), by, stageVeils(2))?.words).toEqual(['spren']);
+    expect(reviewOf(make(), by, stageVeils(4))).toBeUndefined();
   });
 
-  it('suit chaque voile quand ils sont réglés un par un', () => {
-    expect(isTreeClosed(path({ ...stageVeils(4), spren: true }), words)).toBe(true);
+  it('venu du module : vocabulaire remplacé, et signalé', () => {
+    expect(seen(make(), official(true))[1]).not.toMatch(/stormlight|spren/i);
+    expect(reviewOf(make(), official(true), stageVeils(1))).toEqual({ words: [], updated: true });
   });
 
-  it('couvre aussi une surge, pas un pouvoir qu’aucun voile ne touche', () => {
-    const surge = item('Order', '', { type: 'power', subtype: 'surge' });
-    expect(isTreeClosed(surge, words)).toBe(true);
-    expect(isTreeClosed(item('Knack', '', { type: 'power', subtype: 'none' }), words)).toBe(false);
+  it('pas encore départagé : rien de voilé ne se montre, et rien n’est signalé', () => {
+    expect(seen(make(), official(undefined))[1]).not.toMatch(/stormlight|spren/i);
+    expect(reviewOf(make(), official(undefined), stageVeils(1))).toBeUndefined();
   });
 
-  it('ne touche ni les Paths héroïques, ni les autres items, ni un item hors personnage', () => {
-    expect(isTreeClosed(path(stageVeils(1), 'heroic'), words)).toBe(false);
-    expect(isTreeClosed(item('Order', '', { type: 'talent' }), words)).toBe(false);
-    expect(isTreeClosed({ ...path(stageVeils(1)), actor: null }, words)).toBe(false);
+  it('un mot ajouté par le MJ devient l’étiquette neutre', () => {
+    const judge = { ...official(true), words: { ...by.words, spren: ['spren', 'ask'] } };
+    expect(seen(make(), judge)[1]).toContain('Unfamiliar');
+  });
+});
+
+describe('arbre de talents', () => {
+  it('fermé avant l’étape 3, ouvert ensuite, et suit chaque voile', () => {
+    expect(
+      [1, 2, 3, 4].map((stage) => isTreeClosed(known('path', stageVeils(stage as 1)))),
+    ).toEqual([true, true, false, false]);
+    expect(isTreeClosed(known('path', { ...stageVeils(4), surges: true }))).toBe(true);
+    expect(isTreeClosed(known('lampcraft'))).toBe(true);
+  });
+
+  it('ne touche ni les Paths et pouvoirs hors catalogue, ni les autres items, ni un item hors personnage', () => {
+    expect(isTreeClosed(item('Hunter', '', { type: 'path', id: 'hunter' }))).toBe(false);
+    expect(isTreeClosed(item('Steelpush', '', { type: 'power', id: 'steel' }))).toBe(false);
+    expect(isTreeClosed(known('spark'))).toBe(false);
+    expect(isTreeClosed({ ...known('path'), actor: null })).toBe(false);
   });
 });

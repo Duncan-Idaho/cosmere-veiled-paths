@@ -1,5 +1,5 @@
 // Ce qui sort de la fiche (#8) : cartes de chat de l'auteur MJ ou joueur, fenêtres de jet et de dialogue.
-import { ITEMS, NEUTRAL_NAME } from './content';
+import { ITEMS, VEILED } from './content';
 import { expect, test } from './fixtures';
 import { forbidden, leaks, STAGE_VEILS } from './leaks';
 import { resetHeroes } from './seed';
@@ -45,7 +45,7 @@ test('les cartes du MJ et du joueur sont neutres chez le joueur, avant et après
   // Le MJ lit l'original.
   await expect(gm.locator('#chat')).toContainText(ITEMS.inhale.name);
   await expect(player.locator('#chat')).not.toContainText(ITEMS.inhale.name);
-  await expect(player.locator('#chat')).toContainText(NEUTRAL_NAME);
+  await expect(player.locator('#chat')).toContainText(VEILED.inhale.name);
 
   // Dans les deux sens : les cartes déjà là suivent l'état des voiles.
   for (const stage of [4, 1] as const) {
@@ -65,32 +65,6 @@ test('les cartes du MJ et du joueur sont neutres chez le joueur, avant et après
   }
   // Rien de neutre n'est enregistré dans les items.
   expect((await readItems(gm, hero.uuid)).base).toEqual(before);
-});
-
-test('une fenêtre de dialogue ne montre au joueur que ce que les voiles autorisent', async ({
-  gm,
-  player,
-}) => {
-  const hero = await resetHeroes(gm, [...KEYS]);
-  const open = (page: Page) =>
-    page.evaluate(() => {
-      void foundry.applications.api.DialogV2.prompt({
-        window: { title: 'Spren of the lamp' },
-        content: '<p>Spend Stormlight to continue.</p>',
-      });
-    });
-  await setStage(gm, hero.uuid, 1);
-  await open(player);
-  await open(gm);
-  const dialog = (page: Page) => page.locator('.application.dialog').last();
-  await expect(dialog(player)).toBeVisible();
-  await expect.poll(() => leaks(dialog(player), forbidden(STAGE_VEILS[1]))).toEqual([]);
-  await expect(dialog(gm)).toContainText('Stormlight');
-  await dialog(player).locator('[data-action="ok"]').click();
-  await dialog(gm).locator('[data-action="ok"]').click();
-  await setStage(gm, hero.uuid, 4);
-  await open(player);
-  await expect(dialog(player)).toContainText('Stormlight');
 });
 
 // Fenêtres de jet du système (#20) : ouvertes par le geste du joueur, titre et contenu compris.

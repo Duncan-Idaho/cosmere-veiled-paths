@@ -1,6 +1,11 @@
 // Règles fictives du banc : ce qu'un module de règles enregistre auprès du système.
 /* global Hooks, cosmereRPG */
+import catalogue from './catalogue.js';
+
 const source = 'cvp-e2e-rules';
+
+// Écrit par `global-setup.ts` depuis `catalogue.ts`.
+Hooks.on('cosmere-veiled-paths.catalogue', (add) => add(catalogue));
 
 Hooks.once('init', () => {
   const { api } = cosmereRPG;

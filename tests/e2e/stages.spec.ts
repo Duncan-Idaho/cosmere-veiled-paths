@@ -1,5 +1,5 @@
 // Affichage du joueur (#6) : à chaque étape, rien de ce que les voiles baissés cachent n'est lisible.
-import { ITEMS, NEUTRAL_NAME } from './content';
+import { ITEMS, VEILED } from './content';
 import { expect, test } from './fixtures';
 import { forbidden, leaksInTabs, STAGE_VEILS } from './leaks';
 import { resetHeroes } from './seed';
@@ -56,7 +56,7 @@ test('à chaque étape, fiche, fiches d’items et infobulles ne montrent que ce
     // Ce qui reste visible l'est vraiment : « Inhale Stormlight » ne relève que du voile Stormlight.
     const inhale = await editItem(player, sheet, 'actions', hero.items.inhale);
     await expect(inhale.locator('.sheet-header input[name="name"]')).toHaveValue(
-      veils.stormlight ? NEUTRAL_NAME : ITEMS.inhale.name,
+      veils.stormlight ? VEILED.inhale.name : ITEMS.inhale.name,
     );
     await inhale.locator('[data-action="close"]').click();
   }
