@@ -33,9 +33,14 @@ export const ITEMS = {
   inhale: { name: 'Inhale Stormlight', description: 'Draw Stormlight from a nearby lantern.' },
   spark: { name: 'Radiant Spark', description: 'Your spren lights a candle for you.' },
   flame: { name: 'Steady Flame', description: 'The candle no longer flickers near a spren.' },
+  glow: { name: 'Stormlight Glow', description: 'A spren polishes the lamp glass.' },
   goal: { name: 'Speak the Radiant Test Words', description: 'Say the words to your spren.' },
 } as const;
 export type ItemKey = keyof typeof ITEMS;
+
+/** Groupe de l'arbre du banc, et prérequis en texte libre de son talent. */
+export const GROUP = 'Lampspren Bond';
+export const CONNECTION = 'A patient lampspren';
 
 /** La description enregistrée d'un item du banc. */
 export const itemHtml = (key: ItemKey): string =>
@@ -46,6 +51,9 @@ export const VEILED = {
   inhale: { name: 'Refill the Lamp', description: 'Gather your strength.' },
   flare: { name: 'Bright Flare' },
   spark: { name: 'Bright Spark', description: 'A candle lights up for you.' },
+  glow: { name: 'Investiture Glow', description: 'The lamp glass gleams.' },
+  group: 'Core Talents',
+  connection: 'A patient companion',
   goal: { name: 'Say the Test Words', description: 'Say the words.' },
   path: { description: 'There is more to this path than you know yet.' },
 } as const;

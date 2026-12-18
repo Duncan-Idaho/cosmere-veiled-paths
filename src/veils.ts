@@ -37,14 +37,14 @@ export function readVeils({ flags }: Flagged): VeilState {
   return stateOf((veil) => stored?.[veil] === true);
 }
 
-/**
- * Voiles que l'étape 3 « Choosing talents » lève. Quand les voiles sont réglés un par un, « l'étape 3 est atteinte »
- * si tous ces voiles sont levés, quels que soient la philosophie et le fond de l'ordre. Un seul d'entre eux rebaissé
- * referme l'arbre : ses textes viennent du compendium, sans réécriture.
- */
-export const TREE_VEILS: readonly Veil[] = ['surges', 'stormlight', 'spren', 'radiant'];
+/** L'arbre de talents suit le seul voile Surges ; ouvert, ses textes suivent les autres voiles (`tree.ts`). */
+export const isTreeOpen = (state: VeilState): boolean => !state.surges;
 
-export const isTreeOpen = (state: VeilState): boolean => TREE_VEILS.every((veil) => !state[veil]);
+/** Voiles dont les talents d'un arbre parlent : tant que l'un d'eux est baissé, la fiche de l'arbre, non réécrite, ne s'ouvre pas. */
+const TREE_TEXT_VEILS: readonly Veil[] = ['surges', 'stormlight', 'spren', 'radiant'];
+
+export const isTreeSheetOpen = (state: VeilState): boolean =>
+  TREE_TEXT_VEILS.every((veil) => !state[veil]);
 
 /** Voiles qui passent de baissés à levés : ce que le joueur découvre. Baisser un voile ne révèle rien. */
 export const revealedVeils = (before: VeilState, after: VeilState): Veil[] =>

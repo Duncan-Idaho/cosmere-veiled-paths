@@ -20,24 +20,35 @@ import {
   actorSheetLabels,
   cardTitle,
   neutraliseTreeTab,
+  removeTreeLink,
   type Mark,
 } from './sheets';
 import {
   dropVeiledChanges,
   isCovered,
   isKnown,
+  hasVeiledTree,
   isTreeClosed,
+  isTreeLinkHidden,
   reviewOf,
   TREE_TYPES,
   veilPrepared,
+  type NeutralTexts,
   type VeilableItem,
 } from './veil';
-import { readVeils, stageVeils, VEILS, VEILS_FLAG } from './veils';
+import { TREE_VIEW, veilTreeView, type TreeView } from './tree';
+import { readVeils, stageVeils, VEILS, VEILS_FLAG, type Flagged } from './veils';
 
 const isGM = () => game.user?.isGM ?? true;
 const veiled = (item: VeilableItem) => !isGM() && isCovered(item, judge(item.actor));
 const treeClosed = (item: VeilableItem) => !isGM() && isTreeClosed(item);
 const text = (key: string) => game.i18n!.localize(`CVP.${key}`);
+const paragraph = (text: string) => `<p>${escapeHtml(text)}</p>`;
+const neutralTexts = (actor: Flagged): NeutralTexts => ({
+  name: neutralFor(actor, 'name'),
+  description: paragraph(neutralFor(actor, 'description')),
+  empty: paragraph(text('Neutral.Path')),
+});
 
 // Foundry rend la fiche de l'acteur modifié, pas celles de ses items.
 function renderItemSheets(actor: SheetActor): void {
@@ -139,12 +150,7 @@ Hooks.once('i18nInit', () => {
   prototype.prepareDerivedData = function () {
     prepare.call(this);
     if (isGM() || !this.actor) return;
-    const paragraph = (text: string) => `<p>${escapeHtml(text)}</p>`;
-    veilPrepared(this, judge(this.actor), {
-      name: neutralFor(this.actor, 'name'),
-      description: paragraph(neutralFor(this.actor, 'description')),
-      empty: paragraph(text('Neutral.Path')),
-    });
+    veilPrepared(this, judge(this.actor), neutralTexts(this.actor));
   };
 });
 
@@ -179,6 +185,33 @@ Hooks.once('ready', () => {
       return treeClosed(this.item) ? Promise.resolve() : onTabChange.call(this);
     };
   }
+});
+
+// La classe de la vue de l'arbre n'est pas publiée, et ses gestes sont liés dès sa création : on la prend à la sortie de
+// son helper Handlebars, qui vient de la créer et ne l'a pas encore dessinée.
+Hooks.once('ready', () => {
+  if (isGM()) return;
+  const helper = Handlebars.helpers[TREE_VIEW] as
+    ((this: unknown, ...args: unknown[]) => unknown) | undefined;
+  if (!helper) return;
+  const seen = new WeakSet<object>();
+  Handlebars.registerHelper(TREE_VIEW, function (this: unknown, ...args: unknown[]) {
+    const html = helper.apply(this, args);
+    const { data } = args.at(-1) as {
+      data: { root: { __application?: { components: Record<string, TreeView> } } };
+    };
+    for (const view of Object.values(data.root.__application?.components ?? {})) {
+      if (view.selector !== TREE_VIEW || seen.has(view)) continue;
+      seen.add(view);
+      const { contextActor: actor, parent } = view.params ?? {};
+      if (!actor || !parent || !hasVeiledTree(parent)) continue;
+      veilTreeView(view, actor, () => {
+        const by = judge(actor);
+        return { by, texts: neutralTexts(actor), labels: relabel(actor, by) };
+      });
+    }
+    return html;
+  });
 });
 
 Hooks.on('updateActor', (actor: unknown, changes: object) => {
@@ -253,6 +286,7 @@ on('renderItemSheetV2', (sheet: Sheet & Partial<TalentsSheet>, element: HTMLElem
   if (!(TREE_TYPES as readonly string[]).includes(item.type)) return;
   const closed = treeClosed(item);
   if (closed) neutraliseTreeTab(element, neutralFor(item.actor, 'tree'));
+  if (!isGM() && isTreeLinkHidden(item)) removeTreeLink(element);
   // L'arbre rouvert sur l'onglet affiché : le système ne dimensionne la vue qu'au changement d'onglet.
   if (closedTrees.get(sheet) && !closed && sheet.tab === 'talents') {
     setTimeout(() => void sheet.onTabChange?.());

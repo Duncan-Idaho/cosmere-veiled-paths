@@ -55,7 +55,7 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`. Les points marqués
 - ✔ La fiche ouvre les **copies** portées par l'acteur (`src/system/applications/actor/components/character/paths.ts`).
   L'onglet Talents d'un Path lit l'arbre et ses items d'origine par `fromUuid` : au survol, nom, description et
   prérequis viennent de là, pas de l'acteur (`src/system/applications/item/components/talent-tree/talent-tree-view.ts`) :
-  l'approche n'y change rien.
+  d'où `src/tree.ts`.
 - Titres de sections des actions : dérivés du nom du Path ou du pouvoir, ou étiquettes enregistrées par les modules de
   règles (`src/system/applications/actor/components/actions-list.ts`). Les premiers suivent les données préparées ; ✔ les
   étiquettes enregistrées se changent au rendu.
@@ -85,17 +85,24 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`. Les points marqués
   enregistrée : elle se déduit de l'état (`stageOf`), et n'existe pas quand les voiles sont réglés un par un.
 - À l'achèvement d'un goal qui donne des items, l'étape suivante est proposée au seul `game.users.activeGM`. Aucun MJ
   connecté : pas de proposition, ni plus tard.
-- **Arbre de talents (#7)** : fermé au joueur quand `isTreeOpen` est faux, pour un Path du catalogue
-  (`isTreeClosed`) ; les autres Paths ne changent pas. « L'étape 3 est atteinte » se lit : `surges`, `stormlight`,
-  `spren` et `radiant` sont tous levés (un seul rebaissé referme) : l'arbre montre les textes du compendium, que rien ne
-  réécrit. Le module retire `talentTree` du contexte de la fiche de Path (`_prepareContext`
-  enveloppé à `ready`), ignore `onTabChange`, et remplace le paragraphe du système par `CVP.Neutral.Tree`. ✔ Aucune
-  donnée d'item n'est touchée (`providesTalent` et les règles lisent toujours l'arbre). **Pouvoir (#20)** : la fiche de pouvoir
-  a le même onglet Talents (`TalentsTabMixin`) : même règle, pour un pouvoir du catalogue (une surge) ; un autre pouvoir
-  garde son arbre. ✔ Constaté avant correctif : l'arbre et les textes d'origine s'ouvraient au joueur. Le
-  lien vers la fiche `talent-tree` (onglet Détails, `app-item-details-talents-provider`) est retiré tant que l'arbre est
-  fermé : sans lui, le joueur n'atteint pas cette fiche depuis son personnage. Les fiches de talent-tree ouvertes par un
-  autre chemin (compendium visible, lien de journal) et les embeds de journal ne sont pas couverts.
+- **Arbre de talents (#7, #20, #24)** : pour un Path ou un pouvoir du catalogue, fermé au joueur tant que `surges` est
+  baissé (`isTreeClosed`), ouvert dès qu'il est levé, quels que soient les autres voiles ; les autres Paths ne changent
+  pas. Fermé : le module retire `talentTree` du contexte de la fiche (`_prepareContext` enveloppé à `ready`), ignore
+  `onTabChange`, et remplace le paragraphe du système par `CVP.Neutral.Tree`. ✔ Aucune donnée d'item n'est touchée
+  (`providesTalent` et les règles lisent toujours l'arbre).
+- **Arbre ouvert, autres voiles baissés (#24, `src/tree.ts`)** : la vue du système lit les items d'origine. Le module la
+  prend à la sortie de son helper Handlebars (`app-talent-tree-view`, enveloppé à `ready` chez le joueur) : le temps du
+  survol ou de l'obtention, l'item d'origine porte les textes réécrits (jamais `_source`), un geste à la fois ; les
+  prérequis se réécrivent dans l'infobulle, les titres de groupes dans le canevas, caché jusque-là. Un nœud qui affiche
+  son nom (`showName`) n'est pas couvert : le Handbook n'en a pas.
+- Le lien vers la fiche `talent-tree` (onglet Détails, `app-item-details-talents-provider`) est retiré tant que `surges`,
+  `stormlight`, `spren` ou `radiant` est baissé (`isTreeSheetOpen`) : cette fiche montre l'original. Les fiches de
+  talent-tree ouvertes par un autre chemin (compendium visible, lien de journal) et les embeds de journal ne sont pas
+  couverts.
+- ✔ Dans le Handbook, seuls les Paths portent un arbre ; les surges n'ont pas d'onglet Talents. Les arbres n'ont pas de
+  `system.id` : leurs noms sont au catalogue par `type` + nom.
+- ✔ Deux rafraîchissements simultanés de la vue dessinent chaque groupe deux fois (défaut du système 3.1.2, visible aussi
+  chez le MJ) ; le module les met l'un après l'autre chez le joueur.
 - ✔ Le système cache le titre des fenêtres de classe `sheet` : une fiche qui en a besoin le réaffiche en CSS.
 - ✔ Un changement de réglage ne prépare rien à nouveau : le client du joueur appelle `actor.reset()`, qui prépare aussi ses
   items.
@@ -103,7 +110,7 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`. Les points marqués
 ## Réécriture par fragments (#23)
 
 - **Reconnaissance** : `type` + `system.id` (`isKnown`), jamais des mots ; par `type` + nom d'origine pour les rares items
-  sans identifiant propre (connexions, équipement, Shardblade et Shardplate d'un Radiant, dont l'identifiant est aussi
+  sans identifiant propre (connexions, équipement, groupes d'un arbre de talents, Shardblade et Shardplate d'un Radiant, dont l'identifiant est aussi
   celui de l'objet ordinaire). Un item hors catalogue n'est pas touché, quels que soient ses mots.
 - **Bloc** (`src/blocks.ts`) : paragraphe, ligne, titre ou cellule ; son texte lisible (lien = « étiquette », jet = `#`)
   donne une empreinte, stable quand l'éditeur change classes et balises. **Fragment** (`src/fragments.ts`) : voiles,
@@ -181,7 +188,7 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`. Les points marqués
   neutre dans les données préparées.
 - HUD : le système n'en a pas (le suivi de combat n'affiche que des noms de combattants). Argon
   (`enhancedcombathud-cosmere-rpg`) lit `item.name` et `item.system.description` de l'acteur, donc les données préparées :
-  neutre sans code du module (lu dans son code, non essayé en jeu).
+  neutre sans code du module. ✔ Essayé avec Argon 4.1.2 et le vrai Handbook (#24), à l'étape 1.
 
 ## Migration des personnages caviardés (#10, #20)
 

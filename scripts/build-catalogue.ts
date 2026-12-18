@@ -31,7 +31,7 @@ export interface CatalogueRules {
   pathForbidden?: Record<string, RegExp>;
   /** Mots permis malgré `forbidden` (la monnaie, par exemple). */
   allowed?: RegExp;
-  /** Textes hors des items (infobulles des conditions). */
+  /** Textes hors des items (infobulles des conditions, prérequis d'un arbre). */
   extraTexts?: readonly string[];
 }
 

@@ -2,6 +2,8 @@
 import type { Page } from '@playwright/test';
 import {
   BYSTANDER,
+  CONNECTION,
+  GROUP,
   HERO,
   itemHtml,
   ITEMS,
@@ -32,7 +34,7 @@ export async function enableModules(page: Page, ids: string[], active = true): P
 /** Les joueurs, sans mot de passe, et le compendium des items fictifs. */
 export async function seedWorld(page: Page): Promise<void> {
   await page.evaluate(
-    async ({ players, packName, texts }) => {
+    async ({ players, packName, texts, groupName, connection }) => {
       for (const name of players) {
         if (!game.users.getName(name)) {
           await User.create({ name, role: CONST.USER_ROLES.PLAYER });
@@ -90,9 +92,28 @@ export async function seedWorld(page: Page): Promise<void> {
       const flame = await create('flame', 'talent', { id: 'flame' });
       await create('inhale', 'action', { id: 'inhale' });
 
-      const [first, second, rule, need] = Array.from({ length: 4 }, () =>
-        foundry.utils.randomID(),
-      ) as [string, string, string, string];
+      const glow = await create('glow', 'talent', { id: 'glow' });
+
+      const [first, second, third, group, rule, need, words, friend] = Array.from(
+        { length: 8 },
+        () => foundry.utils.randomID(),
+      ) as [string, string, string, string, string, string, string, string];
+      const goal = await create('goal', 'goal', {
+        id: 'test-words',
+        level: 0,
+        events: {
+          [rule]: {
+            id: rule,
+            description: 'Grant the Stormlight surges',
+            order: 0,
+            event: 'goal-complete',
+            handler: {
+              type: 'grant-items',
+              items: [{ uuid: lampcraft.uuid }, { uuid: wickbinding.uuid }],
+            },
+          },
+        },
+      });
       const node = (id: string, talent: any, x: number, prerequisites: object) => ({
         id,
         type: 'talent',
@@ -103,6 +124,37 @@ export async function seedWorld(page: Page): Promise<void> {
         prerequisites,
         connections: {},
       });
+      // Un groupe : son titre se dessine dans l'arbre, et son talent a trois sortes de prérequis.
+      const inner = await Item.implementation.create(
+        {
+          name: groupName,
+          type: 'talent_tree',
+          system: {
+            nodes: {
+              [third]: {
+                ...node(third, glow, 0, {
+                  [need]: {
+                    id: need,
+                    type: 'talent',
+                    managed: false,
+                    talents: { spark: { id: 'spark', uuid: spark.uuid, label: texts.spark.name } },
+                  },
+                  [words]: {
+                    id: words,
+                    type: 'goal',
+                    goals: {
+                      'test-words': { id: 'test-words', uuid: goal.uuid, label: texts.goal.name },
+                    },
+                  },
+                  [friend]: { id: friend, type: 'connection', description: connection },
+                }),
+                position: { x: 0, y: 0 },
+              },
+            },
+          },
+        },
+        { pack: pack.collection },
+      );
       const tree = await Item.implementation.create(
         {
           name: 'Test Lantern tree',
@@ -120,6 +172,12 @@ export async function seedWorld(page: Page): Promise<void> {
                   talents: { spark: { id: 'spark', uuid: spark.uuid, label: texts.spark.name } },
                 },
               }),
+              [group]: {
+                id: group,
+                type: 'tree',
+                position: { x: 100, y: 230 },
+                uuid: inner.uuid,
+              },
             },
           },
         },
@@ -132,26 +190,12 @@ export async function seedWorld(page: Page): Promise<void> {
         type: 'radiant',
         talentTree: tree.uuid,
       });
-      await create('goal', 'goal', {
-        id: 'test-words',
-        level: 0,
-        events: {
-          [rule]: {
-            id: rule,
-            description: 'Grant the Stormlight surges',
-            order: 0,
-            event: 'goal-complete',
-            handler: {
-              type: 'grant-items',
-              items: [{ uuid: lampcraft.uuid }, { uuid: wickbinding.uuid }],
-            },
-          },
-        },
-      });
     },
     {
       players: [PLAYER, BYSTANDER],
       packName: PACK,
+      groupName: GROUP,
+      connection: CONNECTION,
       texts: Object.fromEntries(
         (Object.keys(ITEMS) as ItemKey[]).map((key) => [
           key,
