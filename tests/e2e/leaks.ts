@@ -2,30 +2,34 @@
 import type { Locator } from '@playwright/test';
 import { SENSITIVE } from './content';
 
-export type Veils = Record<'stormlight' | 'spren' | 'radiant' | 'lore', boolean>;
+export const VEIL_IDS = ['surges', 'stormlight', 'spren', 'radiant', 'philosophy', 'lore'] as const;
+export type Veils = Record<(typeof VEIL_IDS)[number], boolean>;
+
+/** L'état où seuls ces voiles sont baissés. */
+export const lowered = (...veils: (typeof VEIL_IDS)[number][]): Veils =>
+  Object.fromEntries(VEIL_IDS.map((veil) => [veil, veils.includes(veil)])) as Veils;
 
 /** Étapes de CLAUDE.md : `true` = voile baissé. */
 export const STAGE_VEILS: Record<1 | 2 | 3 | 4, Veils> = {
-  1: { stormlight: true, spren: true, radiant: true, lore: true },
-  2: { stormlight: false, spren: true, radiant: true, lore: true },
-  3: { stormlight: false, spren: false, radiant: false, lore: true },
-  4: { stormlight: false, spren: false, radiant: false, lore: false },
+  1: lowered(...VEIL_IDS),
+  2: lowered('surges', 'spren', 'radiant', 'lore'),
+  3: lowered('lore'),
+  4: lowered(),
 };
 
-const PATTERNS = {
+const PATTERNS: Partial<Record<(typeof VEIL_IDS)[number], RegExp>> = {
   stormlight: /stormlight/i,
   spren: /spren/i,
   radiant: /radiant/i,
-  // Description et fond du Path du banc.
+  philosophy: /every lamp lit/i,
+  // Présentation du Path du banc.
   lore: /lantern bearers/i,
 };
 
 /** Ce que les voiles baissés interdisent de lire. */
 export function forbidden(veils: Veils): RegExp | null {
-  const lowered = (Object.keys(PATTERNS) as (keyof Veils)[]).filter((veil) => veils[veil]);
-  return lowered.length
-    ? new RegExp(lowered.map((veil) => PATTERNS[veil].source).join('|'), 'i')
-    : null;
+  const patterns = VEIL_IDS.flatMap((veil) => (veils[veil] && PATTERNS[veil]) || []);
+  return patterns.length ? new RegExp(patterns.map(({ source }) => source).join('|'), 'i') : null;
 }
 
 /** Les lignes qui correspondent, dans tout ce qu'une fenêtre donne à lire : texte, champs, infobulles, titres. */
@@ -44,10 +48,14 @@ export async function leaks(locator: Locator, pattern: RegExp | null = SENSITIVE
       ]),
     ].join('\n'),
   );
-  return readable
-    .split('\n')
-    .map((line) => line.trim())
-    .filter((line) => pattern.test(line));
+  return (
+    readable
+      .split('\n')
+      .map((line) => line.trim())
+      // Clé de traduction que seul le vrai module de règles définit.
+      .filter((line) => !/^COSMERE\.\S+$/.test(line))
+      .filter((line) => pattern.test(line))
+  );
 }
 
 /** Lit chaque onglet d'une fenêtre, un à un. */

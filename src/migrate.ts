@@ -8,7 +8,7 @@ import {
   type Plan,
   type SkipReason,
 } from './migration';
-import { readWords } from './settings';
+import { judge } from './judge';
 import { readVeils, VEILS_FLAG } from './veils';
 
 type MigratableItem = SheetItem & {
@@ -31,7 +31,7 @@ const legacyView = (item: MigratableItem): LegacyItem => ({
   id: item.id,
   type: item.type,
   name: item._source.name,
-  subtype: item._source.system.type,
+  identifier: item._source.system.id,
   description: {
     value: item._source.system.description?.value ?? '',
     short: item._source.system.description?.short,
@@ -41,7 +41,7 @@ const legacyView = (item: MigratableItem): LegacyItem => ({
 });
 
 export const planFor = (actor: MigratableActor): Plan =>
-  planMigration(everyItem(actor).map(legacyView), readWords(), readVeils(actor));
+  planMigration(everyItem(actor).map(legacyView), judge(actor), readVeils(actor));
 
 /**
  * Reprend les items caviardés d'un personnage. Les voiles s'enregistrent d'abord (le joueur n'en voit que moins),

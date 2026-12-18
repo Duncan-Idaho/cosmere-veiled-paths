@@ -1,49 +1,43 @@
+import { addCatalogue, type Catalogue } from './catalogue.ts';
+import bundled from './catalogue.json';
 import { MODULE_ID } from './constants';
 import { allItems, type Sheet, type SheetActor, type SheetItem } from './documents';
 import { completeOnce, type EventType } from './goals';
-import { VeilPanel } from './panel';
+import { judge, neutralFor } from './judge';
+import { startOfficial } from './official';
+import { reviewText, VeilPanel } from './panel';
 import { proposeNextStage, type Goal } from './proposal';
 import { announceReveal, rememberVeils } from './announce';
-import { readOption, readWords, readWorldTexts, registerSettings } from './settings';
-import { escapeHtml, readTexts, resolveText, type TextKey } from './texts';
+import { readOption, registerSettings } from './settings';
+import { escapeHtml } from './texts';
 import {
+  itemSheetLabels,
   lockItemSheet,
   markSections,
   markVeiled,
   refreshCard,
-  neutraliseLabels,
+  relabel,
+  actorSheetLabels,
+  cardTitle,
   neutraliseTreeTab,
+  type Mark,
 } from './sheets';
 import {
   dropVeiledChanges,
   isCovered,
+  isKnown,
   isTreeClosed,
-  itemVeils,
+  reviewOf,
   TREE_TYPES,
   veilPrepared,
   type VeilableItem,
 } from './veil';
-import { readVeils, VEILS, VEILS_FLAG, wordVeils, type Flagged } from './veils';
+import { readVeils, stageVeils, VEILS, VEILS_FLAG } from './veils';
 
 const isGM = () => game.user?.isGM ?? true;
-const veiled = (item: VeilableItem) => !isGM() && isCovered(item, readWords());
-const treeClosed = (item: VeilableItem) => !isGM() && isTreeClosed(item, readWords());
-/** Texte neutre d'un personnage : sa variante, puis le réglage du monde, puis le texte par défaut. */
-const neutralFor = (actor: Flagged | null, key: TextKey): string =>
-  resolveText(
-    key,
-    actor ? readTexts(actor) : undefined,
-    readWorldTexts(),
-    game.i18n!.localize(`CVP.Neutral.${key[0]!.toUpperCase()}${key.slice(1)}`),
-  );
+const veiled = (item: VeilableItem) => !isGM() && isCovered(item, judge(item.actor));
+const treeClosed = (item: VeilableItem) => !isGM() && isTreeClosed(item);
 const text = (key: string) => game.i18n!.localize(`CVP.${key}`);
-
-/** Un texte est sensible quand il contient un mot d'un voile baissé de ce personnage. */
-function sensitiveFor(actor: Flagged): (text: string | null | undefined) => boolean {
-  const state = readVeils(actor);
-  const words = readWords();
-  return (value) => wordVeils(value, words).some((veil) => state[veil]);
-}
 
 // Foundry rend la fiche de l'acteur modifié, pas celles de ses items.
 function renderItemSheets(actor: SheetActor): void {
@@ -60,33 +54,36 @@ function renderItemSheets(actor: SheetActor): void {
   }
 }
 
-/** Liste de mots modifiée : les textes du joueur se préparent à nouveau, les panneaux du MJ se relisent. */
-function onWordsChanged(): void {
+/** Mots, textes neutres ou compendiums lus : le joueur se prépare à nouveau, les panneaux et fiches du MJ se relisent. */
+function refreshAll(): void {
   if (isGM()) {
     for (const app of foundry.applications.instances.values()) {
       if (app instanceof VeilPanel) void app.render();
     }
-    return;
   }
   for (const actor of game.actors as unknown as Iterable<SheetActor>) {
     const state = readVeils(actor);
     if (!VEILS.some((veil) => state[veil])) continue;
-    actor.reset();
+    if (!isGM()) actor.reset();
     actor.render();
     renderItemSheets(actor);
   }
 }
 
-/** Voiles baissés de l'un des personnages du joueur : ce que le joueur ne doit pas lire dans une fenêtre sans acteur. */
-function sensitiveForUser(): (text: string | null | undefined) => boolean {
-  const words = readWords();
-  const lowered = new Set<string>();
-  for (const actor of game.actors as unknown as Iterable<SheetActor>) {
-    if (!(actor as unknown as { isOwner: boolean }).isOwner) continue;
-    const state = readVeils(actor);
-    for (const veil of VEILS) if (state[veil]) lowered.add(veil);
-  }
-  return (value) => wordVeils(value, words).some((veil) => lowered.has(veil));
+/**
+ * L'item d'une carte, actions portées comprises. La frappe d'une arme est un item que chaque client refait sous un autre
+ * identifiant : on la retrouve dans son arme par le début de son nom (« Strike: … »).
+ */
+function findCardItem(actor: SheetActor, id: string, title: string): SheetItem | undefined {
+  const items = [...allItems(actor.items)];
+  const exact = items.find((candidate) => id === candidate.id || id === candidate.uuid);
+  if (exact) return exact;
+  const path = id.split('.');
+  const kind = (name: string) => name.split(':')[0]!.trim();
+  return items
+    .filter((owner) => path.includes(owner.id))
+    .flatMap((owner) => [...(owner.items ?? [])])
+    .find((action) => kind(action.name) === kind(title));
 }
 
 interface Message {
@@ -104,15 +101,10 @@ Hooks.once('ready', () => {
     const html = await render.call(this, options);
     const actor = this.speakerActor;
     const id = this.getFlag('cosmere-rpg', 'message.item') as string | undefined;
-    const item = id
-      ? [...(actor?.items ?? [])].find((candidate) => id === candidate.id || id === candidate.uuid)
-      : undefined;
+    const item = id && actor ? findCardItem(actor, id, cardTitle(html)) : undefined;
     const describe = (item as { getDescriptionHTML?: () => Promise<string> } | undefined)
       ?.getDescriptionHTML;
     if (item && describe) refreshCard(html, await describe.call(item));
-    if (isGM()) return html;
-    const sensitive = actor ? sensitiveFor(actor) : sensitiveForUser();
-    neutraliseLabels(html, neutralFor(actor ?? null, 'label'), sensitive);
     return html;
   };
 });
@@ -128,22 +120,30 @@ function renderChatCards(actor: SheetActor): void {
 }
 
 Hooks.once('init', () => {
-  registerSettings(onWordsChanged);
+  registerSettings(refreshAll);
+  addCatalogue(bundled as unknown as Catalogue);
 });
 
 // `i18nInit` : le système a posé sa classe d'item (`init`), les textes sont chargés, et aucun document n'est
 // encore préparé. À `setup`, ceux du monde le sont déjà : le joueur verrait l'original en arrivant.
 Hooks.once('i18nInit', () => {
+  // Un module de contenu peut donner son propre catalogue, fait par `scripts/build-catalogue.ts`.
+  (Hooks.callAll as unknown as (name: string, add: typeof addCatalogue) => void)(
+    `${MODULE_ID}.catalogue`,
+    addCatalogue,
+  );
   const prototype = CONFIG.Item.documentClass.prototype as unknown as {
     prepareDerivedData(this: VeilableItem): void;
   };
   const prepare = prototype.prepareDerivedData;
   prototype.prepareDerivedData = function () {
     prepare.call(this);
-    if (!veiled(this)) return;
-    veilPrepared(this, readWords(), {
+    if (isGM() || !this.actor) return;
+    const paragraph = (text: string) => `<p>${escapeHtml(text)}</p>`;
+    veilPrepared(this, judge(this.actor), {
       name: neutralFor(this.actor, 'name'),
-      description: `<p>${escapeHtml(neutralFor(this.actor, 'description'))}</p>`,
+      description: paragraph(neutralFor(this.actor, 'description')),
+      empty: paragraph(text('Neutral.Path')),
     });
   };
 });
@@ -188,6 +188,7 @@ Hooks.on('updateActor', (actor: unknown, changes: object) => {
   if (!isGM()) renderChatCards(actor as SheetActor);
 });
 
+Hooks.once('ready', () => startOfficial(refreshAll));
 Hooks.once('ready', () => rememberVeils(game.actors as unknown as Iterable<SheetActor>));
 Hooks.on('createActor', (actor: unknown) => rememberVeils([actor as SheetActor]));
 
@@ -197,12 +198,8 @@ Hooks.on('createItem', (item: unknown) => {
   const { actor, type } = item as VeilableItem & { actor: SheetActor | null };
   if (!game.users?.activeGM?.isSelf || type !== 'path' || actor?.type !== 'character') return;
   if (!readOption('veilOnAdd') || actor.flags[MODULE_ID]?.[VEILS_FLAG]) return;
-  if (!itemVeils(item as VeilableItem, readWords()).length) return;
-  void actor.update({
-    flags: {
-      [MODULE_ID]: { [VEILS_FLAG]: { stormlight: true, spren: true, radiant: true, lore: true } },
-    },
-  });
+  if (!isKnown(item as VeilableItem)) return;
+  void actor.update({ flags: { [MODULE_ID]: { [VEILS_FLAG]: stageVeils(1) } } });
 });
 
 Hooks.on('preUpdateItem', (item: unknown, changes: object) => {
@@ -212,14 +209,6 @@ Hooks.on('preUpdateItem', (item: unknown, changes: object) => {
 // Hooks du système et de ApplicationV2, absents des types de Foundry.
 type AnyHook = (name: string, callback: (...args: never[]) => void) => void;
 const on = Hooks.on.bind(Hooks) as unknown as AnyHook;
-
-// Fenêtres de jet et de dialogue : le titre et le contenu qui nomment ce qu'un voile cache.
-on('renderApplicationV2', (app: Sheet & { element: HTMLElement }, element: HTMLElement) => {
-  if (isGM() || app instanceof foundry.applications.api.DocumentSheetV2) return;
-  if (!/Dialog$/.test(app.constructor.name) && !(app instanceof foundry.applications.api.DialogV2))
-    return;
-  neutraliseLabels(element, neutralFor(null, 'label'), sensitiveForUser());
-});
 
 // Récompense d'un goal une seule fois (#13). Le système appelle `completeGoal` pendant `updateItem`, sans l'utilisateur, et
 // ne lit la condition de l'événement qu'après tous les écouteurs de `updateItem` : l'auteur est alors noté.
@@ -255,12 +244,11 @@ const closedTrees = new WeakMap<object, boolean>();
 
 on('renderItemSheetV2', (sheet: Sheet & Partial<TalentsSheet>, element: HTMLElement) => {
   const item = sheet.document as SheetItem;
-  if (veiled(item)) {
-    lockItemSheet(element);
-    if (item.actor)
-      neutraliseLabels(element, neutralFor(item.actor, 'label'), sensitiveFor(item.actor));
-  } else if (isGM() && isCovered(item, readWords())) {
-    markVeiled(element.querySelector('.sheet-header') ?? element, text('Veiled.Item'));
+  const by = judge(item.actor);
+  if (veiled(item)) lockItemSheet(element);
+  if (!isGM() && item.actor) itemSheetLabels(element, isKnown(item), relabel(item.actor, by));
+  if (isGM() && isCovered(item, by)) {
+    markVeiled(element.querySelector('.sheet-header') ?? element, { tooltip: text('Veiled.Item') });
   }
   if (!(TREE_TYPES as readonly string[]).includes(item.type)) return;
   const closed = treeClosed(item);
@@ -274,10 +262,20 @@ on('renderItemSheetV2', (sheet: Sheet & Partial<TalentsSheet>, element: HTMLElem
 
 on('renderActorSheetV2', ({ document }: Sheet, element: HTMLElement) => {
   const actor = document as SheetActor;
-  const sensitive = sensitiveFor(actor);
-  if (!isGM()) return neutraliseLabels(element, neutralFor(actor, 'label'), sensitive);
-  const words = readWords();
-  const covered = new Set<string>();
-  for (const item of allItems(actor.items)) if (isCovered(item, words)) covered.add(item.id);
-  markSections(element, text('Veiled.Section'), sensitive, covered);
+  const by = judge(actor);
+  const rewrite = relabel(actor, by);
+  if (!isGM()) {
+    const known = new Set([...actor.items].filter(isKnown).map(({ id }) => id));
+    return actorSheetLabels(element, rewrite, known);
+  }
+  const state = readVeils(actor);
+  const marks = new Map<string, Mark[]>();
+  for (const item of allItems(actor.items)) {
+    const found: Mark[] = [];
+    if (isCovered(item, by)) found.push({ tooltip: text('Veiled.Item') });
+    const review = reviewOf(item, by, state);
+    if (review) found.push({ tooltip: reviewText(review), warning: true });
+    if (found.length) marks.set(item.id, found);
+  }
+  markSections(element, text('Veiled.Section'), rewrite, marks);
 });

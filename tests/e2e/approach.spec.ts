@@ -1,14 +1,6 @@
 // Essai de l'approche (#4) : textes neutres dans les données préparées de l'item, sur le client du joueur.
 import type { Locator, Page } from '@playwright/test';
-import {
-  ITEMS,
-  MODULE_ID,
-  NEUTRAL_DESCRIPTION,
-  NEUTRAL_NAME,
-  OTHER_HERO,
-  SENSITIVE,
-  type ItemKey,
-} from './content';
+import { ITEMS, MODULE_ID, OTHER_HERO, SENSITIVE, VEILED, type ItemKey } from './content';
 import { expect, test } from './fixtures';
 import { waitForReady } from './foundry';
 import { enableModules, resetHeroes, type Hero } from './seed';
@@ -71,19 +63,19 @@ test('voiler et révéler met à jour les fiches ouvertes du joueur, sans rechar
     await setVeiled(gm, hero.uuid, veiled);
 
     // Fiche d'item ouverte : titre de fenêtre, nom, description, verrou.
-    const name = veiled ? NEUTRAL_NAME : ITEMS.inhale.name;
+    const name = veiled ? VEILED.inhale.name : ITEMS.inhale.name;
     await expect(nameField(action)).toHaveValue(name);
     await expect(nameField(action)).toBeEnabled({ enabled: !veiled });
     await expect(action.locator('.window-title')).toContainText(name);
     await expect(action.locator('[description-type="value"] .wrapper')).toContainText(
-      veiled ? NEUTRAL_DESCRIPTION : ITEMS.inhale.description,
+      veiled ? VEILED.inhale.description : ITEMS.inhale.description,
     );
     await expect(action.locator('[data-action="edit-description"]')).toHaveCount(veiled ? 0 : 3);
 
     // Fiche du personnage ouverte : lignes, titre de section, action portée par un pouvoir.
     await expect(sheet.locator(`[data-item-id="${hero.items.inhale}"] .name`)).toContainText(name);
     const section = sheet.locator('[data-section-id="test-light"] > .header .title');
-    await expect(section).toHaveText(veiled ? 'Unfamiliar' : 'Stormlight Actions');
+    await expect(section).toHaveText(veiled ? 'Investiture Actions' : 'Stormlight Actions');
     const actions = sheet.locator('.tab[data-tab="actions"]');
     await expect(actions.getByText(ITEMS.flare.name)).toHaveCount(veiled ? 0 : 1);
     if (veiled) {
@@ -171,7 +163,7 @@ test.describe('rien de neutre n’est enregistré', () => {
     await setProgress(goal, 1);
     await expect.poll(() => level(gm)).toBe(1);
     await expectSourcesIntact([gm, player], hero.uuid, progressed(1));
-    await expect(nameField(goal)).toHaveValue(NEUTRAL_NAME);
+    await expect(nameField(goal)).toHaveValue(VEILED.goal.name);
   });
 
   test('même si le champ du nom est rouvert', async ({ gm, player }) => {
@@ -198,7 +190,7 @@ test.describe('rien de neutre n’est enregistré', () => {
     await setProgress(goal, 1);
     await expect.poll(() => level(gm)).toBe(1);
     const { base } = await readItems(gm, hero.uuid);
-    expect(base.find(({ _id }) => _id === hero.items.goal).name).toBe(NEUTRAL_NAME);
+    expect(base.find(({ _id }) => _id === hero.items.goal).name).toBe(VEILED.goal.name);
   });
 
   test('le joueur déplace et duplique un item', async ({ gm, player }) => {
@@ -229,7 +221,7 @@ test.describe('rien de neutre n’est enregistré', () => {
 
   test('le module désactivé, l’original revient', async ({ gm, player }) => {
     const goal = await editItem(player, sheet, 'goals', hero.items.goal);
-    await expect(nameField(goal)).toHaveValue(NEUTRAL_NAME);
+    await expect(nameField(goal)).toHaveValue(VEILED.goal.name);
     await enableModules(gm, [MODULE_ID], false);
     try {
       await player.reload();
@@ -261,7 +253,7 @@ test.describe('rien de neutre n’est enregistré', () => {
       return JSON.stringify(message.toObject());
     });
     // Constat pour #8 : la carte garde ce que voyait son auteur ; une carte du MJ montre l'original.
-    expect(html).toContain(NEUTRAL_NAME);
+    expect(html).toContain(VEILED.inhale.name);
     expect(html).not.toMatch(SENSITIVE);
     await expectSourcesIntact([gm, player], hero.uuid, before);
 

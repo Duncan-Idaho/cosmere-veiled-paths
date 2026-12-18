@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import {
   BYSTANDER,
   HERO,
+  itemHtml,
   ITEMS,
   OTHER_HERO,
   PACK,
@@ -49,7 +50,7 @@ export async function seedWorld(page: Page): Promise<void> {
             name: texts[key].name,
             type,
             img: 'icons/svg/light.svg',
-            system: { ...system, description: { value: `<p>${texts[key].description}</p>` } },
+            system: { ...system, description: { value: texts[key].html } },
             ...more,
           },
           { pack: pack.collection },
@@ -148,7 +149,16 @@ export async function seedWorld(page: Page): Promise<void> {
         },
       });
     },
-    { players: [PLAYER, BYSTANDER], packName: PACK, texts: ITEMS },
+    {
+      players: [PLAYER, BYSTANDER],
+      packName: PACK,
+      texts: Object.fromEntries(
+        (Object.keys(ITEMS) as ItemKey[]).map((key) => [
+          key,
+          { ...ITEMS[key], html: itemHtml(key) },
+        ]),
+      ) as Record<ItemKey, { name: string; description: string; html: string }>,
+    },
   );
 }
 

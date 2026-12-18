@@ -1,14 +1,14 @@
 // Voiles et panneau du MJ (#5) : gestes du MJ dans le panneau, effet chez le joueur, rien d'enregistré sur les items.
 import type { Locator, Page } from '@playwright/test';
-import { HERO, ITEMS, MODULE_ID, NEUTRAL_NAME, OTHER_HERO, type ItemKey } from './content';
+import { HERO, ITEMS, MODULE_ID, OTHER_HERO, VEILED, type ItemKey } from './content';
 import { expect, test } from './fixtures';
 import { waitForReady } from './foundry';
+import { STAGE_VEILS } from './leaks';
 import { resetHeroes } from './seed';
-import { completeGoal, openActor, powers, readItems, showTab } from './sheets';
+import { completeGoal, editItem, openActor, powers, readItems, showTab } from './sheets';
 
 const KEYS: ItemKey[] = ['path', 'goal', 'inhale', 'lampcraft', 'spark', 'flame'];
-const ALL = { stormlight: true, spren: true, radiant: true, lore: true };
-const NONE = { stormlight: false, spren: false, radiant: false, lore: false };
+const { 1: ALL, 2: SECOND, 4: NONE } = STAGE_VEILS;
 const SURGES = [ITEMS.lampcraft.name, ITEMS.wickbinding.name];
 
 const panel = (page: Page) => page.locator('.cvp-panel');
@@ -64,7 +64,7 @@ test('étapes et voiles se changent dans les deux sens, pour ce personnage seule
 
   const expected = {
     1: ALL,
-    2: { ...ALL, stormlight: false },
+    2: SECOND,
     3: { ...NONE, lore: true },
     4: NONE,
   };
@@ -72,14 +72,15 @@ test('étapes et voiles se changent dans les deux sens, pour ce personnage seule
     await stage(opened, number).click();
     await expect(stage(opened, number)).toHaveAttribute('aria-pressed', 'true');
     await expect.poll(() => stored(gm, hero.uuid)).toEqual(expected[number]);
-    await expect(inhale).toContainText(number === 1 ? NEUTRAL_NAME : ITEMS.inhale.name);
+    await expect(inhale).toContainText(number === 1 ? VEILED.inhale.name : ITEMS.inhale.name);
     await expect
       .poll(async () => (await names(player, hero.uuid, hero.items)).spark)
-      .toBe(number <= 2 ? NEUTRAL_NAME : ITEMS.spark.name);
+      .toBe(number <= 2 ? VEILED.spark.name : ITEMS.spark.name);
   }
 
   // Un voile seul : l'étape n'est plus aucune des quatre, puis le redevient.
   await veil(opened, 'stormlight').click();
+  await veil(opened, 'philosophy').click();
   await expect.poll(() => stored(gm, hero.uuid)).toEqual(expected[2]);
   await expect(stage(opened, 2)).toHaveAttribute('aria-pressed', 'true');
   await expect(inhale).toContainText(ITEMS.inhale.name);
@@ -88,10 +89,10 @@ test('étapes et voiles se changent dans les deux sens, pour ce personnage seule
   await expect(opened.locator('[aria-pressed="true"]')).toHaveCount(0);
   await veil(opened, 'stormlight').click();
   await expect(veil(opened, 'stormlight')).toBeChecked();
-  await expect(inhale).toContainText(NEUTRAL_NAME);
+  await expect(inhale).toContainText(VEILED.inhale.name);
 
   // Rechargement des deux clients : même état.
-  const custom = { ...ALL, lore: false };
+  const custom = { ...ALL, lore: false, philosophy: false };
   await expect.poll(() => stored(gm, hero.uuid)).toEqual(custom);
   for (const page of [gm, player]) {
     await page.reload();
@@ -101,7 +102,7 @@ test('étapes et voiles se changent dans les deux sens, pour ce personnage seule
   for (const [id, lowered] of Object.entries(custom)) {
     await expect(veil(again, id)).toBeChecked({ checked: lowered });
   }
-  expect((await names(player, hero.uuid, hero.items)).inhale).toBe(NEUTRAL_NAME);
+  expect((await names(player, hero.uuid, hero.items)).inhale).toBe(VEILED.inhale.name);
 
   expect(await stored(gm, hero.otherUuid)).toBeUndefined();
   for (const page of [gm, player]) {
@@ -121,7 +122,7 @@ test('le panneau liste les items concernés, actions portées par un pouvoir com
   await expect(row(ITEMS.flare.name)).toContainText('Stormlight');
   await expect(row(ITEMS.spark.name).locator('.cvp-topics')).toHaveText('Spren, Radiant');
   await expect(row(ITEMS.path.name).locator('.cvp-topics')).toHaveText(
-    'Spren, Radiant, Order lore',
+    'Spren, Radiant, Philosophy, Order lore',
   );
   await expect(row(ITEMS.spark.name).locator('.cvp-state')).toHaveText('Shown');
   await stage(opened, 2).click();
@@ -157,37 +158,86 @@ test('le joueur n’a ni bouton, ni panneau, ni liste de mots', async ({ gm, pla
   await expect(player.locator('#settings-config')).not.toContainText('Words about');
 });
 
-test('la liste de mots change les fiches ouvertes, sans recharger', async ({ gm, player }) => {
+test('un paragraphe du MJ reste tel quel chez le joueur, et ses mots voilés lui sont signalés', async ({
+  gm,
+  player,
+}) => {
   const hero = await resetHeroes(gm, KEYS);
+  const own = '<p>Your spren waits for an answer.</p>';
+  await gm.evaluate(
+    async ({ uuid, id, own }) => {
+      const item = (await fromUuid(uuid)).items.get(id);
+      await item.update({ 'system.description.value': item.system.description.value + own });
+    },
+    { uuid: hero.uuid, id: hero.items.goal, own },
+  );
   const opened = await openPanel(gm);
   await stage(opened, 1).click();
+  const goal = () =>
+    player.evaluate(
+      async ({ uuid, id }) => (await fromUuid(uuid)).items.get(id).system.description.value,
+      { uuid: hero.uuid, id: hero.items.goal },
+    );
+  await expect.poll(goal).toBe(`<p>${VEILED.goal.description}</p>${own}`);
   const sheet = await openActor(player);
-  await showTab(sheet, 'actions');
-  const inhale = sheet.locator(`[data-item-id="${hero.items.inhale}"] .name`);
-  await expect(inhale).toContainText(NEUTRAL_NAME);
+  const item = await editItem(player, sheet, 'goals', hero.items.goal);
+  await expect(item.locator('[description-type="value"] .wrapper')).toContainText(
+    'Your spren waits for an answer.',
+  );
 
-  // Premier enregistrement des réglages du monde : Foundry propose de recharger, pour des réglages du cœur.
-  const reload = gm.locator('#reload-world-confirm [data-action="no"]');
-  await gm.addLocatorHandler(reload, () => reload.click());
-  const setWords = async (text: string) => {
-    await gm.evaluate(() => void game.settings.sheet.render(true));
-    const settings = gm.locator('#settings-config');
-    await settings.locator(`nav [data-tab="${MODULE_ID}"]`).click();
-    await settings.locator(`[name="${MODULE_ID}.words.stormlight"]`).fill(text);
-    await settings.locator('button[type="submit"]').click();
-    await expect(settings).toHaveCount(0);
-  };
-  const row = opened.locator('.cvp-items li', { hasText: ITEMS.inhale.name });
+  // Au MJ : le mot encore lisible, dans le panneau et sur la ligne de la fiche ; plus rien une fois le voile levé.
+  const review = opened.locator('.cvp-reviews li');
+  await expect(review).toHaveCount(1);
+  await expect(review).toContainText('“spren”');
+  const gmSheet = await openActor(gm);
+  await showTab(gmSheet, 'goals');
+  await expect(gmSheet.locator(`[data-id="${hero.items.goal}"] .cvp-review`)).toHaveCount(1);
+  await gmSheet.locator('[data-action="close"]').first().click();
+  await veil(opened, 'spren').click();
+  await expect(review).toHaveCount(0);
+  await veil(opened, 'spren').click();
+
+  // Les mots à chercher se règlent, sans recharger.
   try {
-    await setWords('moth');
-    await expect(inhale).toContainText(ITEMS.inhale.name);
-    await expect(row).toHaveCount(0);
-    await setWords('moth, inhale');
-    await expect(inhale).toContainText(NEUTRAL_NAME);
-    await expect(row).toHaveCount(1);
+    await gm.evaluate((id) => game.settings.set(id, 'words.spren', 'answer'), MODULE_ID);
+    await expect(review).toContainText('“answer”');
+    await gm.evaluate((id) => game.settings.set(id, 'words.spren', 'moth'), MODULE_ID);
+    await expect(review).toHaveCount(0);
   } finally {
-    await gm.evaluate((id) => game.settings.set(id, 'words.stormlight', 'Stormlight'), MODULE_ID);
+    await gm.evaluate((id) => game.settings.set(id, 'words.spren', 'spren, Nahel'), MODULE_ID);
   }
+});
+
+test('un item hors catalogue garde son texte, même s’il contient un mot voilé', async ({
+  gm,
+  player,
+}) => {
+  const hero = await resetHeroes(gm, ['path']);
+  const id = await gm.evaluate(async (uuid) => {
+    const [item] = await (
+      await fromUuid(uuid)
+    ).createEmbeddedDocuments('Item', [
+      {
+        name: 'Spren Net',
+        type: 'equipment',
+        system: { description: { value: '<p>Catches a spren.</p>' } },
+      },
+    ]);
+    return item.id as string;
+  }, hero.uuid);
+  await stage(await openPanel(gm), 1).click();
+  await expect.poll(() => stored(gm, hero.uuid)).toEqual(ALL);
+  await expect
+    .poll(() =>
+      player.evaluate(
+        async ({ uuid, id }) => {
+          const item = (await fromUuid(uuid)).items.get(id);
+          return [item.name, item.system.description.value];
+        },
+        { uuid: hero.uuid, id },
+      ),
+    )
+    .toEqual(['Spren Net', '<p>Catches a spren.</p>']);
 });
 
 for (const who of ['MJ', 'joueur'] as const) {
@@ -203,14 +253,14 @@ for (const who of ['MJ', 'joueur'] as const) {
     const page = who === 'MJ' ? gm : player;
     await completeGoal(await openActor(page), hero.items.goal);
     await expect(proposal(gm)).toBeVisible();
-    await expect(proposal(gm)).toContainText('Surges');
+    await expect(proposal(gm)).toContainText('Stormlight, Philosophy');
     await expect.poll(() => powers(gm, hero.uuid)).toEqual(SURGES);
     expect(await stored(gm, hero.uuid)).toEqual(ALL);
     await expect(proposal(player)).toHaveCount(0);
 
     await proposal(gm).locator('[data-action="move"]').click();
     await expect(proposal(gm)).toHaveCount(0);
-    await expect.poll(() => stored(gm, hero.uuid)).toEqual({ ...ALL, stormlight: false });
+    await expect.poll(() => stored(gm, hero.uuid)).toEqual(SECOND);
   });
 }
 

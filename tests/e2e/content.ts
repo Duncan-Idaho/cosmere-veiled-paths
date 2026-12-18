@@ -12,7 +12,7 @@ export const HERO = 'Test Wanderer';
 export const OTHER_HERO = 'Second Wanderer';
 export const PACK = 'cvp-e2e-items';
 
-/** Textes neutres du prototype (lang/en.json). */
+/** Textes génériques (lang/en.json), pour un item que le MJ voile à la main. */
 export const NEUTRAL_NAME = 'Something unfamiliar';
 export const NEUTRAL_DESCRIPTION = 'You do not understand this yet.';
 
@@ -23,6 +23,9 @@ export const ITEMS = {
   path: {
     name: 'Order of the Test Lantern',
     description: 'Lantern bearers are Radiant and walk with a spren.',
+    more:
+      '<h3>Lantern Philosophy</h3><p>Keep every lamp lit.</p>' +
+      '<h3>Lampspren</h3><p>A lampspren hides in the wick.</p>',
   },
   lampcraft: { name: 'Lampcraft', description: 'Spend Stormlight to brighten a lamp.' },
   wickbinding: { name: 'Wickbinding', description: 'A spren helps you tie two wicks together.' },
@@ -33,6 +36,19 @@ export const ITEMS = {
   goal: { name: 'Speak the Radiant Test Words', description: 'Say the words to your spren.' },
 } as const;
 export type ItemKey = keyof typeof ITEMS;
+
+/** La description enregistrée d'un item du banc. */
+export const itemHtml = (key: ItemKey): string =>
+  `<p>${ITEMS[key].description}</p>${key === 'path' ? ITEMS.path.more : ''}`;
+
+/** Ce que le joueur lit quand tous les voiles sont baissés (règles de `catalogue.ts`). */
+export const VEILED = {
+  inhale: { name: 'Refill the Lamp', description: 'Gather your strength.' },
+  flare: { name: 'Bright Flare' },
+  spark: { name: 'Bright Spark', description: 'A candle lights up for you.' },
+  goal: { name: 'Say the Test Words', description: 'Say the words.' },
+  path: { description: 'There is more to this path than you know yet.' },
+} as const;
 
 /** Une instance de recette de l'humain (`…recette…`) n'est jamais effacée par un banc. */
 export function assertInstanceName(name: string): void {

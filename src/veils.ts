@@ -1,13 +1,13 @@
-import { MODULE_ID } from './constants';
+import { MODULE_ID } from './constants.ts';
 
-/** Les quatre voiles, dans l'ordre d'affichage. */
-export const VEILS = ['stormlight', 'spren', 'radiant', 'lore'] as const;
+/** Les six voiles, dans l'ordre d'affichage. */
+export const VEILS = ['surges', 'stormlight', 'spren', 'radiant', 'philosophy', 'lore'] as const;
 export type Veil = (typeof VEILS)[number];
 
 /** `true` : voile baissé, le joueur ne voit pas. */
 export type VeilState = Record<Veil, boolean>;
 
-/** Drapeau de l'acteur : l'état des quatre voiles. L'étape n'est pas enregistrée, elle s'en déduit. */
+/** Drapeau de l'acteur : l'état des six voiles. L'étape n'est pas enregistrée, elle s'en déduit. */
 export const VEILS_FLAG = 'veils';
 
 export const STAGES = [1, 2, 3, 4] as const;
@@ -15,8 +15,8 @@ export type Stage = (typeof STAGES)[number];
 
 /** Voiles baissés à chaque étape (tableau de CLAUDE.md). */
 const PRESETS: Record<Stage, readonly Veil[]> = {
-  1: ['stormlight', 'spren', 'radiant', 'lore'],
-  2: ['spren', 'radiant', 'lore'],
+  1: VEILS,
+  2: ['surges', 'spren', 'radiant', 'lore'],
   3: ['lore'],
   4: [],
 };
@@ -39,10 +39,10 @@ export function readVeils({ flags }: Flagged): VeilState {
 
 /**
  * Voiles que l'étape 3 « Choosing talents » lève. Quand les voiles sont réglés un par un, « l'étape 3 est atteinte »
- * si tous ces voiles sont levés (peu importe le reste : le fond de l'ordre peut rester baissé, ou être levé, comme
- * à l'étape 4). Un seul d'entre eux rebaissé referme l'arbre.
+ * si tous ces voiles sont levés, quels que soient la philosophie et le fond de l'ordre. Un seul d'entre eux rebaissé
+ * referme l'arbre : ses textes viennent du compendium, sans réécriture.
  */
-export const TREE_VEILS: readonly Veil[] = ['stormlight', 'spren', 'radiant'];
+export const TREE_VEILS: readonly Veil[] = ['surges', 'stormlight', 'spren', 'radiant'];
 
 export const isTreeOpen = (state: VeilState): boolean => TREE_VEILS.every((veil) => !state[veil]);
 
@@ -74,15 +74,15 @@ export function nextStage(state: VeilState): Stage | undefined {
   return stage && STAGES.find((next) => next === stage + 1);
 }
 
-/** Voiles reconnus par leurs mots. Le fond de l'ordre, lui, se reconnaît au type de l'item. */
+/** Voiles dont des mots se cherchent, dans les seuls textes que le catalogue ne connaît pas. */
 export const WORD_VEILS = ['stormlight', 'spren', 'radiant'] as const;
 export type WordVeil = (typeof WORD_VEILS)[number];
 export type Words = Record<WordVeil, readonly string[]>;
 
 export const DEFAULT_WORDS: Record<WordVeil, string> = {
-  stormlight: 'Stormlight',
-  spren: 'spren',
-  radiant: 'Radiant',
+  stormlight: 'Stormlight, infused sphere',
+  spren: 'spren, Nahel',
+  radiant: 'Radiant, squire, First Ideal, Second Ideal, Third Ideal, Fourth Ideal, Fifth Ideal',
 };
 
 /** Liste saisie par le MJ, séparée par des virgules ou des retours à la ligne. */
@@ -94,6 +94,11 @@ export const parseWords = (text: string): string[] =>
 
 /** Voiles dont un mot se trouve dans le texte, même au milieu d'un mot, sans tenir compte de la casse. */
 export function wordVeils(text: string | null | undefined, words: Words): WordVeil[] {
+  return WORD_VEILS.filter((veil) => foundWords(text, words[veil]).length > 0);
+}
+
+/** Les mots de la liste que le texte contient. */
+export function foundWords(text: string | null | undefined, list: readonly string[]): string[] {
   const searched = (text ?? '').toLowerCase();
-  return WORD_VEILS.filter((veil) => words[veil].some((word) => searched.includes(word)));
+  return list.filter((word) => searched.includes(word));
 }

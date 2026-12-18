@@ -10,9 +10,12 @@ walking a Radiant Path, and their player does not stumble on the spoilers writte
 
 ## What it will do
 
-The GM veils or reveals four topics for each character, one by one or by stage: Stormlight, spren, the word "Radiant",
-and the lore of the order. The player sees neutral names and texts; the GM always reads the originals. The rules are
-never changed, and neither are the items.
+The GM veils or reveals six topics for each character, one by one or by stage: the surges to come, Stormlight, spren,
+the Radiants, the philosophy of the order, and its lore. The player keeps the rules of every item; only the passages about
+a veiled topic are rewritten. The GM always reads the originals. The rules are never changed, and neither are the items.
+
+The module recognises the items of the official content modules without containing any of their text. It never changes a
+text the GM wrote: it points out the words that still give something away.
 
 ## What it is not
 

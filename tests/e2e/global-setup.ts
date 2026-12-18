@@ -1,6 +1,9 @@
 // Instance neuve, module construit et règles fictives liés, monde semé.
 // La fonction rendue arrête l'instance (par pid) ; E2E_KEEP=1 la laisse en marche, E2E_URL=<adresse> la reprend.
+import { writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
+import { buildCatalogue, checkCatalogue } from '../../scripts/build-catalogue.ts';
+import { RULES, SOURCES } from './catalogue.ts';
 import { GM, MODULE_ID, PLAYER, RULES_ID } from './content';
 import { join, leave } from './foundry';
 import { startInstance } from './instance';
@@ -11,6 +14,13 @@ export default async function globalSetup(): Promise<() => void> {
     process.env.E2E_BASE_URL = process.env.E2E_URL;
     return () => undefined;
   }
+  const catalogue = buildCatalogue(SOURCES, RULES);
+  const problems = checkCatalogue(SOURCES, RULES, catalogue);
+  if (problems.length) throw new Error(`catalogue du banc : ${problems.join(' ; ')}`);
+  writeFileSync(
+    'tests/e2e/regles/catalogue.js',
+    `export default ${JSON.stringify(catalogue, null, 2)};\n`,
+  );
   // dist/ : le module construit (`npm run build`, fait par le script npm du banc).
   const instance = startInstance(['dist', 'tests/e2e/regles']);
   try {

@@ -2,11 +2,15 @@
 import type { Locator, Page } from '@playwright/test';
 import { ITEMS, SENSITIVE } from './content';
 import { expect, test } from './fixtures';
+import { VEIL_IDS } from './leaks';
 import { resetHeroes } from './seed';
-import { editItem, itemSheet, openActor, setVeils, showTab } from './sheets';
+import { editItem, itemSheet, openActor, setVeils, showTab, type Veil } from './sheets';
 
 const NEUTRAL_TREE = 'You cannot make sense of this yet.';
-const STAGE = { 1: ['stormlight', 'spren', 'radiant', 'lore'], 2: ['spren', 'radiant', 'lore'] };
+const STAGE: Record<1 | 2, Veil[]> = {
+  1: [...VEIL_IDS],
+  2: ['surges', 'spren', 'radiant', 'lore'],
+};
 
 /** Ouvre la fiche du Path depuis la fiche du personnage, sur l'onglet Talents. */
 async function openTree(page: Page, id: string): Promise<Locator> {
@@ -69,6 +73,8 @@ test('joueur : l’arbre suit les voiles sans recharger, dans les deux sens', as
   await expectOpen(player, path);
   await setVeils(gm, hero.uuid, ['stormlight']);
   await expectClosed(path);
+  await setVeils(gm, hero.uuid, ['surges']);
+  await expectClosed(path);
   await setVeils(gm, hero.uuid, []);
   await expectOpen(player, path);
 
@@ -85,7 +91,7 @@ test('joueur : fiche ouverte après coup, voilé avant son arrivée', async ({ g
 
 test('MJ : l’arbre marche à toute étape', async ({ gm }) => {
   const hero = await resetHeroes(gm, ['path']);
-  for (const lowered of [STAGE[1], STAGE[2], ['lore'], []]) {
+  for (const lowered of [STAGE[1], STAGE[2], ['lore'], []] as Veil[][]) {
     await setVeils(gm, hero.uuid, lowered);
     const path = await openTree(gm, hero.items.path);
     await expectOpen(gm, path);
@@ -180,7 +186,7 @@ test('joueur : la fiche de l’arbre n’est pas atteinte depuis Détails avant 
 
 test('MJ : l’arbre d’un pouvoir marche à toute étape', async ({ gm }) => {
   const hero = await resetHeroes(gm, ['path', 'lampcraft']);
-  for (const lowered of [STAGE[1], STAGE[2], ['lore'], []]) {
+  for (const lowered of [STAGE[1], STAGE[2], ['lore'], []] as Veil[][]) {
     await setVeils(gm, hero.uuid, lowered);
     const power = await openPowerTree(gm, hero.items.lampcraft);
     await expectOpen(gm, power);

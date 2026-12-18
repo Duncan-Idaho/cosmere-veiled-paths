@@ -19,8 +19,8 @@ const flags = (veils: unknown) => ({ flags: { [MODULE_ID]: { veils } } });
 describe('étapes', () => {
   it('suivent le tableau des décisions', () => {
     expect(STAGES.map((stage) => lowered(stageVeils(stage)))).toEqual([
-      ['stormlight', 'spren', 'radiant', 'lore'],
-      ['spren', 'radiant', 'lore'],
+      ['surges', 'stormlight', 'spren', 'radiant', 'philosophy', 'lore'],
+      ['surges', 'spren', 'radiant', 'lore'],
       ['lore'],
       [],
     ]);
@@ -29,7 +29,7 @@ describe('étapes', () => {
   it('se déduisent de l’état, ou de rien quand un voile est réglé seul', () => {
     for (const stage of STAGES) expect(stageOf(stageVeils(stage))).toBe(stage);
     expect(stageOf({ ...stageVeils(1), spren: false })).toBeUndefined();
-    expect(stageOf({ ...stageVeils(2), stormlight: true })).toBe(1);
+    expect(stageOf({ ...stageVeils(2), stormlight: true, philosophy: true })).toBe(1);
   });
 
   it('se proposent une à une, jamais sur un réglage voile par voile ni quand tout est révélé', () => {
@@ -84,9 +84,11 @@ describe('arbre de talents', () => {
     ]);
   });
 
-  it('voiles réglés un par un : ouvert quand stormlight, spren et radiant sont levés, quel que soit le fond', () => {
+  it('voiles réglés un par un : ouvert quand surges, stormlight, spren et radiant sont levés', () => {
     expect(isTreeOpen(state('lore'))).toBe(true);
     expect(isTreeOpen(state())).toBe(true);
+    expect(isTreeOpen(state('philosophy', 'lore'))).toBe(true);
+    expect(isTreeOpen(state('surges'))).toBe(false);
     expect(isTreeOpen(state('spren'))).toBe(false);
     expect(isTreeOpen(state('radiant', 'lore'))).toBe(false);
     expect(isTreeOpen(state('stormlight'))).toBe(false);

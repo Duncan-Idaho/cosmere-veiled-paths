@@ -2,6 +2,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { HERO, ITEMS, MODULE_ID, NEUTRAL_NAME, SENSITIVE, type ItemKey } from './content';
 import { expect, test } from './fixtures';
+import { STAGE_VEILS } from './leaks';
 import { resetHeroes } from './seed';
 import { openActor, readItems, showTab } from './sheets';
 
@@ -40,29 +41,39 @@ test('textes neutres : réglage du monde, variante du personnage, texte vidé, r
   player,
 }) => {
   const hero = await resetHeroes(gm, KEYS);
+  const steady = await gm.evaluate(async (uuid) => {
+    const actor = await fromUuid(uuid);
+    const [item] = await actor.createEmbeddedDocuments('Item', [
+      { name: 'Steady Hand', type: 'action', system: { id: 'steady-hand' } },
+    ]);
+    return item.id as string;
+  }, hero.uuid);
   const before = (await readItems(gm, hero.uuid)).base;
   const opened = await openPanel(gm);
   await opened.locator('[data-action="setStage"][data-stage="1"]').click();
+  // Les textes génériques servent à l'item que le MJ voile à la main.
+  await opened.locator('[name="cover-item"]').selectOption(steady);
+  await opened.locator('[data-action="coverItem"]').click();
   const sheet = await openActor(player);
   await showTab(sheet, 'actions');
-  const inhale = sheet.locator(`[data-item-id="${hero.items.inhale}"] .name`);
-  await expect(inhale).toContainText(NEUTRAL_NAME);
+  const covered = sheet.locator(`[data-item-id="${steady}"] .name`);
+  await expect(covered).toContainText(NEUTRAL_NAME);
 
   // Le monde change : le joueur le voit sans recharger.
   await setSetting(gm, 'texts.name', 'Hazy thing');
-  await expect(inhale).toContainText('Hazy thing');
+  await expect(covered).toContainText('Hazy thing');
 
   // La variante du personnage l'emporte.
   await opened.locator('[name="text-name"]').fill('Mine alone');
   await opened.locator('[data-action="saveTexts"]').click();
-  await expect(inhale).toContainText('Mine alone');
+  await expect(covered).toContainText('Mine alone');
 
   // Vidée, elle revient au monde ; le monde vidé, au texte par défaut.
   await opened.locator('[name="text-name"]').fill('');
   await opened.locator('[data-action="saveTexts"]').click();
-  await expect(inhale).toContainText('Hazy thing');
+  await expect(covered).toContainText('Hazy thing');
   await setSetting(gm, 'texts.name', '');
-  await expect(inhale).toContainText(NEUTRAL_NAME);
+  await expect(covered).toContainText(NEUTRAL_NAME);
 
   // Le texte neutre n'est jamais enregistré dans un item.
   for (const page of [gm, player]) {
@@ -111,9 +122,7 @@ test('voile à l’ajout : désactivé par défaut, puis actif', async ({ gm }) 
   );
   await setSetting(gm, 'veilOnAdd', true);
   await add('path');
-  await expect
-    .poll(() => veils(gm, hero.uuid))
-    .toEqual({ stormlight: true, spren: true, radiant: true, lore: true });
+  await expect.poll(() => veils(gm, hero.uuid)).toEqual(STAGE_VEILS[1]);
 });
 
 test('annonce : seulement ce qui est révélé, jamais en voilant, désactivable', async ({
@@ -144,8 +153,8 @@ test('annonce : seulement ce qui est révélé, jamais en voilant, désactivable
   await stage(2).click();
   await expect.poll(notes).toHaveLength(1);
   const [note] = await notes();
-  expect(note).toContain('Stormlight');
-  expect(note).not.toMatch(/spren|radiant|order lore/i);
+  expect(note).toContain('Stormlight, Philosophy');
+  expect(note).not.toMatch(/spren|radiant|surges|order lore/i);
   expect(await sounds()).toBe(1);
   expect(await notes.call(null)).toHaveLength(1);
 
@@ -173,8 +182,6 @@ test('autre item voilé au choix du MJ : même affichage et même verrou', async
   await opened.locator('[data-action="setStage"][data-stage="1"]').click();
   const sheet = await openActor(player);
   await showTab(sheet, 'talents');
-  const flame = ITEMS.flame.name;
-  // « Steady Flame » parle de spren : on choisit un item sans mot à y trouver.
   const plain = await gm.evaluate(async (uuid) => {
     const actor = await fromUuid(uuid);
     const [item] = await actor.createEmbeddedDocuments('Item', [
@@ -189,7 +196,6 @@ test('autre item voilé au choix du MJ : même affichage et même verrou', async
   await expect(
     opened.locator('[name="cover-item"] option', { hasText: 'Plain Pebble' }),
   ).toHaveCount(1);
-  void flame;
 
   await opened.locator('[name="cover-item"]').selectOption(plain);
   await opened.locator('[name="cover-veil"]').selectOption('spren');

@@ -6,3 +6,5 @@ playwright-report
 package-lock.json
 *.md
 templates
+tests/e2e/regles/catalogue.js
+src/catalogue.json

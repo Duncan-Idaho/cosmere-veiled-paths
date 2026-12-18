@@ -6,3 +6,4 @@ dist/
 test-results/
 playwright-report/
 
+tests/e2e/regles/catalogue.js

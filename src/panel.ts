@@ -1,9 +1,10 @@
 import { MODULE_ID } from './constants';
 import { allItems, type SheetActor } from './documents';
 import { legacyItems, runMigration, type MigratableActor } from './migrate';
-import { readWords, readWorldTexts } from './settings';
+import { judge } from './judge';
+import { readWorldTexts } from './settings';
 import { TEXT_KEYS, TEXTS_FLAG, readTexts } from './texts';
-import { chosenVeil, itemVeils } from './veil';
+import { chosenVeil, itemVeils, reviewOf, type Review } from './veil';
 import {
   COVERED_FLAG,
   readCovered,
@@ -32,9 +33,20 @@ declare class DocumentPanel {
 const { DocumentSheetV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const Base = HandlebarsApplicationMixin(DocumentSheetV2) as unknown as typeof DocumentPanel;
 
-/** Enregistre toujours les quatre voiles : l'état se lit sans connaître le précédent. */
+/** Enregistre toujours les six voiles : l'état se lit sans connaître le précédent. */
 export const saveVeils = (actor: SheetActor, veils: VeilState): Promise<unknown> =>
   actor.update({ flags: { [MODULE_ID]: { [VEILS_FLAG]: veils } } });
+
+/** Ce que le MJ doit relire dans un item, en une phrase. */
+export const reviewText = ({ words, updated }: Review): string =>
+  [
+    words.length
+      ? game.i18n!.format('CVP.Review.Own', { words: words.map((word) => `“${word}”`).join(', ') })
+      : '',
+    updated ? game.i18n!.localize('CVP.Review.Updated') : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
 /**
  * Panneau du MJ. Fiche de document pour que Foundry le rende à chaque changement du personnage ou de ses items, et le
@@ -78,11 +90,11 @@ export class VeilPanel extends Base {
   override async _prepareContext(): Promise<object> {
     const state = readVeils(this.document);
     const current = stageOf(state);
-    const words = readWords();
+    const by = judge(this.document);
     const topic = (veil: Veil) => game.i18n!.localize(`CVP.Veils.${veil}.Name`);
     const all = [...allItems(this.document.items)];
     const items = all
-      .map((item) => ({ item, veils: itemVeils(item, words) }))
+      .map((item) => ({ item, veils: itemVeils(item, by) }))
       .filter(({ veils }) => veils.length)
       .map(({ item, veils }) => ({
         uuid: item.uuid,
@@ -93,7 +105,14 @@ export class VeilPanel extends Base {
         hidden: veils.some((veil) => state[veil]),
       }))
       .sort((a, b) => a.name.localeCompare(b.name));
+    const reviews = all
+      .map((item) => ({ item, review: reviewOf(item, by, state) }))
+      .flatMap(({ item, review }) =>
+        review ? [{ uuid: item.uuid, name: item.name, text: reviewText(review) }] : [],
+      )
+      .sort((a, b) => a.name.localeCompare(b.name));
     return {
+      reviews,
       stages: STAGES.map((stage) => ({
         stage,
         label: `CVP.Stages.${stage}`,
@@ -108,7 +127,7 @@ export class VeilPanel extends Base {
       })),
       items,
       candidates: all
-        .filter((item) => !itemVeils(item, words).length)
+        .filter((item) => !itemVeils(item, by).length)
         .map((item) => ({ id: item.id, name: item.name }))
         .sort((a, b) => a.name.localeCompare(b.name)),
       veilChoices: VEILS.map((veil) => ({ veil, name: `CVP.Veils.${veil}.Name` })),

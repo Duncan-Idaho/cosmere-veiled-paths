@@ -2,6 +2,9 @@
 import type { Locator, Page } from '@playwright/test';
 import { HERO, MODULE_ID } from './content';
 import { expect } from './fixtures';
+import { lowered, STAGE_VEILS, type Veils } from './leaks';
+
+export type Veil = keyof Veils;
 
 /** Les trois coches d'un goal, à la souris. */
 export async function completeGoal(sheet: Locator, id: string): Promise<void> {
@@ -70,30 +73,20 @@ export async function editItem(page: Page, sheet: Locator, tab: Tab, id: string)
 /** Tout voiler ou tout révéler, par le drapeau ; le panneau a ses essais (`panel.spec.ts`). */
 export async function setVeiled(gm: Page, uuid: string, veiled: boolean): Promise<void> {
   await gm.evaluate(
-    async ({ uuid, veiled, id }) => {
-      await (
-        await fromUuid(uuid)
-      ).setFlag(id, 'veils', {
-        stormlight: veiled,
-        spren: veiled,
-        radiant: veiled,
-        lore: veiled,
-      });
+    async ({ uuid, veils, id }) => {
+      await (await fromUuid(uuid)).setFlag(id, 'veils', veils);
     },
-    { uuid, veiled, id: MODULE_ID },
+    { uuid, veils: STAGE_VEILS[veiled ? 1 : 4], id: MODULE_ID },
   );
 }
 
-/** Règle les quatre voiles un par un, par le drapeau ; `lowered` : ceux qui sont baissés. */
-export async function setVeils(gm: Page, uuid: string, lowered: string[]): Promise<void> {
+/** Règle les voiles un par un, par le drapeau ; `veils` : ceux qui sont baissés. */
+export async function setVeils(gm: Page, uuid: string, veils: Veil[]): Promise<void> {
   await gm.evaluate(
-    async ({ uuid, lowered, id }) => {
-      const state = Object.fromEntries(
-        ['stormlight', 'spren', 'radiant', 'lore'].map((veil) => [veil, lowered.includes(veil)]),
-      );
+    async ({ uuid, state, id }) => {
       await (await fromUuid(uuid)).setFlag(id, 'veils', state);
     },
-    { uuid, lowered, id: MODULE_ID },
+    { uuid, state: lowered(...veils), id: MODULE_ID },
   );
 }
 
