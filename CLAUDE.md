@@ -6,7 +6,7 @@ dans les issues GitHub.
 
 @.claude/contract.md
 
-## Décisions de l'humain (2026-12-15, voiles revus les 2026-12-16 et 18)
+## Décisions de l'humain (2026-12-15, voiles revus les 2026-12-16 et 18, étapes renommées le 18)
 
 - Le but est qu'un joueur de bonne foi ne tombe pas **par hasard** sur un spoil. Ni sécurité, ni protection des
   compendiums (seulement si elle ne coûte rien).
@@ -17,7 +17,7 @@ dans les issues GitHub.
   faire.
 - Le joueur garde la mécanique de ses items : seuls les passages qui spoilent sont réécrits.
 
-| Voile | Cache | 1. First steps | 2. Surges | 3. Choosing talents | 4. Revealed |
+| Voile | Cache | 1. First signs | 2. Stormlight | 3. Choosing talents | 4. Full story |
 | --- | --- | --- | --- | --- | --- |
 | Surges | quelles surges viendront, et les arbres de talents | caché | caché | visible | visible |
 | Stormlight | que l'Investiture vient de la Stormlight, donc des sphères | caché | visible | visible | visible |

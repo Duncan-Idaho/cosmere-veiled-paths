@@ -6,9 +6,32 @@ walking a Radiant Path, and their player does not stumble on the spoilers writte
 > [!WARNING]
 > **AI notice:** this module is written by an AI (Claude), under human direction.
 
-**Status:** in development, nothing to install yet.
+## Install
 
-## What it will do
+In Foundry, _Add-on Modules_ → _Install Module_, paste this address in _Manifest URL_, then enable the module in your
+world:
+
+```
+https://github.com/Duncan-Idaho/cosmere-veiled-paths/releases/latest/download/module.json
+```
+
+## Use
+
+Nothing is veiled at first. As the GM, open the character's sheet, then the menu of its window → _Veiled Paths_, and
+choose a stage:
+
+| Stage | What the player learns |
+| --- | --- |
+| 1. First signs | nothing yet |
+| 2. Stormlight | where the power comes from, and the philosophy of the order |
+| 3. Choosing talents | the spren, the Radiants, the surges to come and the talent trees |
+| 4. Full story | the lore of the order |
+
+A stage is only a shortcut: each veil can be raised or lowered alone, in any order. When the character completes a goal
+that grants items, the module suggests the next stage to the GM and changes nothing by itself. An option in the module
+settings veils a character as soon as they receive a Radiant Path.
+
+## What it does
 
 The GM veils or reveals six topics for each character, one by one or by stage: the surges to come, Stormlight, spren,
 the Radiants, the philosophy of the order, and its lore. The player keeps the rules of every item; only the passages about
