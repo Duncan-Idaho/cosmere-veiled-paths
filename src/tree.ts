@@ -174,6 +174,11 @@ export function veilTreeView(
   });
   replace('click-node', (event) => run(event, () => view.onClickNode(event)));
 
+  // Deux rafraîchissements à la fois dessinent chaque groupe deux fois (défaut du système) : l'un après l'autre.
+  const refresh = view.canvasTree.refresh.bind(view.canvasTree);
+  let refreshed = Promise.resolve();
+  view.canvasTree.refresh = () => (refreshed = refreshed.then(refresh, refresh));
+
   // Le système pose les titres d'origine, puis attend ses images avant de dessiner : rien ne se voit d'ici là.
   world.visible = false;
   const renderCanvas = view.renderCanvas.bind(view);
