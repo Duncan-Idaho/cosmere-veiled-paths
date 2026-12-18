@@ -3,6 +3,7 @@ import { isListed, knownFragments } from './catalogue.ts';
 import { blocksOf, fragmentVeils, rewriteHtml, rewriteText, type Fragment } from './fragments.ts';
 import {
   isTreeOpen,
+  isTreeSheetOpen,
   foundWords,
   readCovered,
   readVeils,
@@ -129,24 +130,42 @@ export function reviewOf(item: VeilableItem, by: Judge, state: VeilState): Revie
 /** Types d'item dont la fiche porte l'onglet Talents (`TalentsTabMixin` du système). */
 export const TREE_TYPES = ['path', 'power'] as const;
 
-/**
- * L'arbre de talents d'un Path ou d'un pouvoir du catalogue est fermé au joueur tant que l'étape 3 n'est pas atteinte
- * (`isTreeOpen`). Les autres arbres ne changent pas.
- */
-export function isTreeClosed(item: VeilableItem): boolean {
-  if (!(TREE_TYPES as readonly string[]).includes(item.type) || !item.actor) return false;
-  if (isTreeOpen(readVeils(item.actor))) return false;
-  return isKnown(item) || chosenVeil(item) !== undefined;
-}
+/** Path ou pouvoir du catalogue, ou voilé à la main : son arbre suit les voiles. Les autres arbres ne changent pas. */
+export const hasVeiledTree = (item: VeilableItem): boolean =>
+  (TREE_TYPES as readonly string[]).includes(item.type) &&
+  Boolean(item.actor) &&
+  (isKnown(item) || chosenVeil(item) !== undefined);
+
+/** L'arbre est fermé au joueur tant que le voile Surges est baissé. */
+export const isTreeClosed = (item: VeilableItem): boolean =>
+  hasVeiledTree(item) && !isTreeOpen(readVeils(item.actor!));
+
+/** Le lien vers la fiche de l'arbre est retiré au joueur : elle montre l'original. */
+export const isTreeLinkHidden = (item: VeilableItem): boolean =>
+  hasVeiledTree(item) && !isTreeSheetOpen(readVeils(item.actor!));
 
 /**
  * Réécrit les textes préparés selon les voiles baissés. À appeler après la préparation du système, qui tire
  * `system.id` du nom. Un item que le MJ a voilé à la main prend les textes génériques.
  */
 export function veilPrepared(item: VeilableItem, by: Judge, texts: NeutralTexts): void {
-  if (!item.actor) return;
-  const state = readVeils(item.actor);
-  const chosen = chosenVeil(item);
+  if (item.actor) rewriteItem(item, readVeils(item.actor), by, texts, chosenVeil(item));
+}
+
+/** Le nom d'origine tel que ces voiles le laissent lire, pour tout item (groupe d'un arbre compris). */
+export function rewriteName(item: VeilableItem, state: VeilState, by: Judge): string {
+  const { name } = item._source;
+  return rewriteText(name, judge(item, plainBlock(name), by).fragments, state);
+}
+
+/** Réécrit un item pour cet état des voiles ; `chosen` : le voile que le MJ lui a choisi. */
+export function rewriteItem(
+  item: VeilableItem,
+  state: VeilState,
+  by: Judge,
+  texts: NeutralTexts,
+  chosen?: Veil,
+): void {
   const { description } = item.system;
   if (chosen && state[chosen]) {
     item.name = texts.name;
@@ -159,7 +178,7 @@ export function veilPrepared(item: VeilableItem, by: Judge, texts: NeutralTexts)
   const { name, system } = item._source;
   const fragmentsOf = (block: Block) => judge(item, block, by).fragments;
   if (item.type !== 'path') {
-    const rewritten = rewriteText(name, fragmentsOf(plainBlock(name)), state);
+    const rewritten = rewriteName(item, state, by);
     if (rewritten !== name) item.name = rewritten;
   }
   if (!description) return;

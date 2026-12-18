@@ -73,9 +73,10 @@ const { default: config } = (await import(pathToFileURL(path.resolve(rulesFile))
 const { items, pages } = await read(roots);
 const rules: CatalogueRules = {
   ...config,
-  extraTexts: pages.flatMap(({ text }) =>
-    text?.content ? (config.pages?.(text.content) ?? []) : [],
-  ),
+  extraTexts: [
+    ...(config.extraTexts ?? []),
+    ...pages.flatMap(({ text }) => (text?.content ? (config.pages?.(text.content) ?? []) : [])),
+  ],
 };
 const catalogue = buildCatalogue(items, rules);
 const problems = checkCatalogue(items, rules, catalogue);

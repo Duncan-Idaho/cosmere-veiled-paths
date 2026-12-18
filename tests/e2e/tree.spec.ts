@@ -1,6 +1,6 @@
-// Arbre de talents d'un Path ou d'un pouvoir fermé au joueur avant l'étape 3 (#7), en MJ et en joueur.
+// Arbre de talents d'un Path ou d'un pouvoir : fermé au joueur tant que Surges est baissé (#7, #24), réécrit ensuite.
 import type { Locator, Page } from '@playwright/test';
-import { ITEMS, SENSITIVE } from './content';
+import { CONNECTION, GROUP, ITEMS, SENSITIVE, VEILED } from './content';
 import { expect, test } from './fixtures';
 import { VEIL_IDS } from './leaks';
 import { resetHeroes } from './seed';
@@ -30,18 +30,38 @@ async function expectClosed(path: Locator) {
   expect(await talents(path).textContent()).not.toMatch(SENSITIVE);
 }
 
-async function expectOpen(page: Page, path: Locator) {
+/** Centre des nœuds de l'arbre semé, à l'échelle 1. */
+const NODES = { spark: [130, 130], glow: [130, 260] } as const;
+
+async function expectOpen(
+  page: Page,
+  path: Locator,
+  name: string = ITEMS.spark.name,
+  node: keyof typeof NODES = 'spark',
+) {
   await expect(path.locator('canvas')).toBeVisible();
   await expect(talents(path)).not.toContainText(NEUTRAL_TREE);
-  // Survol du premier nœud, rejoué jusqu'à ce que l'arbre soit dessiné.
+  // Survol du nœud, rejoué jusqu'à ce que l'arbre soit dessiné.
   const tooltip = page.locator('#tooltip');
+  const [x, y] = NODES[node];
   await expect(async () => {
     await page.mouse.move(5, 5);
     const box = (await path.locator('canvas').boundingBox())!;
-    await page.mouse.move(box.x + 130, box.y + 130, { steps: 4 });
-    await expect(tooltip).toContainText(ITEMS.spark.name, { timeout: 1_500 });
+    await page.mouse.move(box.x + x, box.y + y, { steps: 4 });
+    await expect(tooltip).toContainText(name, { timeout: 1_500 });
   }).toPass({ timeout: 30_000 });
+  return tooltip;
 }
+
+/** Titres des groupes dessinés, lus dans le canevas des arbres ouverts. */
+const groupTitles = (page: Page): Promise<string[]> =>
+  page.evaluate(() =>
+    [...(foundry.applications.instances as any).values()]
+      .flatMap((app: any) => Object.values(app.components ?? {}))
+      .filter((view: any) => view.canvasTree && view.app.world.visible)
+      .flatMap((view: any) => view.canvasTree.nodes)
+      .flatMap((node: any) => (node.header ? [node.header.text.text as string] : [])),
+  );
 
 test('joueur : l’arbre suit les voiles sans recharger, dans les deux sens', async ({
   gm,
@@ -64,21 +84,101 @@ test('joueur : l’arbre suit les voiles sans recharger, dans les deux sens', as
   await setVeils(gm, hero.uuid, ['lore']);
   await expectOpen(player, path);
 
-  // Voiles un par un : un seul rebaissé referme l'arbre ; lore seul ne l'affecte pas.
+  // Voiles un par un : seul Surges ferme l'arbre.
   await setVeils(gm, hero.uuid, ['spren', 'lore']);
-  await expectClosed(path);
-  await setVeils(gm, hero.uuid, []);
   await expectOpen(player, path);
-  await setVeils(gm, hero.uuid, ['lore']);
-  await expectOpen(player, path);
-  await setVeils(gm, hero.uuid, ['stormlight']);
-  await expectClosed(path);
   await setVeils(gm, hero.uuid, ['surges']);
   await expectClosed(path);
   await setVeils(gm, hero.uuid, []);
   await expectOpen(player, path);
 
   expect(await player.evaluate(() => (window as any).sameLoad)).toBe(true);
+});
+
+test('joueur : arbre ouvert, autres voiles baissés, textes réécrits et suivis sans recharger', async ({
+  gm,
+  player,
+}) => {
+  const hero = await resetHeroes(gm, ['path']);
+  // Tout ce qui s'est lu dans l'infobulle, même un instant.
+  await player.evaluate(() => {
+    const seen: string[] = ((window as any).seenTips = []);
+    const tip = document.getElementById('tooltip')!;
+    const activate = game.tooltip.activate;
+    (game.tooltip as any).activate = function (...args: any[]) {
+      const result = (activate as any).apply(this, args);
+      requestAnimationFrame(() => seen.push(tip.textContent ?? ''));
+      return result;
+    };
+  });
+  await setVeils(gm, hero.uuid, ['stormlight', 'spren', 'radiant', 'philosophy', 'lore']);
+  const path = await openTree(player, hero.items.path);
+  let tooltip = await expectOpen(player, path, VEILED.spark.name);
+  await expect(tooltip).toContainText(VEILED.spark.description);
+  tooltip = await expectOpen(player, path, VEILED.glow.name, 'glow');
+  for (const text of [
+    VEILED.glow.description,
+    VEILED.spark.name,
+    VEILED.goal.name,
+    VEILED.connection,
+  ]) {
+    await expect(tooltip).toContainText(text);
+  }
+  expect(await groupTitles(player)).toEqual([VEILED.group]);
+  const seen = await player.evaluate(() => (window as any).seenTips as string[]);
+  expect(seen.length).toBeGreaterThan(1);
+  expect(seen.filter((text) => SENSITIVE.test(text))).toEqual([]);
+  // La fiche de l'arbre montrerait l'original.
+  expect(await treeLinks(path)).toBe(0);
+
+  // Spren avant les autres, puis le reste, puis retour en arrière, fiche ouverte.
+  await setVeils(gm, hero.uuid, ['stormlight', 'radiant']);
+  tooltip = await expectOpen(player, path, VEILED.glow.name, 'glow');
+  await expect(tooltip).toContainText(ITEMS.glow.description);
+  await expect(tooltip).toContainText(CONNECTION);
+  await expect(tooltip).toContainText(VEILED.goal.name);
+  await expect.poll(() => groupTitles(player)).toEqual([GROUP]);
+  await setVeils(gm, hero.uuid, []);
+  tooltip = await expectOpen(player, path, ITEMS.glow.name, 'glow');
+  await expect(tooltip).toContainText(ITEMS.goal.name);
+  expect(await treeLinks(path)).toBe(1);
+  await setVeils(gm, hero.uuid, ['spren']);
+  tooltip = await expectOpen(player, path, ITEMS.glow.name, 'glow');
+  await expect(tooltip).toContainText(VEILED.glow.description);
+  await expect.poll(() => groupTitles(player)).toEqual([VEILED.group]);
+  // Le MJ lit l'original.
+  const gmPath = await openTree(gm, hero.items.path);
+  await expect(await expectOpen(gm, gmPath)).toContainText(ITEMS.spark.description);
+  expect(await groupTitles(gm)).toEqual([GROUP]);
+});
+
+test('joueur : talent obtenu, autres voiles baissés : annonce neutre, original enregistré', async ({
+  gm,
+  player,
+}) => {
+  const hero = await resetHeroes(gm, ['path']);
+  await setVeils(gm, hero.uuid, ['stormlight', 'spren', 'radiant']);
+  const path = await openTree(player, hero.items.path);
+  await expectOpen(player, path, VEILED.spark.name);
+  const box = (await path.locator('canvas').boundingBox())!;
+  await player.mouse.click(box.x + NODES.spark[0], box.y + NODES.spark[1]);
+  await expect(player.locator('#notifications')).toContainText(VEILED.spark.name);
+  await expect(player.locator('#notifications')).not.toContainText(SENSITIVE);
+  const names = (page: Page) =>
+    page.evaluate(
+      async (uuid) =>
+        (await fromUuid(uuid)).items
+          .filter((item: any) => item.type === 'talent')
+          .map((item: any) => [
+            item.name,
+            item._source.name,
+            item._source.system.description.value,
+          ]),
+      hero.uuid,
+    );
+  const stored = `<p>${ITEMS.spark.description}</p>`;
+  await expect.poll(() => names(player)).toEqual([[VEILED.spark.name, ITEMS.spark.name, stored]]);
+  expect(await names(gm)).toEqual([[ITEMS.spark.name, ITEMS.spark.name, stored]]);
 });
 
 test('joueur : fiche ouverte après coup, voilé avant son arrivée', async ({ gm, player }) => {
@@ -160,10 +260,11 @@ test('joueur : l’arbre d’un pouvoir suit les voiles sans recharger, dans les
   expect(await treeLinks(power)).toBe(1);
 
   await setVeils(gm, hero.uuid, ['spren', 'lore']);
-  await expectClosed(power);
-  await setVeils(gm, hero.uuid, []);
   await expectOpen(player, power);
-  await setVeils(gm, hero.uuid, ['stormlight']);
+  expect(await treeLinks(power)).toBe(0);
+  await setVeils(gm, hero.uuid, ['radiant']);
+  await expectOpen(player, power, VEILED.spark.name);
+  await setVeils(gm, hero.uuid, ['surges']);
   await expectClosed(power);
   await setVeils(gm, hero.uuid, ['lore']);
   await expectOpen(player, power);

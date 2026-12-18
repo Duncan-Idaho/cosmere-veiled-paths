@@ -1,3 +1,4 @@
+import { plainBlock } from './blocks.ts';
 import { knownFragments } from './catalogue.ts';
 import { rewriteHtml, rewriteText } from './fragments.ts';
 import type { Judge } from './veil.ts';
@@ -21,7 +22,11 @@ export function relabel(actor: Flagged, { words, label }: Judge): Relabel {
     const trimmed = value.trim();
     if (!trimmed) return value;
     return value.replace(trimmed, () =>
-      rewriteText(trimmed, vocabularyFragments(trimmed, words, label), state),
+      rewriteText(
+        trimmed,
+        knownFragments(plainBlock(trimmed)) ?? vocabularyFragments(trimmed, words, label),
+        state,
+      ),
     );
   };
   return {
@@ -45,7 +50,7 @@ export function lockItemSheet(element: HTMLElement): void {
 }
 
 /** Réécrit les étiquettes sous un élément : textes, infobulles et champs. Jamais appelé sur un texte du MJ. */
-function rewriteLabels(element: Element, { label, text, html }: Relabel): void {
+export function rewriteLabels(element: Element, { label, text, html }: Relabel): void {
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
   const nodes: Text[] = [];
   for (let node = walker.nextNode(); node; node = walker.nextNode()) nodes.push(node as Text);
@@ -141,14 +146,16 @@ export function markSections(
 
 /**
  * Fiche dont l'arbre est fermé : le système ne met dans l'onglet Talents qu'un paragraphe, on y écrit le texte neutre.
- * L'onglet Détails porte un lien vers la fiche de l'arbre, qui montre l'original : on le retire.
  */
 export function neutraliseTreeTab(element: HTMLElement, text: string): void {
-  element.querySelector('app-item-details-talents-provider')?.remove();
   const tab = element.querySelector('.tab[data-tab="talents"]');
   if (!tab) return;
   tab.replaceChildren(Object.assign(document.createElement('p'), { textContent: text }));
 }
+
+/** L'onglet Détails porte un lien vers la fiche de l'arbre, qui montre l'original. */
+export const removeTreeLink = (element: HTMLElement): void =>
+  element.querySelector('app-item-details-talents-provider')?.remove();
 
 export const cardTitle = (element: HTMLElement): string =>
   element.querySelector('.chat-card-section.description .name-stacked .title')?.textContent ?? '';

@@ -1,6 +1,6 @@
 // Catalogue du banc : règles fictives sur les items fictifs, par le même script que le vrai catalogue.
 import type { CatalogueRules, SourceItem } from '../../scripts/build-catalogue.ts';
-import { ITEMS, itemHtml, type ItemKey } from './content.ts';
+import { CONNECTION, GROUP, ITEMS, itemHtml, type ItemKey } from './content.ts';
 
 const DATA: Record<ItemKey, [type: string, id?: string]> = {
   path: ['path', 'test-radiant-lantern'],
@@ -10,6 +10,7 @@ const DATA: Record<ItemKey, [type: string, id?: string]> = {
   inhale: ['action', 'inhale'],
   spark: ['talent', 'spark'],
   flame: ['talent', 'flame'],
+  glow: ['talent', 'glow'],
   goal: ['goal', 'test-words'],
 };
 
@@ -28,6 +29,8 @@ export const SOURCES: SourceItem[] = [
       system: { id: `legacy-${key}`, description: { value: itemHtml(item[key]) } },
     };
   }),
+  // Groupe de l'arbre : reconnu par son nom, comme dans le vrai contenu.
+  { name: GROUP, type: 'talent_tree', system: {} },
   // Arme des fenêtres de jet (`chat.spec.ts`).
   {
     name: 'Stormlight Lance',
@@ -56,6 +59,9 @@ export const RULES: CatalogueRules = {
     ['S', /Stormlight/g, 'Investiture'],
     ['P', /A spren helps you tie/, 'You tie'],
     ['P', /Your spren lights a candle for you/, 'A candle lights up for you'],
+    ['P', /A spren polishes the lamp glass/, 'The lamp glass gleams'],
+    ['P', /^Lampspren Bond$/, 'Core Talents'],
+    ['P', /^A patient lampspren$/, 'A patient companion'],
     ['P', / a spren once shaped/, ' of unusual shape'],
     ['P', / near a spren/, ''],
     ['P', / to your spren/, ''],
@@ -64,5 +70,6 @@ export const RULES: CatalogueRules = {
     ['G', /the surge of (Lampcraft)/, 'a new power'],
   ],
   section: (heading) => (/Philosophy$/.test(heading) ? 'H' : /spren$/.test(heading) ? 'P' : 'L'),
+  extraTexts: [CONNECTION],
   forbidden: { S: /stormlight/i, P: /spren/i, R: /radiant/i },
 };

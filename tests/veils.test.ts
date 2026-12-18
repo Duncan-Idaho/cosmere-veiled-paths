@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MODULE_ID } from '../src/constants';
 import {
   isTreeOpen,
+  isTreeSheetOpen,
   nextStage,
   parseWords,
   readVeils,
@@ -84,13 +85,16 @@ describe('arbre de talents', () => {
     ]);
   });
 
-  it('voiles réglés un par un : ouvert quand surges, stormlight, spren et radiant sont levés', () => {
-    expect(isTreeOpen(state('lore'))).toBe(true);
+  it('voiles réglés un par un : seul Surges ferme l’arbre', () => {
     expect(isTreeOpen(state())).toBe(true);
-    expect(isTreeOpen(state('philosophy', 'lore'))).toBe(true);
+    expect(isTreeOpen(state('stormlight', 'spren', 'radiant', 'philosophy', 'lore'))).toBe(true);
     expect(isTreeOpen(state('surges'))).toBe(false);
-    expect(isTreeOpen(state('spren'))).toBe(false);
-    expect(isTreeOpen(state('radiant', 'lore'))).toBe(false);
-    expect(isTreeOpen(state('stormlight'))).toBe(false);
+  });
+
+  it('la fiche de l’arbre, non réécrite, attend aussi Stormlight, Spren et Radiant', () => {
+    expect(isTreeSheetOpen(state('philosophy', 'lore'))).toBe(true);
+    for (const veil of ['surges', 'stormlight', 'spren', 'radiant'] as const) {
+      expect(isTreeSheetOpen(state(veil))).toBe(false);
+    }
   });
 });
