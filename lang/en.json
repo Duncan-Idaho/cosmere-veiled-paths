@@ -10,7 +10,8 @@
     },
     "Veiled": {
       "Item": "Veiled: the player reads a different name or description for this item. Its image is the original.",
-      "Section": "Veiled: the player reads a different title here."
+      "Section": "Veiled: the player reads a different title here.",
+      "Effect": "Veiled: the player reads a different name or description for this effect."
     },
     "Stages": {
       "1": "First signs",

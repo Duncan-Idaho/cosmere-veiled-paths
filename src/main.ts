@@ -1,7 +1,13 @@
 import { addCatalogue, type Catalogue } from './catalogue.ts';
 import bundled from './catalogue.json';
 import { MODULE_ID } from './constants';
-import { allItems, type Sheet, type SheetActor, type SheetItem } from './documents';
+import {
+  allItems,
+  type Sheet,
+  type SheetActor,
+  type SheetEffect,
+  type SheetItem,
+} from './documents';
 import { completeOnce, type EventType } from './goals';
 import { judge, neutralFor } from './judge';
 import { startOfficial } from './official';
@@ -11,8 +17,10 @@ import { announceReveal, rememberVeils } from './announce';
 import { readOption, registerSettings } from './settings';
 import { escapeHtml } from './texts';
 import {
+  isEffectRewritten,
   itemSheetLabels,
   lockItemSheet,
+  markRows,
   markSections,
   markVeiled,
   refreshCard,
@@ -21,7 +29,9 @@ import {
   cardTitle,
   neutraliseTreeTab,
   removeTreeLink,
+  veilEffectSheet,
   type Mark,
+  type Relabel,
 } from './sheets';
 import {
   dropVeiledChanges,
@@ -50,7 +60,15 @@ const neutralTexts = (actor: Flagged): NeutralTexts => ({
   empty: paragraph(text('Neutral.Path')),
 });
 
-// Foundry rend la fiche de l'acteur modifié, pas celles de ses items.
+/** Repères des effets de cet item que le joueur lit autrement. */
+function effectMarks(item: SheetItem, rewrite: Relabel): [string, Mark[]][] {
+  if (!isKnown(item)) return [];
+  return [...item.effects]
+    .filter((effect) => isEffectRewritten(effect, rewrite))
+    .map(({ id }) => [id, [{ tooltip: text('Veiled.Effect') }]]);
+}
+
+// Foundry rend la fiche de l'acteur modifié, pas celles de ses items ni de leurs effets.
 function renderItemSheets(actor: SheetActor): void {
   for (const item of allItems(actor.items)) {
     for (const app of Object.values(item.apps)) {
@@ -61,6 +79,9 @@ function renderItemSheets(actor: SheetActor): void {
       }
       // Le titre d'une fenêtre ouverte ne suit que si on le donne.
       app.render({ window: { title: app.title } });
+    }
+    for (const effect of item.effects) {
+      for (const app of Object.values(effect.apps)) app.render({ window: { title: app.title } });
     }
   }
 }
@@ -283,6 +304,9 @@ on('renderItemSheetV2', (sheet: Sheet & Partial<TalentsSheet>, element: HTMLElem
   if (isGM() && isCovered(item, by)) {
     markVeiled(element.querySelector('.sheet-header') ?? element, { tooltip: text('Veiled.Item') });
   }
+  if (isGM() && item.actor) {
+    markRows(element, new Map(effectMarks(item, relabel(item.actor, by))));
+  }
   if (!(TREE_TYPES as readonly string[]).includes(item.type)) return;
   const closed = treeClosed(item);
   if (closed) neutraliseTreeTab(element, neutralFor(item.actor, 'tree'));
@@ -294,12 +318,26 @@ on('renderItemSheetV2', (sheet: Sheet & Partial<TalentsSheet>, element: HTMLElem
   closedTrees.set(sheet, closed);
 });
 
+on('renderActiveEffectConfig', (sheet: Sheet, element: HTMLElement) => {
+  const effect = sheet.document as SheetEffect;
+  const item = effect.parent as SheetItem;
+  // Un effet posé sur l'acteur, ou sur un item hors catalogue, est un texte du MJ.
+  if (!item.actor || !isKnown(item)) return;
+  const rewrite = relabel(item.actor, judge(item.actor));
+  if (!isGM()) return veilEffectSheet(element, effect, rewrite);
+  if (isEffectRewritten(effect, rewrite)) {
+    markVeiled(element.querySelector('.sheet-header') ?? element, {
+      tooltip: text('Veiled.Effect'),
+    });
+  }
+});
+
 on('renderActorSheetV2', ({ document }: Sheet, element: HTMLElement) => {
   const actor = document as SheetActor;
   const by = judge(actor);
   const rewrite = relabel(actor, by);
   if (!isGM()) {
-    const known = new Set([...actor.items].filter(isKnown).map(({ id }) => id));
+    const known = new Set([...allItems(actor.items)].filter(isKnown).map(({ id }) => id));
     return actorSheetLabels(element, rewrite, known);
   }
   const state = readVeils(actor);
@@ -310,6 +348,7 @@ on('renderActorSheetV2', ({ document }: Sheet, element: HTMLElement) => {
     const review = reviewOf(item, by, state);
     if (review) found.push({ tooltip: reviewText(review), warning: true });
     if (found.length) marks.set(item.id, found);
+    for (const [id, mark] of effectMarks(item, rewrite)) marks.set(id, mark);
   }
   markSections(element, text('Veiled.Section'), rewrite, marks);
 });

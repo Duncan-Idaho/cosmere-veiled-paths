@@ -107,6 +107,36 @@ export function itemSheetLabels(element: HTMLElement, known: boolean, rewrite: R
   for (const target of element.querySelectorAll(targets)) rewriteLabels(target, rewrite);
 }
 
+/** Le joueur lit autrement le nom ou la description de cet effet. */
+export const isEffectRewritten = (
+  { name, description }: { name: string; description: string },
+  { text, html }: Relabel,
+): boolean => text(name) !== name || html(description) !== description;
+
+/**
+ * Fiche d'un effet porté par un item du catalogue. Nom et description réécrits sortent du formulaire : l'enregistrer
+ * garde l'original.
+ */
+export function veilEffectSheet(
+  element: HTMLElement,
+  effect: { name: string; description: string },
+  rewrite: Relabel,
+): void {
+  const name = element.querySelector<HTMLInputElement>('input[name="name"]');
+  const shown = rewrite.text(effect.name);
+  if (name && shown !== effect.name) {
+    name.value = shown;
+    name.disabled = true;
+  }
+  const description = rewrite.html(effect.description);
+  if (description !== effect.description) {
+    const neutral = document.createElement('div');
+    neutral.innerHTML = description;
+    element.querySelector('prose-mirror[name="description"]')?.replaceWith(neutral);
+  }
+  rewriteLabels(element, rewrite);
+}
+
 /** Repère du MJ : ce que le joueur voit autrement, ou un texte à relire. */
 export interface Mark {
   tooltip: string;
@@ -136,6 +166,11 @@ export function markSections(
     const label = title.textContent ?? '';
     if (rewrite.text(label) !== label) markVeiled(title, { tooltip });
   }
+  markRows(element, marks);
+}
+
+/** Lignes d'items et d'effets à repérer pour le MJ. */
+export function markRows(element: HTMLElement, marks: ReadonlyMap<string, readonly Mark[]>): void {
   for (const row of element.querySelectorAll<HTMLElement>('[data-item-id], [data-id]')) {
     const id = row.dataset.itemId ?? row.dataset.id;
     for (const mark of (id && marks.get(id)) || []) {
