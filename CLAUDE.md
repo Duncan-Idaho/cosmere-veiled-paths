@@ -155,7 +155,10 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`. Les points marqués
   rendu, comme l'identifiant (`system.id`) et l'onglet Events d'un item du catalogue. Un champ réécrit est désactivé (non
   envoyé avec le formulaire).
 - ✔ L'éditeur de description ouvert garde l'original : le module remet `updatingDescription` à faux avant le rendu.
-- Le MJ voit un repère `cvp-veiled` sur les lignes, titres de sections et fiches d'items que le joueur lit autrement ; l'image
+- ✔ Effets d'un item du catalogue (#28) : réécrits au rendu sur la fiche du personnage, celle de l'item et celle de l'effet
+  (`veilEffectSheet`, hook `renderActiveEffectConfig`), où nom et description réécrits sortent du formulaire. Un effet posé sur
+  l'acteur ou sur un item hors catalogue est un texte du MJ : intact et sans repère.
+- Le MJ voit un repère `cvp-veiled` sur les lignes, titres de sections, fiches d'items et effets que le joueur lit autrement ; l'image
   reste l'originale.
 - Non résolu : un module de règles dont le filtre de section lit `item.name` voit le nom neutre (l'item change de section
   chez le joueur) ; le module ne peut pas servir deux noms.

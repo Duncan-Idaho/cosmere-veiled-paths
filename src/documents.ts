@@ -11,11 +11,20 @@ export interface Sheet {
   proseDescHtml?: string;
   render(options?: object): unknown;
 }
+export interface SheetEffect {
+  id: string;
+  name: string;
+  description: string;
+  /** L'item ou l'acteur qui porte l'effet. */
+  parent: unknown;
+  apps: Record<string, Sheet>;
+}
 export type SheetItem = VeilableItem & {
   id: string;
   uuid: string;
   apps: Record<string, Sheet>;
   items?: Iterable<SheetItem>;
+  effects: Iterable<SheetEffect>;
 };
 export type SheetActor = Flagged & {
   id: string;
