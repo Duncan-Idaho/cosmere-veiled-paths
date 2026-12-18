@@ -18,6 +18,7 @@ import {
   refreshCard,
   relabel,
   actorSheetLabels,
+  cardTitle,
   neutraliseTreeTab,
   type Mark,
 } from './sheets';
@@ -69,6 +70,22 @@ function refreshAll(): void {
   }
 }
 
+/**
+ * L'item d'une carte, actions portées comprises. La frappe d'une arme est un item que chaque client refait sous un autre
+ * identifiant : on la retrouve dans son arme par le début de son nom (« Strike: … »).
+ */
+function findCardItem(actor: SheetActor, id: string, title: string): SheetItem | undefined {
+  const items = [...allItems(actor.items)];
+  const exact = items.find((candidate) => id === candidate.id || id === candidate.uuid);
+  if (exact) return exact;
+  const path = id.split('.');
+  const kind = (name: string) => name.split(':')[0]!.trim();
+  return items
+    .filter((owner) => path.includes(owner.id))
+    .flatMap((owner) => [...(owner.items ?? [])])
+    .find((action) => kind(action.name) === kind(title));
+}
+
 interface Message {
   speakerActor: SheetActor | null;
   getFlag(scope: string, key: string): unknown;
@@ -84,9 +101,7 @@ Hooks.once('ready', () => {
     const html = await render.call(this, options);
     const actor = this.speakerActor;
     const id = this.getFlag('cosmere-rpg', 'message.item') as string | undefined;
-    const item = id
-      ? [...(actor?.items ?? [])].find((candidate) => id === candidate.id || id === candidate.uuid)
-      : undefined;
+    const item = id && actor ? findCardItem(actor, id, cardTitle(html)) : undefined;
     const describe = (item as { getDescriptionHTML?: () => Promise<string> } | undefined)
       ?.getDescriptionHTML;
     if (item && describe) refreshCard(html, await describe.call(item));
@@ -249,7 +264,10 @@ on('renderActorSheetV2', ({ document }: Sheet, element: HTMLElement) => {
   const actor = document as SheetActor;
   const by = judge(actor);
   const rewrite = relabel(actor, by);
-  if (!isGM()) return actorSheetLabels(element, rewrite);
+  if (!isGM()) {
+    const known = new Set([...actor.items].filter(isKnown).map(({ id }) => id));
+    return actorSheetLabels(element, rewrite, known);
+  }
   const state = readVeils(actor);
   const marks = new Map<string, Mark[]>();
   for (const item of allItems(actor.items)) {

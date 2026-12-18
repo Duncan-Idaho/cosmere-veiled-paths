@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { parseBlocks, plainBlock, unbalancedTags } from '../src/blocks';
 import { compile, rewriteHtml, rewriteText, type Rule } from '../src/fragments';
+import { vocabularyFragments } from '../src/vocabulary';
+import { by } from './judge';
 import { VEILS, type Veil, type VeilState } from '../src/veils';
 
 const lowered = (...veils: Veil[]) =>
@@ -37,6 +39,17 @@ describe('blocs', () => {
 
   it('ne gardent d’un passage que les balises dont l’autre moitié est dehors', () => {
     expect(unbalancedTags('a <b>c</b> d</em> e <i class="x">f')).toBe('</em><i class="x">');
+  });
+});
+
+describe('vocabulaire', () => {
+  it('remplace les mots connus d’un texte de module mis à jour', () => {
+    const text =
+      'A Radiant and their lampspren draw Stormlight; the Radiant powers of a lampspren.';
+    const fragments = vocabularyFragments(text, by.words, 'Unfamiliar');
+    expect(rewriteText(text, fragments, lowered('stormlight', 'spren', 'radiant'))).toBe(
+      'A magic user and their magic draw Investiture; the magical powers of a presence.',
+    );
   });
 });
 

@@ -62,7 +62,9 @@ function rewriteLabels(element: Element, { label, text, html }: Relabel): void {
     }
   }
   for (const field of element.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(FIELDS)) {
-    if (text(field.value) === field.value) continue;
+    // Un identifiant écrit ses mots avec des tirets (`first-ideal-…`).
+    const words = field.name.endsWith('.id') ? field.value.replaceAll('-', ' ') : field.value;
+    if (text(words) === words) continue;
     field.value = label;
     // Un champ désactivé n'est pas envoyé avec le formulaire : le neutre ne s'enregistre pas.
     field.disabled = true;
@@ -77,8 +79,16 @@ const ACTOR_LABELS = [
   '.conditions',
 ].join(', ');
 
-export function actorSheetLabels(element: HTMLElement, rewrite: Relabel): void {
+/** `known` : les items du catalogue, dont les effets se réécrivent aussi. Un effet posé par le MJ reste tel quel. */
+export function actorSheetLabels(
+  element: HTMLElement,
+  rewrite: Relabel,
+  known: ReadonlySet<string>,
+): void {
   for (const target of element.querySelectorAll(ACTOR_LABELS)) rewriteLabels(target, rewrite);
+  for (const effect of element.querySelectorAll<HTMLElement>('.effect[data-parent-id]')) {
+    if (known.has(effect.dataset.parentId!)) rewriteLabels(effect, rewrite);
+  }
 }
 
 /**
@@ -87,7 +97,7 @@ export function actorSheetLabels(element: HTMLElement, rewrite: Relabel): void {
  */
 export function itemSheetLabels(element: HTMLElement, known: boolean, rewrite: Relabel): void {
   const targets = known
-    ? '.type-header, .tab[data-tab="details"], .tab[data-tab="events"], .tab[data-tab="effects"]'
+    ? '.type-header, .tab[data-tab="details"], .tab[data-tab="events"], .tab[data-tab="effects"], .tab[data-tab="actions"] .content-link'
     : '.type-header, .tab[data-tab="details"] select';
   for (const target of element.querySelectorAll(targets)) rewriteLabels(target, rewrite);
 }
@@ -139,6 +149,9 @@ export function neutraliseTreeTab(element: HTMLElement, text: string): void {
   if (!tab) return;
   tab.replaceChildren(Object.assign(document.createElement('p'), { textContent: text }));
 }
+
+export const cardTitle = (element: HTMLElement): string =>
+  element.querySelector('.chat-card-section.description .name-stacked .title')?.textContent ?? '';
 
 /**
  * Carte de chat d'une action : elle enregistre le texte de son auteur (neutre si c'est un joueur). On reprend nom et

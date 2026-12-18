@@ -48,10 +48,14 @@ export async function leaks(locator: Locator, pattern: RegExp | null = SENSITIVE
       ]),
     ].join('\n'),
   );
-  return readable
-    .split('\n')
-    .map((line) => line.trim())
-    .filter((line) => pattern.test(line));
+  return (
+    readable
+      .split('\n')
+      .map((line) => line.trim())
+      // Clé de traduction que seul le vrai module de règles définit.
+      .filter((line) => !/^COSMERE\.\S+$/.test(line))
+      .filter((line) => pattern.test(line))
+  );
 }
 
 /** Lit chaque onglet d'une fenêtre, un à un. */

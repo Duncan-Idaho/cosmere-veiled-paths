@@ -6,24 +6,28 @@ dans les issues GitHub.
 
 @.claude/contract.md
 
-## Décisions de l'humain (2026-12-15)
+## Décisions de l'humain (2026-12-15, voiles revus les 2026-12-16 et 18)
 
 - Le but est qu'un joueur de bonne foi ne tombe pas **par hasard** sur un spoil. Ni sécurité, ni protection des
   compendiums (seulement si elle ne coûte rien).
 - Les règles et les items ne changent pas : on agit sur l'affichage, jamais sur les données enregistrées.
 - Textes du module **en anglais** seulement.
-- Quatre voiles indépendants par personnage ; une étape est un préréglage, chaque voile se change aussi seul, dans les
-  deux sens. Le MJ change d'étape ; à la 3e coche du goal, le module le propose sans le faire.
+- Six voiles indépendants par personnage ; une étape est un préréglage, chaque voile se change aussi seul, dans les
+  deux sens et dans n'importe quel ordre. Le MJ change d'étape ; à la 3e coche du goal, le module le propose sans le
+  faire.
+- Le joueur garde la mécanique de ses items : seuls les passages qui spoilent sont réécrits.
 
-| Voile | Couvre | 1. First steps | 2. Surges | 3. Choosing talents | 4. Revealed |
+| Voile | Cache | 1. First steps | 2. Surges | 3. Choosing talents | 4. Revealed |
 | --- | --- | --- | --- | --- | --- |
-| Stormlight | action *Breathe Stormlight*, titre « Stormlight Actions », textes des surges | caché | visible | visible | visible |
-| Spren | textes qui parlent des spren | caché | caché | visible | visible |
-| Radiant | « Radiant Path », « Radiant Order », « Radiant Investiture », conditions | caché | caché | visible | visible |
-| Order lore | description du Path, fond du Path | caché | caché | caché | visible |
+| Surges | quelles surges viendront, et les arbres de talents | caché | caché | visible | visible |
+| Stormlight | que l'Investiture vient de la Stormlight, donc des sphères | caché | visible | visible | visible |
+| Spren | que la magie vient d'un spren et de leur lien | caché | caché | visible | visible |
+| Radiant | Idéaux, écuyers, Knights Radiant, type du Path | caché | caché | visible | visible |
+| Philosophy | philosophie et chemins héroïques conseillés (description du Path) | caché | visible | visible | visible |
+| Order lore | présentation, histoire, « GM Tip » (description du Path) | caché | caché | caché | visible |
 
-- Un item qui relève de plusieurs voiles reste neutre tant que l'un d'eux est baissé. L'arbre de talents du Path s'ouvre
-  à l'étape 3.
+- Une surge ou un talent **acquis** garde son vrai nom et son vrai texte : aucun renommage de surge.
+- Un texte écrit par le MJ n'est jamais modifié, seulement signalé.
 - Toujours visibles : nom et image de l'ordre, images des talents, surges dès qu'elles sont acquises.
 
 ## Versions visées
@@ -41,7 +45,7 @@ versions sont tenues à jour par des issues de ce dépôt quand elles changent.
 Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`. Les points marqués ✔ sont constatés dans l'instance de test
 (#4, `npm run test:e2e`) ; les autres sont lus dans le code seulement.
 
-- ✔ Approche retenue : sur le client du joueur, nom et description neutres dans les **données préparées** de l'item
+- ✔ Approche retenue : sur le client du joueur, nom et description réécrits dans les **données préparées** de l'item
   (`src/veil.ts`), jugés sur `_source`, jamais écrits dedans. Le remplacement enveloppe `prepareDerivedData` de
   `CONFIG.Item.documentClass`, posé au hook `i18nInit` : à `setup`, les documents du monde sont déjà préparés. Il passe
   après la préparation du système, qui peut tirer `system.id` du nom.
@@ -59,7 +63,7 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`. Les points marqués
   (`src/system/applications/item/base.ts`).
 - ✔ Le champ du nom de la fiche d'item est lié à `item.name` (`src/templates/item/parts/header.hbs`) et le formulaire est
   envoyé entier : modifier n'importe quel champ enregistre le nom affiché. D'où deux protections : champs désactivés
-  (`disabled`) dans la fiche, et `preUpdateItem` qui retire nom, image et description d'un item voilé.
+  (`disabled`) dans la fiche, et `preUpdateItem` qui retire nom et description d'un item réécrit.
 - ✔ Glisser un item vers un autre personnage copie `_source` : la copie porte l'original.
 - ✔ Une carte de chat enregistre le texte vu par son auteur : neutre si le joueur agit, original si c'est le MJ.
 - `system.id` sert aux règles (unicité des pouvoirs, talents et goals acquis : `src/system/documents/actor.ts`) ; les
@@ -76,28 +80,55 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`. Les points marqués
 
 ## État des voiles (#5)
 
-- Drapeau de l'acteur `flags.cosmere-veiled-paths.veils` : `{ stormlight, spren, radiant, lore }`, `true` = baissé. Les
-  quatre sont toujours écrits ensemble ; sans drapeau, tout est révélé. L'étape n'est **pas** enregistrée : elle se déduit
-  de l'état (`stageOf`), et n'existe pas quand les voiles sont réglés un par un.
-- Un item relève d'un voile par ses mots (réglages du monde `words.stormlight`, `words.spren`, `words.radiant`) ou par son
-  type : Path autre que `heroic` (Order lore), pouvoir autre que `none` (Stormlight). Le système ne connaît que ces deux
-  types ; les autres viennent des modules de règles.
+- Drapeau de l'acteur `flags.cosmere-veiled-paths.veils` : `{ surges, stormlight, spren, radiant, philosophy, lore }`,
+  `true` = baissé. Les six sont toujours écrits ensemble ; sans drapeau, tout est révélé. L'étape n'est **pas**
+  enregistrée : elle se déduit de l'état (`stageOf`), et n'existe pas quand les voiles sont réglés un par un.
 - À l'achèvement d'un goal qui donne des items, l'étape suivante est proposée au seul `game.users.activeGM`. Aucun MJ
   connecté : pas de proposition, ni plus tard.
-- **Arbre de talents (#7)** : fermé au joueur quand `isTreeOpen` est faux, pour un Path qui relève d'un voile
-  (`isTreeClosed`) ; les autres Paths ne changent pas. « L'étape 3 est atteinte » se lit : `stormlight`, `spren` et
-  `radiant` sont tous levés, `lore` pouvant être l'un ou l'autre (étapes 3 et 4 ouvrent, 1 et 2 ferment ; un seul de ces
-  trois voiles rebaissé referme). Le module retire `talentTree` du contexte de la fiche de Path (`_prepareContext`
+- **Arbre de talents (#7)** : fermé au joueur quand `isTreeOpen` est faux, pour un Path du catalogue
+  (`isTreeClosed`) ; les autres Paths ne changent pas. « L'étape 3 est atteinte » se lit : `surges`, `stormlight`,
+  `spren` et `radiant` sont tous levés (un seul rebaissé referme) : l'arbre montre les textes du compendium, que rien ne
+  réécrit. Le module retire `talentTree` du contexte de la fiche de Path (`_prepareContext`
   enveloppé à `ready`), ignore `onTabChange`, et remplace le paragraphe du système par `CVP.Neutral.Tree`. ✔ Aucune
   donnée d'item n'est touchée (`providesTalent` et les règles lisent toujours l'arbre). **Pouvoir (#20)** : la fiche de pouvoir
-  a le même onglet Talents (`TalentsTabMixin`) : même règle, pour un pouvoir qui relève d'un voile (une surge) ; un pouvoir
-  sans voile garde son arbre. ✔ Constaté avant correctif : l'arbre et les textes d'origine s'ouvraient au joueur. Le
+  a le même onglet Talents (`TalentsTabMixin`) : même règle, pour un pouvoir du catalogue (une surge) ; un autre pouvoir
+  garde son arbre. ✔ Constaté avant correctif : l'arbre et les textes d'origine s'ouvraient au joueur. Le
   lien vers la fiche `talent-tree` (onglet Détails, `app-item-details-talents-provider`) est retiré tant que l'arbre est
   fermé : sans lui, le joueur n'atteint pas cette fiche depuis son personnage. Les fiches de talent-tree ouvertes par un
   autre chemin (compendium visible, lien de journal) et les embeds de journal ne sont pas couverts.
 - ✔ Le système cache le titre des fenêtres de classe `sheet` : une fiche qui en a besoin le réaffiche en CSS.
 - ✔ Un changement de réglage ne prépare rien à nouveau : le client du joueur appelle `actor.reset()`, qui prépare aussi ses
   items.
+
+## Réécriture par fragments (#23)
+
+- **Reconnaissance** : `type` + `system.id` (`isKnown`), jamais des mots ; par `type` + nom d'origine pour les rares items
+  sans identifiant propre (connexions, équipement, Shardblade et Shardplate d'un Radiant, dont l'identifiant est aussi
+  celui de l'objet ordinaire). Un item hors catalogue n'est pas touché, quels que soient ses mots.
+- **Bloc** (`src/blocks.ts`) : paragraphe, ligne, titre ou cellule ; son texte lisible (lien = « étiquette », jet = `#`)
+  donne une empreinte, stable quand l'éditeur change classes et balises. **Fragment** (`src/fragments.ts`) : voiles,
+  début, fin, texte neutre ; remplacé tant que l'un de ses voiles est baissé. Liens, jets et symboles hors du passage
+  restent en place ; sans fragment actif, le texte rendu est exactement l'original.
+- **Description d'un Path** : chaque section suit son voile ; un bloc qui nommerait encore ce que cache un autre voile
+  attend aussi que celui-ci soit levé. Tout caché : `CVP.Neutral.Path`.
+- **Catalogue** (`src/catalogue.json`) : empreintes, positions et textes neutres, jamais un texte des livres. Il ne se
+  modifie pas à la main :
+  `node scripts/catalogue.ts <règles.mjs> <copie des modules> <copie du système>`. Les règles citent les livres : elles
+  sont **privées**, hors du dépôt, et se demandent à l'humain. Le script contrôle les 63 combinaisons et n'écrit rien
+  s'il reste une anomalie.
+- **Bloc inconnu** qui contient un mot des réglages `words.*` : comparé aux compendiums des modules installés
+  (`src/official.ts`, jamais ceux du monde). Identique : vocabulaire remplacé (`src/vocabulary.ts`). Différent : texte du
+  MJ, intact. Les deux sont signalés au MJ (panneau « Texts to check », repère `cvp-review`). Le temps de lire les
+  compendiums, le vocabulaire est remplacé. ✔ Constaté avec un compendium de module modifié.
+- **Étiquettes** (`actorSheetLabels`, `itemSheetLabels`) : titres de sections, type du Path, conditions, effets des items
+  du catalogue, et ce qui entoure leur description. Il n'y a plus de filet sur toute la fiche, les dialogues ni le chat :
+  il aurait changé les textes du MJ.
+- Un autre module de contenu peut ajouter son catalogue : hook `cosmere-veiled-paths.catalogue`, appelé à `i18nInit` avec
+  une fonction qui le reçoit. Le banc s'en sert (`tests/e2e/catalogue.ts`).
+- ✔ Constaté avec le Handbook 3.0.1, en joueur : 264 items sans mot d'un voile baissé, actions ordinaires et talents
+  héroïques intacts, rien d'enregistré. La fiche ne montre pas les compétences des surges non acquises.
+- ✔ La frappe d'une arme (« Strike: … ») est un item éphémère que chaque client refait sous un autre identifiant : une
+  carte de chat la retrouve par son arme.
 
 ## Récompense d'un goal (#13)
 
@@ -113,38 +144,38 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`. Les points marqués
 
 ## Affichage du joueur (#6)
 
-- Dernier filet au rendu des fiches (`neutraliseLabels`) : texte, infobulles, titres et champs qui contiennent un mot d'un
-  voile baissé deviennent « Unfamiliar » ; un champ touché est désactivé (non envoyé avec le formulaire).
-- ✔ Les infobulles des conditions (`data-tooltip`, HTML tiré d'un journal du système) contiennent « Radiant » : le filet
-  les couvre. Identifiant (`system.id`) et onglet Events d'une fiche d'item voilée sont couverts de même.
+- ✔ Les infobulles des conditions (`data-tooltip`, HTML tiré d'un journal du système) contiennent « Radiant » : réécrites au
+  rendu, comme l'identifiant (`system.id`) et l'onglet Events d'un item du catalogue. Un champ réécrit est désactivé (non
+  envoyé avec le formulaire).
 - ✔ L'éditeur de description ouvert garde l'original : le module remet `updatingDescription` à faux avant le rendu.
-- Le MJ voit un repère `cvp-veiled` sur les lignes, titres de sections et fiches d'items que le joueur voit neutres.
+- Le MJ voit un repère `cvp-veiled` sur les lignes, titres de sections et fiches d'items que le joueur lit autrement ; l'image
+  reste l'originale.
 - Non résolu : un module de règles dont le filtre de section lit `item.name` voit le nom neutre (l'item change de section
   chez le joueur) ; le module ne peut pas servir deux noms.
 
 ## Options du MJ (#9)
 
-- Textes neutres (`src/texts.ts`) : nom, description, titre/étiquette, arbre. Ordre : variante du personnage (drapeau
+- Textes neutres (`src/texts.ts`) : nom, description, titre/étiquette, arbre ; pour un item voilé à la main, un
+  mot hors vocabulaire ou un arbre fermé. Ordre : variante du personnage (drapeau
   `texts`, saisie dans le panneau) → réglage du monde `texts.<clé>` → texte par défaut (`CVP.Neutral`). Un texte vidé
   revient au suivant. Rien n'est écrit dans un item.
-- Voile à l'ajout : réglage `veilOnAdd` (défaut faux). Le MJ actif baisse les quatre voiles quand un Path qui relève d'un
-  voile est ajouté à un personnage dont le drapeau `veils` n'existe pas encore.
+- Voile à l'ajout : réglage `veilOnAdd` (défaut faux). Le MJ actif baisse les six voiles quand un Path du catalogue
+  est ajouté à un personnage dont le drapeau `veils` n'existe pas encore.
 - Annonce : réglages `announce.message` et `announce.sound` (défaut vrai). Le client du joueur propriétaire compare l'état
   des voiles au dernier connu (`announce.ts`) ; seuls les voiles levés sont nommés, rien quand on en baisse un. Son :
   `sounds/notify.wav`, fourni par Foundry.
-- Autre item voilé : drapeau de l'acteur `covered` `{ idItem: voile }`, réglé dans le panneau ; l'item suit alors les mêmes
-  règles que les autres (`chosenVeil`, `itemVeils`).
+- Autre item voilé : drapeau de l'acteur `covered` `{ idItem: voile }`, réglé dans le panneau ; l'item prend alors les
+  textes neutres génériques tant que ce voile est baissé (`chosenVeil`).
 
 ## Cartes de chat, dialogues et HUD (#8)
 
 - ✔ Une carte d'action (`message.item`, uuid ou id d'un item de l'acteur qui parle) enregistre le texte de son auteur. Le
   module enveloppe `renderHTML` de la classe de message (posé à `ready` : le hook `renderChatMessageHTML` passe avant
   l'enrichissement du système) : il reprend nom et description de l'item tel que ce client le prépare
-  (`getDescriptionHTML`), neutre ou original selon les voiles, puis applique le filet à la carte du joueur. Le texte
+  (`getDescriptionHTML`), réécrit ou original selon les voiles. Le texte
   stocké n'est jamais lu ni modifié ; une carte du joueur, enregistrée neutre, montre l'original après la révélation.
   Au changement de voile, les cartes de l'acteur sont rendues à nouveau (`ui.chat.updateMessage`).
-- ✔ Fenêtres de dialogue (`DialogV2` et classes en `…Dialog`, hors fiches) : filet au rendu du joueur, avec les voiles
-  baissés de ses personnages. ✔ Essayé (#20, geste réel du joueur) sur les fenêtres de jet du système
+- ✔ Fenêtres de dialogue : rien de propre au module, elles lisent les données préparées. ✔ Essayé (#20, geste réel du joueur) sur les fenêtres de jet du système
   (`RollConfigurationDialog` par une compétence, `AttackConfigurationDialog` par l'action d'une arme) : titre et contenu
   neutres à l'étape 1, même formule que chez le MJ, original une fois révélé. Le titre d'attaque prend `item.name`, déjà
   neutre dans les données préparées.

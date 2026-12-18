@@ -192,6 +192,7 @@ test('un paragraphe du MJ reste tel quel chez le joueur, et ses mots voilés lui
   const gmSheet = await openActor(gm);
   await showTab(gmSheet, 'goals');
   await expect(gmSheet.locator(`[data-id="${hero.items.goal}"] .cvp-review`)).toHaveCount(1);
+  await gmSheet.locator('[data-action="close"]').first().click();
   await veil(opened, 'spren').click();
   await expect(review).toHaveCount(0);
   await veil(opened, 'spren').click();

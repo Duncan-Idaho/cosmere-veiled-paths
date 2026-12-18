@@ -1,1866 +1,578 @@
 {
-  "items": [
-    "10aouju15qq",
-    "10hx41lbv5o",
-    "10xkbhiu0uc",
-    "112gw0nn2vf",
-    "11icpoovqrg",
-    "11t2xrq4vkq",
-    "11t4dq5wwd",
-    "123uhm9m89b",
-    "12yxu3cqi08",
-    "1355t1vioi3",
-    "13b4z0bm21h",
-    "13bs1zqkzii",
-    "14d1da0156q",
-    "14goohlf7pv",
-    "14lar9ny5b2",
-    "14tzb60qcts",
-    "15i9xjmqdnu",
-    "160vhhbsbij",
-    "169e0awaal3",
-    "16cgwat1q89",
-    "16d7901d0r9",
-    "16io5k2ddos",
-    "16jkdq7okcs",
-    "16nie73smt2",
-    "16ykrvgtjo8",
-    "17jb9be113w",
-    "17lrbv5xuu9",
-    "18howrujvk4",
-    "18lk6fus7cr",
-    "18wx6ack0i8",
-    "18zlgdt4hxj",
-    "19et6oi6daq",
-    "1aq990fly4w",
-    "1arbbhfssa9",
-    "1aynwrarr3f",
-    "1b968u23szm",
-    "1bdnl1ai3sv",
-    "1c64nb26058",
-    "1cgmzf7gz4n",
-    "1cgrkdse2mt",
-    "1cijpxd7v86",
-    "1cjtp9vz4zf",
-    "1cu8pua9xwr",
-    "1e33tp2g4h4",
-    "1ebbnf0wsze",
-    "1ebuco7wkte",
-    "1edrllhsmvv",
-    "1f5ix6hnuqp",
-    "1fjg9g22y6w",
-    "1fnum5uh5rg",
-    "1fp5mv0vw1u",
-    "1g56uq6dj1q",
-    "1h7oyvhgxj9",
-    "1h9urtrrv9w",
-    "1hbj774qlu1",
-    "1i64txwejv2",
-    "1izo5pbtbje",
-    "1j23gob89w4",
-    "1ja6ihlzknb",
-    "1jbu0p13pv5",
-    "1jwk3aj1q7x",
-    "1k2qfgo5uu0",
-    "1kn7c1wulqg",
-    "1kpoo4i2y9q",
-    "1l39ad19sgk",
-    "1lczb72pgwc",
-    "1lemewa08d7",
-    "1m16jb6n4jo",
-    "1md8ooedvjb",
-    "1mt7sgq8us2",
-    "1mvpo1x5uno",
-    "1mwnuqcbew",
-    "1mxjhnz7fi2",
-    "1nr5qf6armz",
-    "1nsftbww19q",
-    "1nwx0hvlo41",
-    "1nywxml52e",
-    "1obosqohamw",
-    "1ohzm2tobm4",
-    "1opg852nc71",
-    "1ou3wuteja3",
-    "1pb79l65w5d",
-    "1pjvdksfx2",
-    "1pmyal59v0g",
-    "1pobbal2i3n",
-    "1r6nc7elbg5",
-    "1r9he5nd0ri",
-    "1ro3cko6sx6",
-    "1ruc203g3k7",
-    "1sh7q6fk921",
-    "1shf8a2yfa7",
-    "1t8t71piis4",
-    "1tpi8zfmgt6",
-    "1tv7fxon55h",
-    "1u8rw8138f6",
-    "1u9y972glrd",
-    "1utj77nlq6k",
-    "1v14gvke6t7",
-    "1vf5m1p53kn",
-    "1vrvz042gym",
-    "1w7hkj58mtl",
-    "1w857wsuvch",
-    "1wc5xvv0gsg",
-    "1wma82g2sqm",
-    "1wt3chrrwzh",
-    "1xb67yafhcy",
-    "1xks75cf0j6",
-    "1xrjjiqcrnq",
-    "1y4q9enatye",
-    "1y5z2txnujt",
-    "1yet2mg73at",
-    "1yoeqbd8k3e",
-    "1yogn4u3say",
-    "1z2wpizfjov",
-    "1zapmissaes",
-    "1zmhj14x77e",
-    "1znfx24i01f",
-    "1zok9oo1jf",
-    "1zzk1p9dm4r",
-    "201igg5wxkt",
-    "204r0r74451",
-    "207f9699opj",
-    "20amkv06a04",
-    "20gnypw5sjp",
-    "20hb0d5xkmq",
-    "212so4yieui",
-    "218oclq94ue",
-    "21s12wrydmp",
-    "227gbgllzub",
-    "22cyag89w0g",
-    "22j2ac11hi5",
-    "23bk765txo6",
-    "23msq4bbdc5",
-    "23ngbtcxg78",
-    "2413drucumf",
-    "25drv67xl6x",
-    "25tdx8s6r38",
-    "2607r3h64lc",
-    "26b2bweg6om",
-    "26skalg5kqm",
-    "273s2o2ffly",
-    "274fcmfdvrx",
-    "27g738w55zb",
-    "27m9fdyhqj2",
-    "28jzrk45edz",
-    "28os722q9k",
-    "28ycysmdvb7",
-    "29554wuqqdl",
-    "296zhtcll4s",
-    "298wbgob37o",
-    "2adnsdb1nh1",
-    "2akbghsq6y7",
-    "2alhbl41xf4",
-    "2ankak0b9oq",
-    "2aodzin2204",
-    "2boo2bo6wfa",
-    "2c4p46e2axw",
-    "2c9lzv8yfu0",
-    "2ccgobb8gl7",
-    "2cw1qjwwvop",
-    "2cz8mp199o4",
-    "2dpfzwud0o3",
-    "2du629rdnfi",
-    "2dud6xfok20",
-    "2dz484m2tf4",
-    "2e3zwer4tq2",
-    "2edgk96gz9w",
-    "2ek8cah388j",
-    "2eoix0u9dkf",
-    "2ev5h4zierm",
-    "2ezddcn3uzy",
-    "2ftr7ehygt9",
-    "2fw9jbs03vm",
-    "2fy0nvp5nik",
-    "2g11kiw3vwh",
-    "2g7813fjvmq",
-    "2g891t92f5r",
-    "2gdzyhirtg3",
-    "2p8y3s35en",
-    "2wwotfaitd",
-    "3fmojh2rp1",
-    "3p8g1bm0ao",
-    "3zwn6le125",
-    "4o47sa8t4x",
-    "51auo0sy01",
-    "51oxiokur",
-    "5d8gr5vq1p",
-    "5xgenhcjeo",
-    "6099xxmnck",
-    "6884cgsk0a",
-    "6c8bka91gz",
-    "6z9sfd079p",
-    "729qxxnfxe",
-    "72i3cncra2",
-    "740v04wq7u",
-    "7wzafnmm5v",
-    "82m0uyw1zk",
-    "8nky9rfxbp",
-    "92gtimqs2x",
-    "95r62ik8d5",
-    "979fxr9zai",
-    "a5txjvgoij",
-    "a7rmuy7qyc",
-    "alzz0ll35j",
-    "amo42fhav9",
-    "b8w7wechlu",
-    "bi18etrwh0",
-    "bmwyxit5zt",
-    "bvxidudcii",
-    "c204drrmhn",
-    "cagu21a9b0",
-    "cd2o2zy18n",
-    "cjchkn2nhr",
-    "ctnizu6e4m",
-    "cypduoeld3",
-    "czalo25bkl",
-    "czqnjfaohu",
-    "d2fjz73lsm",
-    "d402tkyh94",
-    "dakvx31ytt",
-    "dfxuijl1fl",
-    "dkhl8nij3s",
-    "drvl1dwf8p",
-    "esg0yt8qzs",
-    "etufj8rtih",
-    "fbdqs960pw",
-    "g9g1mp6ms",
-    "gg4pu96wd2",
-    "ggkzfcxfwh",
-    "gmemxixhkm",
-    "gq4q4a6xzv",
-    "grhn28t2rp",
-    "hdr3smo8yl",
-    "hgctofmq4n",
-    "hijmp87w9v",
-    "hx0z54a7cp",
-    "i4v1mxtxlc",
-    "i5mlfqpcff",
-    "i5q2kwzjka",
-    "ibqb38k28s",
-    "ipdw0cz4mu",
-    "j53ioavlm",
-    "jbqonbntzv",
-    "jtq0hszkbm",
-    "jw3cb2mpul",
-    "jyhbnft71s",
-    "k7h9elxkzw",
-    "kn7zzk37zm",
-    "kx48u9s32v",
-    "lbtja2qpkf",
-    "lc090hepjs",
-    "ln69oogvad",
-    "ltavkpggft",
-    "m7qp04b0jr",
-    "m9dnqz0tnr",
-    "mniw7ckqbt",
-    "mtl9kift9x",
-    "n2dqjxvy7h",
-    "nrgr2qv06z",
-    "nxaxltm9p6",
-    "pyqotmz1mi",
-    "pyri26e4zv",
-    "q0hijkz5vu",
-    "q7mtkk7ga9",
-    "qtob3tbdnl",
-    "r11aq7aqzj",
-    "rjfosey5dh",
-    "rzqv1ic1w3",
-    "s24cgy76lc",
-    "s83zfnah0v",
-    "s9bnncthty",
-    "siinjf6110",
-    "t518nh9p41",
-    "tawwanf7uo",
-    "tcqlnanzst",
-    "td5nkl73ui",
-    "tnznt0ersq",
-    "ts99f637gn",
-    "tshlfoxy2f",
-    "tt44f34wa1",
-    "u1d5bmqjav",
-    "u8s2hzbjjo",
-    "uavhxqtx7b",
-    "ud5ol0m194",
-    "ui5so2ikxo",
-    "ujftns7a34",
-    "uv215ii590",
-    "vdtdh8cjnr",
-    "vhycia0cdo",
-    "voi177l2no",
-    "wh1dws09as",
-    "wr7rbg9jxq",
-    "x164tq6c6t",
-    "xch0zqeg9c",
-    "xvvwv268o8",
-    "y6yzb3qiwx",
-    "ydn5cs0z6t",
-    "zumw42rtoo"
-  ],
+  "items": ["10aouju15qq","10hx41lbv5o","10xkbhiu0uc","112gw0nn2vf","11icpoovqrg","11t2xrq4vkq","11t4dq5wwd","123uhm9m89b","12yxu3cqi08","1355t1vioi3","13b4z0bm21h","13bs1zqkzii","14d1da0156q","14goohlf7pv","14lar9ny5b2","14tzb60qcts","15i9xjmqdnu","160vhhbsbij","169e0awaal3","16cgwat1q89","16d7901d0r9","16io5k2ddos","16jkdq7okcs","16nie73smt2","16ykrvgtjo8","17jb9be113w","17lrbv5xuu9","18howrujvk4","18lk6fus7cr","18wx6ack0i8","18zlgdt4hxj","19et6oi6daq","1aq990fly4w","1arbbhfssa9","1aynwrarr3f","1b968u23szm","1bdnl1ai3sv","1c64nb26058","1cgmzf7gz4n","1cgrkdse2mt","1cijpxd7v86","1cjtp9vz4zf","1cu8pua9xwr","1e33tp2g4h4","1ebbnf0wsze","1ebuco7wkte","1edrllhsmvv","1f5ix6hnuqp","1fjg9g22y6w","1fnum5uh5rg","1fp5mv0vw1u","1g56uq6dj1q","1h7oyvhgxj9","1h9urtrrv9w","1hbj774qlu1","1i64txwejv2","1izo5pbtbje","1j23gob89w4","1ja6ihlzknb","1jbu0p13pv5","1jwk3aj1q7x","1k2qfgo5uu0","1kn7c1wulqg","1kpoo4i2y9q","1l39ad19sgk","1lczb72pgwc","1lemewa08d7","1m16jb6n4jo","1md8ooedvjb","1mt7sgq8us2","1mvpo1x5uno","1mwnuqcbew","1mxjhnz7fi2","1nr5qf6armz","1nsftbww19q","1nwx0hvlo41","1nywxml52e","1obosqohamw","1ohzm2tobm4","1opg852nc71","1ou3wuteja3","1pb79l65w5d","1pjvdksfx2","1pmyal59v0g","1pobbal2i3n","1r6nc7elbg5","1r9he5nd0ri","1ro3cko6sx6","1ruc203g3k7","1sh7q6fk921","1shf8a2yfa7","1t8t71piis4","1tpi8zfmgt6","1tv7fxon55h","1u8rw8138f6","1u9y972glrd","1utj77nlq6k","1v14gvke6t7","1vf5m1p53kn","1vrvz042gym","1w7hkj58mtl","1w857wsuvch","1wc5xvv0gsg","1wma82g2sqm","1wt3chrrwzh","1xb67yafhcy","1xks75cf0j6","1xrjjiqcrnq","1y4q9enatye","1y5z2txnujt","1yet2mg73at","1yoeqbd8k3e","1yogn4u3say","1z2wpizfjov","1zapmissaes","1zmhj14x77e","1znfx24i01f","1zok9oo1jf","1zzk1p9dm4r","201igg5wxkt","204r0r74451","207f9699opj","20amkv06a04","20gnypw5sjp","20hb0d5xkmq","212so4yieui","218oclq94ue","21s12wrydmp","227gbgllzub","22cyag89w0g","22j2ac11hi5","23bk765txo6","23msq4bbdc5","23ngbtcxg78","2413drucumf","25drv67xl6x","25tdx8s6r38","2607r3h64lc","26b2bweg6om","26skalg5kqm","273s2o2ffly","274fcmfdvrx","27g738w55zb","27m9fdyhqj2","28jzrk45edz","28os722q9k","28ycysmdvb7","29554wuqqdl","296zhtcll4s","298wbgob37o","2adnsdb1nh1","2akbghsq6y7","2alhbl41xf4","2ankak0b9oq","2aodzin2204","2boo2bo6wfa","2c4p46e2axw","2c9lzv8yfu0","2ccgobb8gl7","2cw1qjwwvop","2cz8mp199o4","2dpfzwud0o3","2du629rdnfi","2dud6xfok20","2dz484m2tf4","2e3zwer4tq2","2edgk96gz9w","2ek8cah388j","2eoix0u9dkf","2ev5h4zierm","2ezddcn3uzy","2ftr7ehygt9","2fw9jbs03vm","2fy0nvp5nik","2g11kiw3vwh","2g7813fjvmq","2g891t92f5r","2gdzyhirtg3","2p8y3s35en","2wwotfaitd","3fmojh2rp1","3p8g1bm0ao","3zwn6le125","4o47sa8t4x","51auo0sy01","51oxiokur","5d8gr5vq1p","5xgenhcjeo","6099xxmnck","6884cgsk0a","6c8bka91gz","6z9sfd079p","729qxxnfxe","72i3cncra2","740v04wq7u","7wzafnmm5v","82m0uyw1zk","8nky9rfxbp","92gtimqs2x","95r62ik8d5","979fxr9zai","a5txjvgoij","a7rmuy7qyc","alzz0ll35j","amo42fhav9","b8w7wechlu","bi18etrwh0","bmwyxit5zt","bvxidudcii","c204drrmhn","cagu21a9b0","cd2o2zy18n","cjchkn2nhr","ctnizu6e4m","cypduoeld3","czalo25bkl","czqnjfaohu","d2fjz73lsm","d402tkyh94","dakvx31ytt","dfxuijl1fl","dkhl8nij3s","drvl1dwf8p","esg0yt8qzs","etufj8rtih","fbdqs960pw","g9g1mp6ms","gg4pu96wd2","ggkzfcxfwh","gmemxixhkm","gq4q4a6xzv","grhn28t2rp","hdr3smo8yl","hgctofmq4n","hijmp87w9v","hx0z54a7cp","i4v1mxtxlc","i5mlfqpcff","i5q2kwzjka","ibqb38k28s","ipdw0cz4mu","j53ioavlm","jbqonbntzv","jtq0hszkbm","jw3cb2mpul","jyhbnft71s","k7h9elxkzw","kn7zzk37zm","kx48u9s32v","lbtja2qpkf","lc090hepjs","ln69oogvad","ltavkpggft","m7qp04b0jr","m9dnqz0tnr","mniw7ckqbt","mtl9kift9x","n2dqjxvy7h","nrgr2qv06z","nxaxltm9p6","pyqotmz1mi","pyri26e4zv","q0hijkz5vu","q7mtkk7ga9","qtob3tbdnl","r11aq7aqzj","rjfosey5dh","rzqv1ic1w3","s24cgy76lc","s83zfnah0v","s9bnncthty","siinjf6110","t518nh9p41","tawwanf7uo","tcqlnanzst","td5nkl73ui","tnznt0ersq","ts99f637gn","tshlfoxy2f","tt44f34wa1","u1d5bmqjav","u8s2hzbjjo","uavhxqtx7b","ud5ol0m194","ui5so2ikxo","ujftns7a34","uv215ii590","vdtdh8cjnr","vhycia0cdo","voi177l2no","wh1dws09as","wr7rbg9jxq","x164tq6c6t","xch0zqeg9c","xvvwv268o8","y6yzb3qiwx","ydn5cs0z6t","zumw42rtoo"],
   "blocks": {
-    "108dnqok04e": [["LG", 0, 369, ""]],
-    "10ac3cn6vab": [["S", 82, 100, "Recharge Investiture"]],
-    "10dlwzm57w7": [["R", 0, 11, [[5, 11, " Step"]]]],
-    "10g2fkhqp1h": [
-      ["LR", 0, 871, ""],
-      ["S", 672, 679, [[675, 679, " object"]]]
-    ],
-    "10jzxisr9ce": [
-      ["G", 112, 132, "a new power"],
-      ["G", 187, 206, "for the above power"],
-      [
-        "R",
-        28,
-        50,
-        [
-          [28, 38, "Take the "],
-          [44, 50, " Step"]
-        ]
-      ]
-    ],
-    "10ttdv6j16b": [["P", 0, 16, ""]],
-    "110yyiij3cw": [["P", 0, 365, ""]],
-    "113vjjuhsdb": [["P", 0, 27, ""]],
-    "118med70dju": [["P", 0, 243, ""]],
-    "11i6cf1jimz": [["R", 5, 11, "Apprentice"]],
-    "11plkse5geh": [
-      ["L", 0, 382, ""],
-      ["S", 7, 21, "Investiture"],
-      ["S", 86, 96, "Investiture"],
-      [
-        "R",
-        102,
-        126,
-        [
-          [102, 115, "taking the "],
-          [120, 126, " Step"]
-        ]
-      ]
-    ],
-    "11rcorce23s": [
-      ["P", 0, 36, "You can call up a suit of"],
-      [
-        "R",
-        38,
-        58,
-        [
-          [38, 43, "Shard"],
-          [48, 58, ""]
-        ]
-      ]
-    ],
-    "11z8o9mddg3": [["P", 155, 193, "based on subtle signs around them"]],
-    "11zhetafok1": [["HR", 0, 266, ""]],
-    "120ag6b2j28": [["L", 0, 18, ""]],
-    "127oftlulps": [["R", 0, 11, [[5, 11, " Step"]]]],
-    "12p30tqjwh6": [["P", 92, 108, "magic range"]],
-    "130q94st1pq": [
-      [
-        "P",
-        8,
-        34,
-        [
-          [8, 13, "is a "],
-          [23, 34, " presence"]
-        ]
-      ]
-    ],
-    "13a17j6i7y": [["P", 0, 195, ""]],
-    "13kxxmyngil": [["H", 0, 30, ""]],
-    "13lvm07cdtu": [["R", 0, 37, ""]],
-    "13p6eh2ipd8": [["P", 0, 16, ""]],
-    "13s3inkaxl2": [["L", 0, 249, ""]],
-    "13ynow0e0mv": [
-      ["LP", 0, 392, ""],
-      ["S", 292, 302, "Investiture"]
-    ],
-    "14l2yyowo8j": [
-      [
-        "R",
-        41,
-        101,
-        "equal to the number of Steps you have taken (such as three after the Third Step)"
-      ],
-      ["R", 33, 39, "apprentice"],
-      ["R", 145, 151, "apprentice"],
-      ["R", 193, 199, "apprentice"]
-    ],
-    "14n1buaf7f7": [["P", 0, 150, ""]],
-    "14px6j7kouj": [["P", 251, 267, "magic range"]],
-    "14v3n0sjdme": [
-      ["H", 0, 361, ""],
-      ["R", 264, 269, "promises"]
-    ],
-    "14w6cenbrya": [["H", 0, 22, ""]],
-    "155ceynt6m7": [
-      ["P", 0, 252, ""],
-      ["R", 80, 92, [[86, 92, " Step"]]]
-    ],
-    "15npxr1xu6g": [
-      [
-        "R",
-        0,
-        20,
-        [
-          [0, 5, "Shard"],
-          [10, 20, ""]
-        ]
-      ]
-    ],
-    "15rbciycye": [
-      ["P", 0, 522, ""],
-      ["R", 63, 75, "the orders"]
-    ],
-    "15vmlwn5vvk": [
-      ["P", 0, 90, ""],
-      ["R", 19, 30, [[24, 30, " Step"]]]
-    ],
-    "164lvp9g2zn": [
-      ["P", 0, 271, ""],
-      ["R", 251, 269, [[251, 264, "Shard"]]],
-      ["R", 216, 227, [[221, 227, " Step"]]]
-    ],
-    "165p45et2zs": [
-      ["L", 0, 256, ""],
-      ["S", 58, 68, "Investiture"]
-    ],
-    "167oodh0wzf": [["P", 0, 15, ""]],
-    "16e09oi824k": [["H", 0, 20, ""]],
-    "16h98gxof3j": [["P", 0, 249, ""]],
-    "16xhxr6ak0l": [["H", 0, 39, ""]],
-    "173j1cbh0i7": [["R", 0, 12, [[6, 12, " Step"]]]],
-    "175ei7xo902": [
-      ["P", 0, 44, "Something in you is changing"],
-      ["S", 76, 108, "to use magic"],
-      ["P", 132, 149, "this change"],
-      [
-        "R",
-        219,
-        243,
-        [
-          [219, 232, "taking the "],
-          [237, 243, " Step"]
-        ]
-      ]
-    ],
-    "17gobya07f1": [
-      [
-        "R",
-        33,
-        55,
-        [
-          [33, 43, "Take the "],
-          [49, 55, " Step"]
-        ]
-      ]
-    ],
-    "17hcuyud3bz": [["LP", 0, 260, ""]],
-    "17zue7rmgmv": [
-      ["LG", 0, 562, ""],
-      ["R", 126, 140, "orders"]
-    ],
-    "181kn4sbglk": [
-      ["P", 0, 45, "Something in you is changing"],
-      ["S", 77, 109, "to use magic"],
-      ["P", 133, 150, "this change"],
-      [
-        "R",
-        220,
-        244,
-        [
-          [220, 233, "taking the "],
-          [238, 244, " Step"]
-        ]
-      ]
-    ],
-    "182lbnotww0": [["P", 0, 17, ""]],
-    "18dy54mn9rm": [["H", 0, 405, ""]],
-    "18ekf4kszah": [["H", 0, 22, ""]],
-    "18tan92q45i": [["LR", 0, 600, ""]],
-    "18tsms5cd4c": [
-      ["H", 0, 432, ""],
-      ["P", 124, 165, "Dustbringers tend"],
-      ["R", 65, 79, "orders"]
-    ],
-    "18xsvjgb5kz": [
-      ["R", 49, 55, "apprentice"],
-      ["R", 125, 131, "apprentice"],
-      ["R", 173, 179, "apprentice"]
-    ],
-    "196sck2f9o6": [["LR", 0, 432, ""]],
-    "1977mz9fulq": [["P", 0, 18, ""]],
-    "19d4tlko9bj": [["P", 0, 382, ""]],
-    "19hukvegmep": [["P", 0, 332, ""]],
-    "19ixoklvchd": [
-      ["P", 0, 37, "You can call up a suit of"],
-      [
-        "R",
-        39,
-        59,
-        [
-          [39, 44, "Shard"],
-          [49, 59, ""]
-        ]
-      ]
-    ],
-    "19qr0kn4b5d": [["P", 118, 134, "magic range"]],
-    "19trdwrb6ch": [["P", 0, 178, ""]],
-    "1a4urnly3ph": [
-      ["P", 0, 35, "You can call up a suit of"],
-      [
-        "R",
-        37,
-        57,
-        [
-          [37, 42, "Shard"],
-          [47, 57, ""]
-        ]
-      ]
-    ],
-    "1a8jmci1yrn": [["P", 44, 84, "subtle signs around people"]],
-    "1abcdglsn7b": [["P", 0, 583, ""]],
-    "1abt29vvhpi": [["R", 0, 11, [[5, 11, " Step"]]]],
-    "1ae11ndgonk": [
-      [
-        "P",
-        10,
-        37,
-        [
-          [10, 15, "is a "],
-          [20, 37, " presence"]
-        ]
-      ]
-    ],
-    "1aphtrm2yhe": [["P", 0, 88, ""]],
-    "1b2kvrd12pe": [["H", 0, 19, ""]],
-    "1b3kkt7pq9y": [["P", 0, 316, ""]],
-    "1b3ttpenrga": [
-      ["H", 0, 389, ""],
-      ["R", 24, 72, ""],
-      ["R", 12, 23, [[17, 23, " Step"]]],
-      ["R", 383, 388, "promises"]
-    ],
-    "1ba5k88wj4j": [
-      ["P", 0, 44, "Something in you is changing"],
-      ["S", 76, 108, "to use magic"],
-      ["P", 132, 149, "this change"],
-      [
-        "R",
-        219,
-        243,
-        [
-          [219, 232, "taking the "],
-          [237, 243, " Step"]
-        ]
-      ]
-    ],
-    "1bc2htu8fdg": [
-      ["P", 0, 46, "Something in you is changing"],
-      ["S", 78, 110, "to use magic"],
-      ["P", 134, 151, "this change"],
-      [
-        "R",
-        221,
-        245,
-        [
-          [221, 234, "taking the "],
-          [239, 245, " Step"]
-        ]
-      ]
-    ],
-    "1bq4t2ipxr1": [["LP", 0, 321, ""]],
-    "1bqrlldzbjt": [["G", 53, 73, "for the above powers"]],
-    "1bqsl1bsa8m": [["L", 0, 514, ""]],
-    "1bwafwubtk4": [["R", 0, 12, [[6, 12, " Step"]]]],
-    "1c0gg9kifhn": [["G", 9, 48, "two new powers"]],
-    "1c1lh0una5f": [["PR", 0, 521, ""]],
-    "1c4kk8uulnj": [["R", 0, 18, [[0, 13, "Shard"]]]],
-    "1c7ih70672h": [["LP", 0, 338, ""]],
-    "1ccq6rqnkii": [["P", 0, 20, ""]],
-    "1cun7hkii59": [["H", 0, 392, ""]],
-    "1cxrr4jif28": [["P", 0, 16, ""]],
-    "1d56q9lconv": [["P", 0, 299, ""]],
-    "1d90hlki611": [
-      ["P", 12, 54, "strengthen your magic"],
-      [
-        "R",
-        58,
-        83,
-        [
-          [58, 71, "taking the "],
-          [77, 83, " Step"]
-        ]
-      ]
-    ],
-    "1df5blumbz3": [["R", 0, 12, [[6, 12, " Step"]]]],
-    "1ditu0dn0mr": [["P", 115, 131, "magic range"]],
-    "1dx725bo22k": [["P", 0, 319, ""]],
-    "1dyqhwsqv7b": [["R", 0, 38, ""]],
-    "1e0wlar3j5b": [["P", 0, 8, ""]],
-    "1e2nrpftdx2": [["P", 0, 23, ""]],
-    "1e3ttthqzmc": [
-      ["P", 12, 54, "strengthen your magic"],
-      [
-        "R",
-        58,
-        83,
-        [
-          [58, 71, "taking the "],
-          [77, 83, " Step"]
-        ]
-      ]
-    ],
-    "1e7udqkk0kl": [["R", 5, 11, "Apprentice"]],
-    "1echgei02i": [["H", 0, 40, ""]],
-    "1ehglsgwrwu": [["P", 113, 129, "magic range"]],
-    "1ema6e4081l": [["HR", 0, 470, ""]],
-    "1enosf6x92x": [["LPR", 0, 350, ""]],
-    "1ezxepvwhhw": [["H", 0, 30, ""]],
-    "1f3fays7za4": [["H", 0, 17, ""]],
-    "1f3ydcqwhzg": [["L", 0, 18, ""]],
-    "1f7mmn0qhm4": [["LRG", 0, 488, ""]],
-    "1farvhde1jb": [["H", 0, 16, ""]],
-    "1ff6ek1zjn3": [["G", 9, 48, "two new powers"]],
-    "1fr4y2jj0js": [["R", 0, 11, [[5, 11, " Step"]]]],
-    "1fuaqjv8m4w": [
-      ["P", 0, 36, "You can call up a suit of"],
-      [
-        "R",
-        38,
-        58,
-        [
-          [38, 43, "Shard"],
-          [48, 58, ""]
-        ]
-      ]
-    ],
-    "1fxvcqswp0l": [["S", 8, 40, "adept control of your magic"]],
-    "1fy7mknsq6s": [["P", 0, 323, ""]],
-    "1g0f8fp50me": [["P", 0, 365, ""]],
-    "1garrd2oj2e": [["G", 9, 32, "a new power"]],
-    "1gc7acaxf18": [["R", 0, 36, ""]],
-    "1gdx49cbs6f": [["R", 0, 11, [[5, 11, " Step"]]]],
-    "1gf0fl4pzf1": [["S", 81, 180, "objects already affected by magic"]],
-    "1gg2bext7gr": [
-      [
-        "R",
-        41,
-        111,
-        "equal to the number of Steps you have taken (such as three after the Third Step)"
-      ],
-      ["R", 33, 39, "apprentice"],
-      ["R", 155, 161, "apprentice"],
-      ["R", 203, 209, "apprentice"]
-    ],
-    "1giidhlv4ba": [["LR", 0, 328, ""]],
-    "1gj3sgkwk6b": [["PR", 0, 282, ""]],
-    "1gttvb3bku4": [
-      ["LR", 0, 378, ""],
-      ["S", 205, 215, "Investiture"]
-    ],
-    "1h5bwphd4do": [["P", 0, 500, ""]],
-    "1h6g8l7e387": [["S", 68, 167, "objects already affected by magic"]],
-    "1hcx75xf8ec": [["L", 0, 284, ""]],
-    "1hfadr319fk": [
-      [
-        "P",
-        0,
-        43,
-        [
-          [0, 41, "You can call up a suit of armor as "],
-          [42, 43, "."]
-        ]
-      ],
-      ["P", 44, 54, "It"],
-      ["P", 162, 172, "It"],
-      [
-        "R",
-        69,
-        89,
-        [
-          [69, 74, "Shard"],
-          [79, 89, ""]
-        ]
-      ]
-    ],
-    "1hgcnecbwqo": [
-      ["H", 0, 646, ""],
-      ["R", 430, 444, "They"]
-    ],
-    "1hikgfpcxeq": [["P", 0, 18, ""]],
-    "1hjyw79gps5": [["HR", 0, 253, ""]],
-    "1hp1140j963": [["H", 0, 34, ""]],
-    "1hwp88pbmzj": [["P", 0, 517, ""]],
-    "1i0lm9bw79n": [["LRG", 0, 549, ""]],
-    "1i18uh3xo42": [["S", 16, 26, "Investiture"]],
-    "1i1ae0cjnvu": [["LPR", 0, 706, ""]],
-    "1i28rink0v5": [
-      ["L", 0, 323, ""],
-      ["S", 145, 155, "Investiture"]
-    ],
-    "1i2ghiz3h3s": [["LP", 0, 127, ""]],
-    "1i8jd3rupu6": [["P", 20, 52, "the attention of something strange"]],
-    "1ibhgm1487p": [["R", 0, 12, [[6, 12, " Step"]]]],
-    "1ibqgdtoksi": [["G", 9, 57, "two new powers"]],
-    "1ic3onglhrj": [
-      [
-        "R",
-        33,
-        54,
-        [
-          [33, 43, "Take the "],
-          [48, 54, " Step"]
-        ]
-      ]
-    ],
-    "1in3zxk0dr3": [["R", 0, 12, [[6, 12, " Step"]]]],
-    "1ipktt9rtr9": [["R", 0, 12, [[6, 12, " Step"]]]],
-    "1j4r7z2afe8": [["P", 0, 377, ""]],
-    "1jctculm496": [["R", 5, 11, "Apprentice"]],
-    "1jjdxk9htft": [["S", 0, 10, "Investiture"]],
-    "1jo35w655xk": [["HR", 0, 292, ""]],
-    "1jo85islge8": [["H", 0, 22, ""]],
-    "1jyj5m9u693": [["LR", 0, 721, ""]],
-    "1k4vtgkufp0": [["R", 0, 11, [[5, 11, " Step"]]]],
-    "1kbhs4tt0n4": [["R", 18, 36, [[18, 31, "Shard"]]]],
-    "1kv9xyos3va": [["P", 0, 82, ""]],
-    "1kwy93dw39u": [["P", 0, 516, ""]],
-    "1l182hfqhrd": [["P", 0, 445, ""]],
-    "1l2w7z7c3ha": [["R", 0, 12, [[6, 12, " Step"]]]],
-    "1l5n5iov4xi": [["PR", 0, 278, ""]],
-    "1l6mhcap39w": [
-      ["R", 7, 29, "characters with no magic"],
-      ["R", 38, 44, "apprentice"],
-      ["R", 165, 171, "apprentice"],
-      ["S", 96, 114, "Recharge Investiture"],
-      ["R", 185, 190, "principle"]
-    ],
-    "1la5vp0tk1j": [
-      ["LPR", 0, 694, ""],
-      ["S", 660, 670, "Investiture"]
-    ],
-    "1laghfmc06i": [["P", 0, 23, ""]],
-    "1lkjdlxrwlf": [
-      ["P", 0, 237, ""],
-      ["R", 19, 30, [[24, 30, " Step"]]]
-    ],
-    "1m8bbd46y1q": [["L", 0, 29, ""]],
-    "1micm5cuyaj": [
-      [
-        "R",
-        19,
-        39,
-        [
-          [19, 24, "Shard"],
-          [29, 39, ""]
-        ]
-      ]
-    ],
-    "1mjc54qlcvn": [["S", 87, 186, "objects already affected by magic"]],
-    "1mjtitjwtlf": [
-      [
-        "S",
-        0,
-        239,
-        "If this ever works less well than usual, your GM will tell you how much Investiture you recover."
-      ]
-    ],
-    "1mka15ux01": [["S", 50, 60, "Investiture"]],
-    "1mmaghre4vc": [
-      ["P", 12, 48, "strengthen your magic even further"],
-      [
-        "R",
-        52,
-        76,
-        [
-          [52, 65, "taking the "],
-          [70, 76, " Step"]
-        ]
-      ]
-    ],
-    "1mnzb6ilbix": [
-      ["PR", 215, 256, "they must not already have magic of their own"],
-      ["R", 99, 105, "apprentice"]
-    ],
-    "1mpg6y7bljw": [["P", 0, 102, ""]],
-    "1mq49pulmaf": [["HR", 0, 364, ""]],
-    "1mrs0wqp4gd": [
-      ["L", 0, 594, ""],
-      ["R", 416, 422, "apprentice"],
-      ["R", 585, 591, "apprentice"],
-      ["R", 282, 293, [[287, 293, " Step"]]],
-      ["R", 516, 530, "orders"]
-    ],
-    "1msuwzoyqtv": [["H", 0, 39, ""]],
-    "1mwn7h6p5b8": [
-      ["H", 0, 478, ""],
-      ["R", 24, 72, ""],
-      ["R", 12, 23, [[17, 23, " Step"]]],
-      ["R", 281, 287, "principles"],
-      ["R", 79, 84, "principle"],
-      ["R", 472, 477, "promises"]
-    ],
-    "1mze9q2jtn": [["H", 0, 19, ""]],
-    "1nd01oe10fs": [["H", 0, 349, ""]],
-    "1nkllex45s0": [
-      [
-        "R",
-        14,
-        35,
-        [
-          [14, 24, "Take the "],
-          [29, 35, " Step"]
-        ]
-      ]
-    ],
-    "1nwb3pd9a2u": [["LR", 0, 748, ""]],
-    "1nxgzjnx00c": [["P", 0, 495, ""]],
-    "1nyxjaw83au": [
-      ["R", 64, 82, [[64, 77, "Shard"]]],
-      ["R", 147, 165, [[147, 160, "Shard"]]]
-    ],
-    "1nzh19ff9jj": [["LR", 0, 836, ""]],
-    "1o6umyd96t4": [
-      ["LG", 0, 244, ""],
-      ["S", 124, 142, "Recharge Investiture"],
-      [
-        "R",
-        42,
-        64,
-        [
-          [42, 52, "Take the "],
-          [58, 64, " Step"]
-        ]
-      ],
-      ["R", 0, 12, [[6, 12, " Step"]]]
-    ],
-    "1o8efjbe20p": [["S", 0, 28, "You fix objects with your"]],
-    "1ocebxgzf5": [["P", 0, 418, ""]],
-    "1of0z37m83x": [["P", 0, 149, ""]],
-    "1onic3pmd32": [["LP", 0, 393, ""]],
-    "1oo5f9bv4tb": [["R", 0, 11, [[5, 11, " Step"]]]],
-    "1oq75n1y91f": [["LP", 0, 244, ""]],
-    "1p2cfouc326": [["R", 0, 39, ""]],
-    "1p425kg7104": [["G", 9, 52, "two new powers"]],
-    "1p7ai8sqgyj": [["P", 0, 143, ""]],
-    "1pckjlrsc2d": [["H", 0, 21, ""]],
-    "1pw7c73gqha": [["R", 5, 11, "Apprentice"]],
-    "1pyavt01bmx": [["S", 63, 73, "Investiture"]],
-    "1q7govclgx7": [["R", 0, 12, [[6, 12, " Step"]]]],
-    "1r1koejf9pc": [["L", 0, 19, ""]],
-    "1r7c572xrvp": [["L", 0, 392, ""]],
-    "1r8743lnpwo": [["PR", 0, 418, ""]],
-    "1rav1kgf57v": [["LPR", 0, 375, ""]],
-    "1rcgc4dpj2v": [
-      ["P", 0, 44, "Something in you is changing"],
-      ["S", 76, 108, "to use magic"],
-      ["P", 132, 149, "this change"],
-      [
-        "R",
-        219,
-        243,
-        [
-          [219, 232, "taking the "],
-          [237, 243, " Step"]
-        ]
-      ]
-    ],
-    "1ri57qs62b5": [["PR", 0, 736, ""]],
-    "1rkrue8hatx": [["P", 0, 17, ""]],
-    "1rl6ju8gvbw": [["R", 58, 76, [[58, 71, "Shard"]]]],
-    "1rm51fv0wy4": [["L", 0, 217, ""]],
-    "1rnzmahypq1": [
-      [
-        "R",
-        33,
-        54,
-        [
-          [33, 43, "Take the "],
-          [48, 54, " Step"]
-        ]
-      ]
-    ],
-    "1rqdyomeqat": [["P", 0, 241, ""]],
-    "1s4p78wkvkj": [["H", 0, 21, ""]],
-    "1s70pg5vj2g": [["LR", 0, 276, ""]],
-    "1sie71t4dg1": [["P", 0, 249, ""]],
-    "1sucvg5hw5y": [["P", 0, 19, [[0, 12, ""]]]],
-    "1sunzigqixc": [["P", 0, 19, ""]],
-    "1tahbnyad0e": [
-      ["P", 0, 36, "You can call up a suit of"],
-      [
-        "R",
-        38,
-        58,
-        [
-          [38, 43, "Shard"],
-          [48, 58, ""]
-        ]
-      ]
-    ],
-    "1tb75k6295b": [["P", 0, 20, ""]],
-    "1te2pf48wrt": [
-      ["H", 0, 178, ""],
-      ["R", 172, 177, "promises"]
-    ],
-    "1trl5r88mj3": [["R", 0, 38, ""]],
-    "1tu7e9tbfxc": [["H", 0, 18, ""]],
-    "1twmxl0suhq": [
-      ["H", 0, 340, ""],
-      ["R", 24, 72, ""],
-      ["R", 12, 23, [[17, 23, " Step"]]],
-      ["R", 334, 339, "promises"]
-    ],
-    "1txip5zr428": [
-      ["P", 12, 55, "strengthen your magic"],
-      [
-        "R",
-        59,
-        84,
-        [
-          [59, 72, "taking the "],
-          [78, 84, " Step"]
-        ]
-      ]
-    ],
-    "1u6r34x94co": [["P", 0, 24, ""]],
-    "1u6sz6uze9k": [["H", 0, 21, ""]],
-    "1ug10wbrtjq": [["PR", 0, 522, ""]],
-    "1umxtucrdd3": [
-      [
-        "P",
-        9,
-        32,
-        [
-          [9, 14, "is a "],
-          [21, 32, " presence"]
-        ]
-      ]
-    ],
-    "1un5c865zau": [["HR", 0, 274, ""]],
-    "1up3n7vjkh3": [["P", 0, 14, ""]],
-    "1up8lsoin6i": [["LP", 0, 423, ""]],
-    "1uwneir533b": [["H", 0, 19, ""]],
-    "1uz4big0mui": [
-      ["R", 33, 39, "apprentice"],
-      ["R", 107, 113, "apprentice"],
-      ["R", 155, 161, "apprentice"]
-    ],
-    "1va2usrxcds": [["H", 0, 37, ""]],
-    "1vfxe776fu6": [["LRG", 0, 433, ""]],
-    "1vk8p375hbh": [["S", 0, 18, "Recharge Investiture"]],
-    "1vnz2i4d7y5": [["R", 0, 18, [[0, 13, "Shard"]]]],
-    "1vvu7oquq0": [
-      ["P", 0, 42, "Something in you is changing"],
-      ["S", 74, 106, "to use magic"],
-      ["P", 130, 147, "this change"],
-      [
-        "R",
-        217,
-        241,
-        [
-          [217, 230, "taking the "],
-          [235, 241, " Step"]
-        ]
-      ]
-    ],
-    "1w2mz996f11": [["R", 0, 37, ""]],
-    "1w9oqqrk6qw": [
-      ["L", 0, 286, ""],
-      ["R", 83, 97, "They"]
-    ],
-    "1whjt4agczk": [["R", 0, 11, [[5, 11, " Step"]]]],
-    "1wj9rb7ywco": [["L", 0, 330, ""]],
-    "1wk35szyou1": [["LR", 0, 542, ""]],
-    "1wo6gma83ia": [["R", 0, 12, [[6, 12, " Step"]]]],
-    "1wythj9e6wg": [["S", 21, 39, "Recharge Investiture"]],
-    "1x10hq6ou3j": [
-      ["R", 196, 244, "your GM will describe"],
-      ["R", 16, 24, "an apprentice"],
-      ["R", 135, 141, "apprentice"]
-    ],
-    "1x6awl972pl": [["PR", 0, 352, ""]],
-    "1xlsntz8rri": [["H", 0, 40, ""]],
-    "1xsh21us9sn": [
-      ["P", 0, 471, ""],
-      ["R", 336, 341, "promises"]
-    ],
-    "1xtaj5cutkb": [["G", 9, 45, "two new powers"]],
-    "1y860irgm5p": [
-      [
-        "R",
-        6,
-        28,
-        [
-          [6, 16, "Take the "],
-          [22, 28, " Step"]
-        ]
-      ]
-    ],
-    "1ybvqj56kqn": [["P", 0, 167, ""]],
-    "1yg25n86sxq": [["S", 68, 167, "objects already affected by magic"]],
-    "1ygagrkhzn7": [
-      ["L", 0, 97, ""],
-      ["R", 59, 70, [[64, 70, " Step"]]]
-    ],
-    "1yjikh6ksh": [["P", 0, 282, ""]],
-    "1ylvth5gat": [
-      [
-        "PR",
-        12,
-        421,
-        "Something has taken notice of you, and through your trials, you’ve begun to connect with it. Speak with your GM, then record what you learn in “Connections.” Your GM will tell you when it matters."
-      ]
-    ],
-    "1ynvjeh8k5w": [["PR", 0, 643, ""]],
-    "1z3mfjc120h": [["R", 0, 12, [[6, 12, " Step"]]]],
-    "1z5nekc1c39": [["H", 0, 22, ""]],
-    "1z7mbepr89x": [["L", 0, 267, ""]],
-    "1zgoq12qhdm": [["L", 0, 234, ""]],
-    "1zic1dy147b": [
-      ["P", 12, 54, "strengthen your magic"],
-      [
-        "R",
-        58,
-        83,
-        [
-          [58, 71, "taking the "],
-          [77, 83, " Step"]
-        ]
-      ]
-    ],
-    "1ziyos4ztja": [["H", 0, 41, ""]],
-    "1zjq0r13odc": [["H", 0, 18, ""]],
-    "1zygprml1by": [["R", 0, 11, [[5, 11, " Step"]]]],
-    "201jlcdl8r9": [["PR", 0, 62, "You have"]],
-    "20aawxhh5jo": [["LPR", 0, 630, ""]],
-    "20euyqys34n": [["P", 0, 573, ""]],
-    "20lr7fjq5vh": [["P", 0, 270, ""]],
-    "20marcopz7h": [["P", 0, 406, ""]],
-    "20qebi83nba": [["R", 0, 12, [[6, 12, " Step"]]]],
-    "20uzu444sve": [
-      ["P", 12, 55, "strengthen your magic"],
-      [
-        "R",
-        59,
-        84,
-        [
-          [59, 72, "taking the "],
-          [78, 84, " Step"]
-        ]
-      ]
-    ],
-    "20v9x05rw1r": [["H", 0, 13, ""]],
-    "210kezmw008": [
-      ["P", 0, 44, "Something in you is changing"],
-      ["S", 76, 108, "to use magic"],
-      ["P", 132, 149, "this change"],
-      [
-        "R",
-        219,
-        243,
-        [
-          [219, 232, "taking the "],
-          [237, 243, " Step"]
-        ]
-      ]
-    ],
-    "2156w61htmv": [["P", 0, 311, ""]],
-    "216qorwq8sa": [
-      [
-        "P",
-        0,
-        114,
-        "Additionally, one of your focus costs becomes 1 lower (to a minimum of 1); your GM will tell you when it applies."
-      ]
-    ],
-    "21b4rmnaql2": [
-      ["S", 38, 83, "that hold Investiture"],
-      ["R", 172, 188, "someone with powers like yours,"]
-    ],
-    "21itb7qezjy": [
-      ["LP", 0, 485, ""],
-      ["R", 360, 371, [[365, 371, " Step"]]]
-    ],
-    "21jurrfplye": [["L", 0, 254, ""]],
-    "21mroo45qm1": [["S", 33, 47, "Investiture"]],
-    "220qt96r8r3": [["PR", 0, 319, ""]],
-    "22cnkekj56i": [["H", 0, 30, ""]],
-    "22f6dbk10uj": [["R", 0, 11, [[5, 11, " Step"]]]],
-    "22tl6ey3ui": [["R", 0, 12, [[6, 12, " Step"]]]],
-    "22ztvnqfnnx": [["H", 0, 15, ""]],
-    "2358ktuttd5": [["P", 0, 19, ""]],
-    "23604o85zfw": [["H", 0, 18, ""]],
-    "23gf94tngf5": [["P", 0, 405, ""]],
-    "23jayuzqj3r": [
-      [
-        "R",
-        76,
-        145,
-        "equaling the number of Steps you have taken (such as two allies after the Second Step)"
-      ]
-    ],
-    "23yfjjtdwz8": [["LR", 0, 653, ""]],
-    "242o6xkn2f3": [["R", 0, 11, [[5, 11, " Step"]]]],
-    "24c29r6274b": [
-      [
-        "R",
-        0,
-        20,
-        [
-          [0, 5, "Shard"],
-          [10, 20, ""]
-        ]
-      ]
-    ],
-    "24fcz1qk52m": [["LR", 0, 712, ""]],
-    "258g01dzolr": [["P", 0, 242, ""]],
-    "25eykhu2nr": [["P", 0, 324, ""]],
-    "260tf6m1k9a": [["P", 0, 25, ""]],
-    "265qnqx47nx": [["PR", 0, 352, ""]],
-    "26aoifin5za": [["R", 0, 12, [[6, 12, " Step"]]]],
-    "26n7o9cdrin": [["P", 0, 151, ""]],
-    "26sjjq9uxft": [["P", 0, 23, ""]],
-    "26tjqhsmiup": [["P", 41, 57, "magic range"]],
-    "27ghozqq9uw": [
-      ["H", 0, 268, ""],
-      ["R", 24, 72, ""],
-      ["R", 12, 23, [[17, 23, " Step"]]],
-      ["R", 158, 164, "principles"],
-      ["R", 79, 84, "principle"],
-      ["R", 262, 267, "promises"]
-    ],
-    "27m051jomdw": [["P", 94, 110, "magic range"]],
-    "27o7moqpuvo": [
-      [
-        "S",
-        54,
-        208,
-        "it has a hidden cost that grows with the number of characters you’re transporting (ask your GM before you use it)"
-      ]
-    ],
-    "27v47iqoty9": [
-      [
-        "R",
-        29,
-        51,
-        [
-          [29, 39, "Take the "],
-          [45, 51, " Step"]
-        ]
-      ]
-    ],
-    "27z7rtkeduq": [["P", 0, 8, ""]],
-    "283bzafrle0": [["P", 0, 211, ""]],
-    "287fgybv56y": [["L", 0, 231, ""]],
-    "289o251ibdm": [["R", 0, 12, [[6, 12, " Step"]]]],
-    "28cjpk45p1t": [["R", 0, 37, ""]],
-    "28i8t6mxuln": [["S", 12, 22, "Investiture"]],
-    "28tlditww0u": [["R", 0, 11, [[5, 11, " Step"]]]],
-    "297olits3ka": [
-      ["P", 0, 44, "Something in you is changing"],
-      ["S", 76, 108, "to use magic"],
-      ["P", 132, 149, "this change"],
-      [
-        "R",
-        219,
-        243,
-        [
-          [219, 232, "taking the "],
-          [237, 243, " Step"]
-        ]
-      ]
-    ],
-    "29gwx18pbhy": [["P", 0, 19, ""]],
-    "29ih9eikv8y": [["P", 0, 526, ""]],
-    "29qn4lpz536": [
-      ["L", 0, 286, ""],
-      [
-        "R",
-        33,
-        54,
-        [
-          [33, 43, "Take the "],
-          [48, 54, " Step"]
-        ]
-      ]
-    ],
-    "29u2draklh8": [["P", 0, 9, ""]],
-    "29x09rr1uw1": [["LPR", 0, 619, ""]],
-    "2a1leu7ctmt": [["H", 0, 21, ""]],
-    "2a5uvsgxguy": [["H", 0, 28, ""]],
-    "2a725y0n282": [["G", 9, 48, "two new powers"]],
-    "2a73mcskimp": [["LRG", 0, 541, ""]],
-    "2a9j577lf3n": [["HR", 0, 311, ""]],
-    "2afhe3tagy3": [["H", 0, 28, ""]],
-    "2ahz3lxfzrq": [["PR", 0, 551, ""]],
-    "2alt70cxiq2": [["L", 0, 282, ""]],
-    "2axa9l9jtjo": [["P", 0, 180, ""]],
-    "2b1fvt54yb5": [["LG", 0, 527, ""]],
-    "2bb56zw5xnr": [["P", 0, 459, ""]],
-    "2bj8q5lp33z": [["S", 0, 22, "Reclaim Investiture"]],
-    "2bkffouujv5": [["P", 0, 30, ""]],
-    "2bmzm9580hj": [["P", 0, 322, ""]],
-    "2bqs2rk0kkp": [
-      ["P", 12, 53, "strengthen your magic"],
-      [
-        "R",
-        57,
-        82,
-        [
-          [57, 70, "taking the "],
-          [76, 82, " Step"]
-        ]
-      ]
-    ],
-    "2bwnwcl126w": [["P", 0, 20, ""]],
-    "2bycmygj73m": [
-      ["H", 0, 532, ""],
-      ["R", 176, 196, "leaders"]
-    ],
-    "2c17sfw4pyh": [["P", 0, 415, ""]],
-    "2cda6svrg1f": [["R", 0, 12, [[6, 12, " Step"]]]],
-    "2cliwjvmg6c": [["P", 0, 470, ""]],
-    "2cpuqixwqqc": [
-      ["H", 0, 436, ""],
-      ["G", 157, 247, "D"],
-      ["R", 429, 435, "principles"],
-      ["R", 267, 280, "order"]
-    ],
-    "2cuyfhihgxy": [["LPR", 0, 487, ""]],
-    "2cv21qa0ux5": [["P", 0, 21, ""]],
-    "2cvaf9pzg83": [["P", 0, 426, ""]],
-    "2d8s0h2mfja": [
-      ["H", 0, 620, ""],
-      ["R", 538, 620, ""],
-      ["R", 386, 392, "principles"],
-      ["R", 406, 420, "making promises"]
-    ],
-    "2d9i8wa65ue": [["P", 0, 62, ""]],
-    "2de20gy5bbd": [["LRG", 0, 455, ""]],
-    "2dfhca2u47q": [
-      [
-        "R",
-        14,
-        35,
-        [
-          [14, 24, "Take the "],
-          [29, 35, " Step"]
-        ]
-      ]
-    ],
-    "2dhicky8t70": [
-      [
-        "R",
-        0,
-        21,
-        [
-          [0, 10, "Take the "],
-          [15, 21, " Step"]
-        ]
-      ]
-    ],
-    "2dr77wy5rnr": [
-      [
-        "R",
-        19,
-        40,
-        [
-          [19, 29, "Take the "],
-          [34, 40, " Step"]
-        ]
-      ]
-    ],
-    "2ds94uxrkv1": [["P", 0, 23, ""]],
-    "2f1rr74vfji": [["PR", 0, 403, ""]],
-    "2f58ilpkh56": [["G", 53, 72, "for the above power"]],
-    "2faecx6om81": [
-      ["P", 0, 30, "You can summon a weapon of your own, a"],
-      [
-        "R",
-        32,
-        52,
-        [
-          [32, 37, "Shard"],
-          [42, 52, ""]
-        ]
-      ]
-    ],
-    "2fg7f17sfp5": [["PR", 0, 235, ""]],
-    "2fi4ba8pj41": [
-      ["H", 0, 168, ""],
-      ["R", 24, 72, ""],
-      ["R", 12, 23, [[17, 23, " Step"]]]
-    ],
-    "2fncf4gh54b": [
-      ["P", 0, 439, ""],
-      ["S", 428, 438, "Investiture"]
-    ],
-    "2fnhv78p4m7": [["P", 0, 10, ""]],
-    "2ftituq9kep": [["PR", 0, 501, ""]],
-    "2fvn4cmxbku": [["R", 33, 38, "principle"]],
-    "2fwnxoo7raf": [
-      ["S", 8, 74, "fix an illusion in a small object. The illusion moves with the object"]
-    ],
-    "2fxhnhwu0w7": [["P", 0, 15, ""]],
-    "2g18p3o7p7f": [["P", 203, 270, "accompanying sounds"]],
-    "2g21i37tasj": [
-      ["R", 196, 220, "your GM will describe"],
-      ["R", 16, 24, "an apprentice"],
-      ["R", 135, 141, "apprentice"]
-    ],
-    "2g8syoerjg4": [["P", 0, 9, ""]],
-    "2gfoqblzyc2": [["L", 0, 327, ""]],
-    "2lp8ogtmof": [["L", 0, 213, ""]],
-    "2n7blvvo85": [["R", 5, 11, "Apprentice"]],
-    "2pdkzu0nxf": [["LP", 0, 340, ""]],
-    "2q6m6tbcv7": [["P", 27, 43, "magic range"]],
-    "2ux478e5kv": [["G", 9, 29, "a new power"]],
-    "2vebua1nr2": [["LP", 0, 835, ""]],
-    "2w8wao3gt5": [["P", 0, 27, [[0, 18, ""]]]],
-    "2yz7u5j3e1": [["P", 0, 20, [[0, 12, ""]]]],
-    "3jocyq8cej": [["P", 0, 340, ""]],
-    "3s36owyvpv": [["H", 0, 33, ""]],
-    "40gkzj8vt": [["P", 30, 46, "magic range"]],
-    "44knrssn8g": [["P", 0, 241, ""]],
-    "44zy4pf84i": [["S", 66, 89, "already affected by magic"]],
-    "4dqfdnruec": [["H", 0, 20, ""]],
-    "4ilil8hz17": [["P", 0, 16, ""]],
-    "4s3m88e3jc": [["R", 0, 40, ""]],
-    "4vyya1hfvd": [["S", 28, 38, "Investiture"]],
-    "526cc4qd52": [
-      ["P", 0, 37, "You can call up a suit of"],
-      [
-        "R",
-        39,
-        59,
-        [
-          [39, 44, "Shard"],
-          [49, 59, ""]
-        ]
-      ]
-    ],
-    "52g7pn7vqj": [
-      ["H", 0, 382, ""],
-      ["R", 24, 72, ""],
-      ["R", 12, 23, [[17, 23, " Step"]]],
-      ["R", 376, 381, "promises"]
-    ],
-    "59wazl1heb": [["G", 9, 51, "two new powers"]],
-    "5bt6ukvcl5": [["L", 0, 18, ""]],
-    "5cszu07qid": [["LPR", 0, 1015, ""]],
-    "5fuqcevw8j": [["R", 0, 39, ""]],
-    "5jk3fiwlnl": [["S", 0, 179, ""]],
-    "5w5kfd65cl": [["L", 0, 322, ""]],
-    "600r3cmy21": [["R", 0, 12, [[6, 12, " Step"]]]],
-    "670i90kxfb": [["P", 0, 21, ""]],
-    "6g4wqqwe43": [["P", 0, 865, ""]],
-    "6pkz34tgoc": [
-      [
-        "PR",
-        0,
-        375,
-        "Something has taken notice of you, and through your trials, you’ve begun to connect with it. Speak with your GM, then record what you learn on this connection. Your GM will tell you when it matters."
-      ]
-    ],
-    "6u5muyecw8": [["H", 0, 19, ""]],
-    "6utd8ewf33": [["R", 0, 11, [[5, 11, " Step"]]]],
-    "6xmden6jjm": [["P", 100, 116, "magic range"]],
-    "6zr9nwthkw": [["PR", 121, 369, ""]],
-    "73da2evu1y": [
-      ["H", 0, 563, ""],
-      ["R", 480, 563, ""],
-      ["R", 127, 138, [[132, 138, " Step"]]],
-      ["R", 85, 97, "the orders"]
-    ],
-    "7fmphp99ij": [
-      ["PR", 208, 249, "they must not already have magic of their own"],
-      ["R", 92, 98, "apprentice"]
-    ],
-    "7n1ojbdz7p": [["LP", 0, 478, ""]],
-    "7xwt1cull2": [["P", 0, 161, ""]],
-    "7yv9wbel3t": [["LPG", 0, 453, ""]],
-    "87fc43zpmh": [
-      ["R", 7, 29, "characters with no magic"],
-      ["R", 38, 44, "apprentice"],
-      ["R", 165, 171, "apprentice"],
-      ["S", 96, 114, "Recharge Investiture"]
-    ],
-    "8er35u3ggf": [
-      ["P", 0, 508, ""],
-      ["R", 298, 310, "the orders"]
-    ],
-    "8kqmhvpywi": [["R", 0, 11, [[5, 11, " Step"]]]],
-    "8m2h0zn6h4": [["PR", 0, 13, "Unseen Company"]],
-    "8v6uasvsm": [["P", 0, 13, ""]],
-    "8znu0or0bs": [["R", 0, 11, [[5, 11, " Step"]]]],
-    "991t43c52t": [["R", 0, 11, [[5, 11, " Step"]]]],
-    "9at93xy92t": [["P", 0, 158, ""]],
-    "9c31vhzsfu": [["G", 9, 44, "two new powers"]],
-    "9c3hicoayc": [
-      ["LRG", 0, 614, ""],
-      ["S", 331, 341, "Investiture"]
-    ],
-    "9i0q1jgsh9": [
-      ["LG", 0, 459, ""],
-      ["R", 85, 99, "They"]
-    ],
-    "9kc77f0v43": [["LPR", 0, 502, ""]],
-    "9mputepocp": [["LP", 0, 339, ""]],
-    "9qwsp5n39c": [
-      ["P", 12, 61, "strengthen your magic"],
-      [
-        "R",
-        65,
-        90,
-        [
-          [65, 78, "taking the "],
-          [84, 90, " Step"]
-        ]
-      ]
-    ],
-    "9smsinjqtu": [["L", 0, 317, ""]],
-    "9t2d9sgc7c": [
-      ["R", 94, 112, [[94, 107, "Shard"]]],
-      [
-        "R",
-        29,
-        51,
-        [
-          [29, 39, "Take the "],
-          [45, 51, " Step"]
-        ]
-      ]
-    ],
-    "ad6inkklw0": [["H", 0, 37, ""]],
-    "ag6rm1jvr": [["P", 0, 13, "Strange Light"]],
-    "ahwif4cip3": [
-      [
-        "R",
-        0,
-        21,
-        [
-          [0, 10, "Take the "],
-          [15, 21, " Step"]
-        ]
-      ]
-    ],
-    "akak0xeevs": [["H", 0, 29, ""]],
-    "alw0duqyxs": [["PR", 0, 220, ""]],
-    "apxa6x6i4j": [
-      ["S", 108, 136, "in a small object your GM finds suitable"],
-      ["S", 211, 218, [[214, 218, " object"]]],
-      ["S", 253, 261, [[257, 261, " object"]]],
-      ["S", 528, 548, "infusions in objects"]
-    ],
-    "b0ayzq7dgr": [["P", 5, 21, "magic range"]],
-    "b1en71stu": [["PS", 0, 328, ""]],
-    "b1k93ql9xt": [["S", 1, 19, "Recharge Investiture"]],
-    "bf0kiukydl": [["HR", 0, 335, ""]],
-    "bhqvww84a5": [["P", 0, 344, ""]],
-    "bm7itke69m": [["P", 0, 24, ""]],
-    "bwgtb2ygaa": [["R", 0, 41, ""]],
-    "c3kkkzi19w": [["R", 0, 12, [[6, 12, " Step"]]]],
-    "c96gi30krq": [["P", 0, 471, ""]],
-    "chgtr9d7wh": [
-      [
-        "R",
-        33,
-        54,
-        [
-          [33, 43, "Take the "],
-          [48, 54, " Step"]
-        ]
-      ]
-    ],
-    "csn8s3ed5x": [["H", 0, 19, ""]],
-    "cszckpml31": [["G", 9, 29, "a new power"]],
-    "cz64sqv61s": [["P", 70, 86, "magic range"]],
-    "cz9lai2kz1": [["P", 0, 14, ""]],
-    "d53zmfjtkd": [
-      ["R", 7, 29, "characters with no magic"],
-      ["R", 38, 44, "apprentice"],
-      ["R", 165, 171, "apprentice"],
-      ["S", 96, 114, "Recharge Investiture"]
-    ],
-    "d71tazlcqu": [["L", 0, 18, ""]],
-    "danpdml3f6": [
-      ["R", 0, 18, [[0, 13, "Shard"]]],
-      ["R", 25, 43, [[25, 38, "Shard"]]]
-    ],
-    "dbye4fnice": [["L", 0, 17, ""]],
-    "deliasseac": [["LPR", 0, 286, ""]],
-    "dg8h56oicq": [["P", 0, 644, ""]],
-    "dhuixynima": [["S", 176, 194, "Recharge Investiture"]],
-    "e50efctfd": [["P", 0, 313, ""]],
-    "ee2qzljtyz": [["PR", 0, 327, ""]],
-    "ehaa06123j": [["H", 0, 17, ""]],
-    "enx0wkrdh9": [["R", 0, 11, [[5, 11, " Step"]]]],
-    "ewryf7bsp": [["H", 0, 42, ""]],
-    "f6h0e5x95v": [["P", 0, 23, ""]],
-    "f7oxp9bpae": [
-      ["R", 109, 127, [[109, 122, "Shard"]]],
-      ["P", 79, 107, "can call up a weapon of your own, a"],
-      [
-        "R",
-        29,
-        50,
-        [
-          [29, 39, "Take the "],
-          [44, 50, " Step"]
-        ]
-      ]
-    ],
-    "fbsg1u1wof": [["PR", 0, 364, ""]],
-    "fdjvyr2kk7": [["P", 0, 286, ""]],
-    "fg7wo4iv5g": [["H", 0, 21, ""]],
-    "fkjfjwtesz": [["H", 0, 18, ""]],
-    "fsrrb156l": [["P", 0, 149, ""]],
-    "fu03unjsp1": [["P", 0, 99, "Your magic now reaches further."]],
-    "g1bszvhzuu": [["S", 31, 41, "Investiture"]],
-    "g66dqdy58b": [["LPR", 0, 871, ""]],
-    "g8zz6h47j6": [["H", 0, 19, ""]],
-    "g9hkjpoo0r": [["S", 16, 26, "Investiture"]],
-    "gj1ibqigo": [["P", 0, 216, ""]],
-    "h26rn5uzn7": [["P", 0, 178, ""]],
-    "hhhad8jwjv": [
-      ["LG", 0, 138, ""],
-      [
-        "R",
-        41,
-        62,
-        [
-          [41, 51, "Take the "],
-          [56, 62, " Step"]
-        ]
-      ],
-      ["R", 0, 11, [[5, 11, " Step"]]]
-    ],
-    "i0l0lh5g09": [["L", 0, 318, ""]],
-    "i6fqf9vh84": [
-      [
-        "R",
-        19,
-        41,
-        [
-          [19, 29, "Take the "],
-          [35, 41, " Step"]
-        ]
-      ]
-    ],
-    "icyx4dzz93": [["P", 0, 284, ""]],
-    "if9xqy9rst": [["P", 86, 102, "magic range"]],
-    "ihrzxnnikk": [["LR", 0, 681, ""]],
-    "imqavn2ovw": [["P", 0, 344, ""]],
-    "ircicgn707": [["H", 0, 424, ""]],
-    "isfbezjm7v": [["S", 233, 332, "objects already affected by magic"]],
-    "iug423f5gk": [["P", 0, 8, ""]],
-    "ixxh72qw8f": [["H", 0, 47, ""]],
-    "j262k4fram": [["R", 0, 39, ""]],
-    "j6grciucwn": [["P", 0, 367, ""]],
-    "j7tl3z1xx1": [
-      ["H", 0, 546, ""],
-      ["R", 4, 10, "principles"],
-      ["R", 480, 494, "orders"]
-    ],
-    "jbx6lu91e2": [
-      ["S", 61, 82, "to recharge Investiture"],
-      ["P", 105, 145, "they have magic of their own"]
-    ],
-    "js9gi68vfx": [
-      ["L", 0, 387, ""],
-      ["R", 20, 34, "orders"]
-    ],
-    "juihkqe070": [
-      [
-        "P",
-        49,
-        93,
-        "one of your focus costs becomes 1 lower; your GM will tell you when it applies"
-      ],
-      ["P", 5, 21, "magic range"]
-    ],
-    "jupew3pino": [["P", 0, 21, ""]],
-    "k3ai2v6hpm": [
-      [
-        "P",
-        0,
-        80,
-        [
-          [0, 65, "You can call up a suit of armor. When you do so as "],
-          [66, 80, ", it manifests"]
-        ]
-      ],
-      ["P", 178, 188, "It"],
-      [
-        "R",
-        85,
-        105,
-        [
-          [85, 90, "Shard"],
-          [95, 105, ""]
-        ]
-      ]
-    ],
-    "k50ym47kw7": [["P", 69, 85, "your magic range"]],
-    "kbqad0ezp4": [
-      [
-        "R",
-        0,
-        22,
-        [
-          [0, 10, "Take the "],
-          [16, 22, " Step"]
-        ]
-      ]
-    ],
-    "ksr30i7bu7": [
-      ["P", 0, 45, "You can call up a suit of"],
-      [
-        "R",
-        47,
-        67,
-        [
-          [47, 52, "Shard"],
-          [57, 67, ""]
-        ]
-      ]
-    ],
-    "kwecqpx2g3": [["P", 0, 15, ""]],
-    "l3zvnptz8l": [["P", 0, 879, ""]],
-    "lfoql97ifg": [["G", 9, 55, "two new powers"]],
-    "lkgfpg7e2d": [["H", 0, 672, ""]],
-    "lmcsngvosy": [
-      ["R", 0, 40, "You seek to master your magic"],
-      [
-        "R",
-        44,
-        69,
-        [
-          [44, 57, "taking the "],
-          [63, 69, " Step"]
-        ]
-      ]
-    ],
-    "ly1j1a79wm": [["LRG", 0, 526, ""]],
-    "m3wgc8u0e1": [["R", 0, 12, [[6, 12, " Step"]]]],
-    "mdoxz4yt2e": [["P", 0, 359, ""]],
-    "mgvlmtzvxk": [["R", 0, 12, [[6, 12, " Step"]]]],
-    "mxe90cwq1l": [["LP", 0, 25, ""]],
-    "n32rbg9lmz": [["LR", 0, 701, ""]],
-    "n5kfisa8m6": [["P", 0, 307, ""]],
-    "n7bvdnwzft": [["P", 0, 22, ""]],
-    "nce75ig3c4": [["L", 0, 18, ""]],
-    "nhj1z64s43": [["R", 0, 11, [[5, 11, " Step"]]]],
-    "nkivd58wys": [["P", 0, 16, ""]],
-    "nqk8uwi85z": [["H", 0, 41, ""]],
-    "nupxow186d": [
-      ["L", 0, 318, ""],
-      ["S", 208, 218, "Investiture"]
-    ],
-    "o06vonpnvd": [["L", 0, 437, ""]],
-    "oajofcb1dg": [["P", 0, 662, ""]],
-    "odi67p0by6": [["R", 0, 70, "When your power surges, you become Empowered, gaining"]],
-    "oe7bswx0k0": [["R", 0, 36, ""]],
-    "oex5v63842": [["LP", 0, 525, ""]],
-    "omcfw3ha37": [
-      ["P", 12, 53, "strengthen your magic"],
-      [
-        "R",
-        57,
-        82,
-        [
-          [57, 70, "taking the "],
-          [76, 82, " Step"]
-        ]
-      ]
-    ],
-    "oxdb6aaoeu": [["PS", 0, 348, ""]],
-    "oz5wygvmqa": [["P", 0, 57, ""]],
-    "ozwceik443": [["R", 5, 11, "Apprentice"]],
-    "p046v4hdrm": [["PR", 0, 546, ""]],
-    "p1im3oicb7": [
-      ["P", 0, 51, "Something in you is changing"],
-      ["S", 83, 115, "to use magic"],
-      ["P", 139, 156, "this change"],
-      [
-        "R",
-        226,
-        250,
-        [
-          [226, 239, "taking the "],
-          [244, 250, " Step"]
-        ]
-      ]
-    ],
-    "p42522l9ki": [["H", 0, 22, ""]],
-    "pep8v25prk": [["H", 0, 40, ""]],
-    "pgenxxleys": [["H", 0, 424, ""]],
-    "pn5scw2e8v": [["P", 0, 17, ""]],
-    "po8c5wntws": [["P", 0, 13, "Longer Reach"]],
-    "ptjvi1loqd": [
-      [
-        "R",
-        0,
-        22,
-        [
-          [0, 10, "Take the "],
-          [16, 22, " Step"]
-        ]
-      ]
-    ],
-    "pub2gzs17s": [["P", 0, 14, ""]],
-    "pxpcsv2x34": [
-      [
-        "PR",
-        0,
-        269,
-        "You can call up this weapon whenever you wish (instead of waiting ten heartbeats, as for other Shardblades)."
-      ],
-      ["PR", 415, 609, ""]
-    ],
-    "pzfym5fgcs": [["P", 0, 437, ""]],
-    "q14c5c302s": [["P", 0, 156, ""]],
-    "qckaj2yy9d": [["P", 0, 294, ""]],
-    "qg6450qs3": [["R", 0, 12, [[6, 12, " Step"]]]],
-    "qmt9t4x9y1": [["R", 5, 11, "Apprentice"]],
-    "qmyct0j8l5": [["P", 94, 110, "magic range"]],
-    "r0zvllrpis": [["S", 15, 37, "Reclaim Investiture"]],
-    "r3byx7m5w3": [["L", 0, 524, ""]],
-    "rb3ysxaegv": [["P", 34, 50, "magic range"]],
-    "rcdj0owiw": [["H", 0, 34, ""]],
-    "rceqbxd0y": [["P", 0, 18, ""]],
-    "rjgmb8wadl": [["LPR", 0, 592, ""]],
-    "rrhic14lcj": [
-      [
-        "P",
-        58,
-        186,
-        "Additionally, one of your focus costs becomes 1 lower (to a minimum of 1); your GM will tell you when it applies."
-      ],
-      ["P", 5, 21, "magic range"]
-    ],
-    "rw34bmcb5p": [["S", 215, 238, "already affected by magic"]],
-    "rywsazig2e": [["P", 218, 234, "magic range"]],
-    "s5pr104iyl": [["P", 0, 10, ""]],
-    "sd4rr96444": [["L", 0, 20, ""]],
-    "sp2l229jof": [["P", 0, 70, ""]],
-    "sy3zfipcs3": [["P", 0, 214, ""]],
-    "t9cu3a2hsx": [["P", 0, 581, ""]],
-    "tfijfgcv49": [["H", 0, 40, ""]],
-    "tje0hqkxgm": [["L", 0, 19, ""]],
-    "tlswtuz08e": [["H", 0, 27, ""]],
-    "tmvngzf5o2": [["P", 0, 242, ""]],
-    "tx2wdjqdu": [["H", 0, 31, ""]],
-    "tx7dn73m0v": [["P", 0, 335, ""]],
-    "tyhrspi97": [["R", 0, 11, [[5, 11, " Step"]]]],
-    "u0ovpmqvlm": [["P", 0, 204, ""]],
-    "u7mc9ikpjj": [["PR", 0, 449, ""]],
-    "uea9yyxx29": [["H", 0, 41, ""]],
-    "ugq18cap0y": [["R", 0, 11, [[5, 11, " Step"]]]],
-    "uilm81c0uw": [["R", 0, 11, [[5, 11, " Step"]]]],
-    "ulprzkf41s": [
-      ["H", 0, 481, ""],
-      ["R", 302, 320, "magical power"],
-      ["R", 261, 275, "orders"]
-    ],
-    "upw78v4phf": [
-      ["P", 12, 52, "strengthen your magic"],
-      [
-        "R",
-        56,
-        81,
-        [
-          [56, 69, "taking the "],
-          [75, 81, " Step"]
-        ]
-      ]
-    ],
-    "ur8lmfkkhm": [["H", 0, 44, ""]],
-    "uzjbfbrgc0": [["P", 0, 295, ""]],
-    "v2rea6p004": [["R", 5, 11, "Apprentice"]],
-    "v7gl9lb0pu": [["H", 0, 39, ""]],
-    "v7kjww5s2h": [["P", 0, 368, ""]],
-    "vdbuj8tnm1": [
-      ["S", 0, 132, "You gather your strength and recover Investiture up to your maximum."]
-    ],
-    "vg0a7smm8d": [
-      ["L", 0, 236, ""],
-      ["R", 0, 11, [[5, 11, " Step"]]]
-    ],
-    "vh007ogdcb": [["P", 0, 334, ""]],
-    "w97ukfcyhx": [["PR", 0, 487, ""]],
-    "wdipmupw15": [
-      ["PR", 0, 75, "You can call up this armor, which"],
-      ["PR", 115, 251, ""],
-      ["R", 281, 299, [[281, 294, "Shard"]]]
-    ],
-    "wdjtf238ns": [["H", 0, 24, ""]],
-    "whlfahhz33": [["H", 0, 23, ""]],
-    "wmbwtoz8fa": [["H", 0, 40, ""]],
-    "x40wmqppxq": [
-      ["P", 0, 36, "You can call up a suit of"],
-      [
-        "R",
-        38,
-        58,
-        [
-          [38, 43, "Shard"],
-          [48, 58, ""]
-        ]
-      ]
-    ],
-    "xbvqcxzq0p": [
-      [
-        "R",
-        33,
-        55,
-        [
-          [33, 43, "Take the "],
-          [49, 55, " Step"]
-        ]
-      ]
-    ],
-    "xhfyq2bmic": [["LPRG", 0, 713, ""]],
-    "xijua6pys6": [["LP", 0, 21, ""]],
-    "xmlejfzmcw": [["L", 0, 258, ""]],
-    "xzy72zrbwq": [["P", 0, 119, ""]],
-    "y32o50tnfr": [["H", 0, 19, ""]],
-    "yc07yzs001": [["P", 0, 149, ""]],
-    "ygvue3pn6p": [["H", 0, 22, ""]],
-    "yhgdo9b78r": [["P", 0, 147, ""]],
-    "yxl3hohx8p": [["P", 0, 9, ""]],
-    "yye3qdvb0f": [["P", 0, 340, ""]],
-    "z1m10n48my": [["R", 5, 11, "Apprentice"]],
-    "z3fqk5mcj8": [["HPR", 0, 360, ""]],
-    "z521ihxzau": [["P", 0, 15, ""]],
-    "zblqdj9imo": [["L", 0, 216, ""]],
-    "zdebncci00": [
-      ["H", 0, 459, ""],
-      ["P", 256, 366, "You"],
-      ["R", 174, 255, "."],
-      ["R", 11, 17, "principles"],
-      ["R", 118, 124, "principles"],
-      ["R", 433, 438, "promises"]
-    ],
-    "zplaaijibe": [
-      ["R", 0, 18, [[0, 13, "Shard"]]],
-      ["R", 25, 43, [[25, 38, "Shard"]]]
-    ],
-    "zvla2uy5e0": [["P", 0, 207, ""]],
-    "zwawr82elq": [
-      [
-        "R",
-        19,
-        41,
-        [
-          [19, 29, "Take the "],
-          [35, 41, " Step"]
-        ]
-      ]
-    ],
-    "zzxb6evka5": [["P", 105, 121, "magic range"]]
+    "108dnqok04e": [["LG",0,369,""]],
+    "10ac3cn6vab": [["S",82,100,"Recharge Investiture"]],
+    "10dlwzm57w7": [["R",0,11,[[5,11," Step"]]]],
+    "10g2fkhqp1h": [["LR",0,871,""],["S",672,679,[[675,679," object"]]]],
+    "10jzxisr9ce": [["G",112,132,"a new power"],["G",187,206,"for the above power"],["R",28,50,[[28,38,"Take the "],[44,50," Step"]]]],
+    "10ttdv6j16b": [["P",0,16,""]],
+    "110yyiij3cw": [["P",0,365,""]],
+    "113vjjuhsdb": [["P",0,27,""]],
+    "118med70dju": [["P",0,243,""]],
+    "11i6cf1jimz": [["R",5,11,"Apprentice"]],
+    "11plkse5geh": [["L",0,382,""],["S",7,21,"Investiture"],["S",86,96,"Investiture"],["R",102,126,[[102,115,"taking the "],[120,126," Step"]]]],
+    "11rcorce23s": [["P",0,36,"You can call up a suit of"],["R",38,58,[[38,43,"Shard"],[48,58,""]]]],
+    "11z8o9mddg3": [["P",155,193,"based on subtle signs around them"]],
+    "11zhetafok1": [["HR",0,266,""]],
+    "120ag6b2j28": [["L",0,18,""]],
+    "127oftlulps": [["R",0,11,[[5,11," Step"]]]],
+    "12p30tqjwh6": [["P",92,108,"magic range"]],
+    "130q94st1pq": [["P",8,34,[[8,13,"is a "],[23,34," presence"]]]],
+    "13a17j6i7y": [["P",0,195,""]],
+    "13kxxmyngil": [["H",0,30,""]],
+    "13lvm07cdtu": [["R",0,37,""]],
+    "13p6eh2ipd8": [["P",0,16,""]],
+    "13s3inkaxl2": [["L",0,249,""]],
+    "13ynow0e0mv": [["LP",0,392,""],["S",292,302,"Investiture"]],
+    "14l2yyowo8j": [["R",41,101,"equal to the number of Steps you have taken (such as three after the Third Step)"],["R",33,39,"apprentice"],["R",145,151,"apprentice"],["R",193,199,"apprentice"]],
+    "14n1buaf7f7": [["P",0,150,""]],
+    "14px6j7kouj": [["P",251,267,"magic range"]],
+    "14v3n0sjdme": [["H",0,361,""],["R",264,269,"promises"]],
+    "14w6cenbrya": [["H",0,22,""]],
+    "155ceynt6m7": [["P",0,252,""],["R",80,92,[[86,92," Step"]]]],
+    "15npxr1xu6g": [["R",0,20,[[0,5,"Shard"],[10,20,""]]]],
+    "15rbciycye": [["P",0,522,""],["R",63,75,"the orders"]],
+    "15vmlwn5vvk": [["P",0,90,""],["R",19,30,[[24,30," Step"]]]],
+    "164lvp9g2zn": [["P",0,271,""],["R",251,269,[[251,264,"Shard"]]],["R",216,227,[[221,227," Step"]]]],
+    "165p45et2zs": [["L",0,256,""],["S",58,68,"Investiture"]],
+    "167oodh0wzf": [["P",0,15,""]],
+    "16e09oi824k": [["H",0,20,""]],
+    "16h98gxof3j": [["P",0,249,""]],
+    "16xhxr6ak0l": [["H",0,39,""]],
+    "173j1cbh0i7": [["R",0,12,[[6,12," Step"]]]],
+    "175ei7xo902": [["P",0,44,"Something in you is changing"],["S",76,108,"to use magic"],["P",132,149,"this change"],["R",219,243,[[219,232,"taking the "],[237,243," Step"]]]],
+    "17gobya07f1": [["R",33,55,[[33,43,"Take the "],[49,55," Step"]]]],
+    "17hcuyud3bz": [["LP",0,260,""]],
+    "17zue7rmgmv": [["LG",0,562,""],["R",126,140,"orders"]],
+    "181kn4sbglk": [["P",0,45,"Something in you is changing"],["S",77,109,"to use magic"],["P",133,150,"this change"],["R",220,244,[[220,233,"taking the "],[238,244," Step"]]]],
+    "182lbnotww0": [["P",0,17,""]],
+    "18dy54mn9rm": [["H",0,405,""]],
+    "18ekf4kszah": [["H",0,22,""]],
+    "18tan92q45i": [["LR",0,600,""]],
+    "18tsms5cd4c": [["H",0,432,""],["P",124,165,"Dustbringers tend"],["R",65,79,"orders"]],
+    "18xsvjgb5kz": [["R",49,55,"apprentice"],["R",125,131,"apprentice"],["R",173,179,"apprentice"]],
+    "196sck2f9o6": [["LR",0,432,""]],
+    "1977mz9fulq": [["P",0,18,""]],
+    "19d4tlko9bj": [["P",0,382,""]],
+    "19hukvegmep": [["P",0,332,""]],
+    "19ixoklvchd": [["P",0,37,"You can call up a suit of"],["R",39,59,[[39,44,"Shard"],[49,59,""]]]],
+    "19qr0kn4b5d": [["P",118,134,"magic range"]],
+    "19trdwrb6ch": [["P",0,178,""]],
+    "1a4urnly3ph": [["P",0,35,"You can call up a suit of"],["R",37,57,[[37,42,"Shard"],[47,57,""]]]],
+    "1a8jmci1yrn": [["P",44,84,"subtle signs around people"]],
+    "1abcdglsn7b": [["P",0,583,""]],
+    "1abt29vvhpi": [["R",0,11,[[5,11," Step"]]]],
+    "1ae11ndgonk": [["P",10,37,[[10,15,"is a "],[20,37," presence"]]]],
+    "1aphtrm2yhe": [["P",0,88,""]],
+    "1b2kvrd12pe": [["H",0,19,""]],
+    "1b3kkt7pq9y": [["P",0,316,""]],
+    "1b3ttpenrga": [["H",0,389,""],["R",24,72,""],["R",12,23,[[17,23," Step"]]],["R",383,388,"promises"]],
+    "1ba5k88wj4j": [["P",0,44,"Something in you is changing"],["S",76,108,"to use magic"],["P",132,149,"this change"],["R",219,243,[[219,232,"taking the "],[237,243," Step"]]]],
+    "1bc2htu8fdg": [["P",0,46,"Something in you is changing"],["S",78,110,"to use magic"],["P",134,151,"this change"],["R",221,245,[[221,234,"taking the "],[239,245," Step"]]]],
+    "1bq4t2ipxr1": [["LP",0,321,""]],
+    "1bqrlldzbjt": [["G",53,73,"for the above powers"]],
+    "1bqsl1bsa8m": [["L",0,514,""]],
+    "1bwafwubtk4": [["R",0,12,[[6,12," Step"]]]],
+    "1c0gg9kifhn": [["G",9,48,"two new powers"]],
+    "1c1lh0una5f": [["PR",0,521,""]],
+    "1c4kk8uulnj": [["R",0,18,[[0,13,"Shard"]]]],
+    "1c7ih70672h": [["LP",0,338,""]],
+    "1ccq6rqnkii": [["P",0,20,""]],
+    "1cun7hkii59": [["H",0,392,""]],
+    "1cxrr4jif28": [["P",0,16,""]],
+    "1d56q9lconv": [["P",0,299,""]],
+    "1d90hlki611": [["P",12,54,"strengthen your magic"],["R",58,83,[[58,71,"taking the "],[77,83," Step"]]]],
+    "1df5blumbz3": [["R",0,12,[[6,12," Step"]]]],
+    "1ditu0dn0mr": [["P",115,131,"magic range"]],
+    "1dx725bo22k": [["P",0,319,""]],
+    "1dyqhwsqv7b": [["R",0,38,""]],
+    "1e0wlar3j5b": [["P",0,8,""]],
+    "1e2nrpftdx2": [["P",0,23,""]],
+    "1e3ttthqzmc": [["P",12,54,"strengthen your magic"],["R",58,83,[[58,71,"taking the "],[77,83," Step"]]]],
+    "1e7udqkk0kl": [["R",5,11,"Apprentice"]],
+    "1echgei02i": [["H",0,40,""]],
+    "1ehglsgwrwu": [["P",113,129,"magic range"]],
+    "1ema6e4081l": [["HR",0,470,""]],
+    "1enosf6x92x": [["LPR",0,350,""]],
+    "1ezxepvwhhw": [["H",0,30,""]],
+    "1f3fays7za4": [["H",0,17,""]],
+    "1f3ydcqwhzg": [["L",0,18,""]],
+    "1f7mmn0qhm4": [["LRG",0,488,""]],
+    "1farvhde1jb": [["H",0,16,""]],
+    "1ff6ek1zjn3": [["G",9,48,"two new powers"]],
+    "1fr4y2jj0js": [["R",0,11,[[5,11," Step"]]]],
+    "1fuaqjv8m4w": [["P",0,36,"You can call up a suit of"],["R",38,58,[[38,43,"Shard"],[48,58,""]]]],
+    "1fxvcqswp0l": [["S",8,40,"adept control of your magic"]],
+    "1fy7mknsq6s": [["P",0,323,""]],
+    "1g0f8fp50me": [["P",0,365,""]],
+    "1garrd2oj2e": [["G",9,32,"a new power"]],
+    "1gc7acaxf18": [["R",0,36,""]],
+    "1gdx49cbs6f": [["R",0,11,[[5,11," Step"]]]],
+    "1gf0fl4pzf1": [["S",81,180,"objects already affected by magic"]],
+    "1gg2bext7gr": [["R",41,111,"equal to the number of Steps you have taken (such as three after the Third Step)"],["R",33,39,"apprentice"],["R",155,161,"apprentice"],["R",203,209,"apprentice"]],
+    "1giidhlv4ba": [["LR",0,328,""]],
+    "1gj3sgkwk6b": [["PR",0,282,""]],
+    "1gttvb3bku4": [["LR",0,378,""],["S",205,215,"Investiture"]],
+    "1h5bwphd4do": [["P",0,500,""]],
+    "1h6g8l7e387": [["S",68,167,"objects already affected by magic"]],
+    "1hcx75xf8ec": [["L",0,284,""]],
+    "1hfadr319fk": [["P",0,43,[[0,41,"You can call up a suit of armor as "],[42,43,"."]]],["P",44,54,"It"],["P",162,172,"It"],["R",69,89,[[69,74,"Shard"],[79,89,""]]]],
+    "1hgcnecbwqo": [["H",0,646,""],["R",430,444,"They"]],
+    "1hikgfpcxeq": [["P",0,18,""]],
+    "1hjyw79gps5": [["HR",0,253,""]],
+    "1hp1140j963": [["H",0,34,""]],
+    "1hwp88pbmzj": [["P",0,517,""]],
+    "1i0lm9bw79n": [["LRG",0,549,""]],
+    "1i18uh3xo42": [["S",16,26,"Investiture"]],
+    "1i1ae0cjnvu": [["LPR",0,706,""]],
+    "1i28rink0v5": [["L",0,323,""],["S",145,155,"Investiture"]],
+    "1i2ghiz3h3s": [["LP",0,127,""]],
+    "1i8jd3rupu6": [["P",20,52,"the attention of something strange"]],
+    "1ibhgm1487p": [["R",0,12,[[6,12," Step"]]]],
+    "1ibqgdtoksi": [["G",9,57,"two new powers"]],
+    "1ic3onglhrj": [["R",33,54,[[33,43,"Take the "],[48,54," Step"]]]],
+    "1in3zxk0dr3": [["R",0,12,[[6,12," Step"]]]],
+    "1ipktt9rtr9": [["R",0,12,[[6,12," Step"]]]],
+    "1j4r7z2afe8": [["P",0,377,""]],
+    "1jctculm496": [["R",5,11,"Apprentice"]],
+    "1jjdxk9htft": [["S",0,10,"Investiture"]],
+    "1jo35w655xk": [["HR",0,292,""]],
+    "1jo85islge8": [["H",0,22,""]],
+    "1jyj5m9u693": [["LR",0,721,""]],
+    "1k4vtgkufp0": [["R",0,11,[[5,11," Step"]]]],
+    "1kbhs4tt0n4": [["R",18,36,[[18,31,"Shard"]]]],
+    "1kv9xyos3va": [["P",0,82,""]],
+    "1kwy93dw39u": [["P",0,516,""]],
+    "1l182hfqhrd": [["P",0,445,""]],
+    "1l2w7z7c3ha": [["R",0,12,[[6,12," Step"]]]],
+    "1l5n5iov4xi": [["PR",0,278,""]],
+    "1l6mhcap39w": [["R",7,29,"characters with no magic"],["R",38,44,"apprentice"],["R",165,171,"apprentice"],["S",96,114,"Recharge Investiture"],["R",185,190,"principle"]],
+    "1la5vp0tk1j": [["LPR",0,694,""],["S",660,670,"Investiture"]],
+    "1laghfmc06i": [["P",0,23,""]],
+    "1lkjdlxrwlf": [["P",0,237,""],["R",19,30,[[24,30," Step"]]]],
+    "1m8bbd46y1q": [["L",0,29,""]],
+    "1micm5cuyaj": [["R",19,39,[[19,24,"Shard"],[29,39,""]]]],
+    "1mjc54qlcvn": [["S",87,186,"objects already affected by magic"]],
+    "1mjtitjwtlf": [["S",0,239,"If this ever works less well than usual, your GM will tell you how much Investiture you recover."]],
+    "1mka15ux01": [["S",50,60,"Investiture"]],
+    "1mmaghre4vc": [["P",12,48,"strengthen your magic even further"],["R",52,76,[[52,65,"taking the "],[70,76," Step"]]]],
+    "1mnzb6ilbix": [["PR",215,256,"they must not already have magic of their own"],["R",99,105,"apprentice"]],
+    "1mpg6y7bljw": [["P",0,102,""]],
+    "1mq49pulmaf": [["HR",0,364,""]],
+    "1mrs0wqp4gd": [["L",0,594,""],["R",416,422,"apprentice"],["R",585,591,"apprentice"],["R",282,293,[[287,293," Step"]]],["R",516,530,"orders"]],
+    "1msuwzoyqtv": [["H",0,39,""]],
+    "1mwn7h6p5b8": [["H",0,478,""],["R",24,72,""],["R",12,23,[[17,23," Step"]]],["R",281,287,"principles"],["R",79,84,"principle"],["R",472,477,"promises"]],
+    "1mze9q2jtn": [["H",0,19,""]],
+    "1nd01oe10fs": [["H",0,349,""]],
+    "1nkllex45s0": [["R",14,35,[[14,24,"Take the "],[29,35," Step"]]]],
+    "1nwb3pd9a2u": [["LR",0,748,""]],
+    "1nxgzjnx00c": [["P",0,495,""]],
+    "1nyxjaw83au": [["R",64,82,[[64,77,"Shard"]]],["R",147,165,[[147,160,"Shard"]]]],
+    "1nzh19ff9jj": [["LR",0,836,""]],
+    "1o6umyd96t4": [["LG",0,244,""],["S",124,142,"Recharge Investiture"],["R",42,64,[[42,52,"Take the "],[58,64," Step"]]],["R",0,12,[[6,12," Step"]]]],
+    "1o8efjbe20p": [["S",0,28,"You fix objects with your"]],
+    "1ocebxgzf5": [["P",0,418,""]],
+    "1of0z37m83x": [["P",0,149,""]],
+    "1onic3pmd32": [["LP",0,393,""]],
+    "1oo5f9bv4tb": [["R",0,11,[[5,11," Step"]]]],
+    "1oq75n1y91f": [["LP",0,244,""]],
+    "1p2cfouc326": [["R",0,39,""]],
+    "1p425kg7104": [["G",9,52,"two new powers"]],
+    "1p7ai8sqgyj": [["P",0,143,""]],
+    "1pckjlrsc2d": [["H",0,21,""]],
+    "1pw7c73gqha": [["R",5,11,"Apprentice"]],
+    "1pyavt01bmx": [["S",63,73,"Investiture"]],
+    "1q7govclgx7": [["R",0,12,[[6,12," Step"]]]],
+    "1r1koejf9pc": [["L",0,19,""]],
+    "1r7c572xrvp": [["L",0,392,""]],
+    "1r8743lnpwo": [["PR",0,418,""]],
+    "1rav1kgf57v": [["LPR",0,375,""]],
+    "1rcgc4dpj2v": [["P",0,44,"Something in you is changing"],["S",76,108,"to use magic"],["P",132,149,"this change"],["R",219,243,[[219,232,"taking the "],[237,243," Step"]]]],
+    "1ri57qs62b5": [["PR",0,736,""]],
+    "1rkrue8hatx": [["P",0,17,""]],
+    "1rl6ju8gvbw": [["R",58,76,[[58,71,"Shard"]]]],
+    "1rm51fv0wy4": [["L",0,217,""]],
+    "1rnzmahypq1": [["R",33,54,[[33,43,"Take the "],[48,54," Step"]]]],
+    "1rqdyomeqat": [["P",0,241,""]],
+    "1s4p78wkvkj": [["H",0,21,""]],
+    "1s70pg5vj2g": [["LR",0,276,""]],
+    "1sie71t4dg1": [["P",0,249,""]],
+    "1sucvg5hw5y": [["P",0,19,[[0,12,""]]]],
+    "1sunzigqixc": [["P",0,19,""]],
+    "1tahbnyad0e": [["P",0,36,"You can call up a suit of"],["R",38,58,[[38,43,"Shard"],[48,58,""]]]],
+    "1tb75k6295b": [["P",0,20,""]],
+    "1te2pf48wrt": [["H",0,178,""],["R",172,177,"promises"]],
+    "1trl5r88mj3": [["R",0,38,""]],
+    "1tu7e9tbfxc": [["H",0,18,""]],
+    "1twmxl0suhq": [["H",0,340,""],["R",24,72,""],["R",12,23,[[17,23," Step"]]],["R",334,339,"promises"]],
+    "1txip5zr428": [["P",12,55,"strengthen your magic"],["R",59,84,[[59,72,"taking the "],[78,84," Step"]]]],
+    "1u6r34x94co": [["P",0,24,""]],
+    "1u6sz6uze9k": [["H",0,21,""]],
+    "1ug10wbrtjq": [["PR",0,522,""]],
+    "1umxtucrdd3": [["P",9,32,[[9,14,"is a "],[21,32," presence"]]]],
+    "1un5c865zau": [["HR",0,274,""]],
+    "1up3n7vjkh3": [["P",0,14,""]],
+    "1up8lsoin6i": [["LP",0,423,""]],
+    "1uwneir533b": [["H",0,19,""]],
+    "1uz4big0mui": [["R",33,39,"apprentice"],["R",107,113,"apprentice"],["R",155,161,"apprentice"]],
+    "1va2usrxcds": [["H",0,37,""]],
+    "1vfxe776fu6": [["LRG",0,433,""]],
+    "1vk8p375hbh": [["S",0,18,"Recharge Investiture"]],
+    "1vnz2i4d7y5": [["R",0,18,[[0,13,"Shard"]]]],
+    "1vvu7oquq0": [["P",0,42,"Something in you is changing"],["S",74,106,"to use magic"],["P",130,147,"this change"],["R",217,241,[[217,230,"taking the "],[235,241," Step"]]]],
+    "1w2mz996f11": [["R",0,37,""]],
+    "1w9oqqrk6qw": [["L",0,286,""],["R",83,97,"They"]],
+    "1whjt4agczk": [["R",0,11,[[5,11," Step"]]]],
+    "1wj9rb7ywco": [["L",0,330,""]],
+    "1wk35szyou1": [["LR",0,542,""]],
+    "1wo6gma83ia": [["R",0,12,[[6,12," Step"]]]],
+    "1wythj9e6wg": [["S",21,39,"Recharge Investiture"]],
+    "1x10hq6ou3j": [["R",196,244,"your GM will describe"],["R",16,24,"an apprentice"],["R",135,141,"apprentice"]],
+    "1x6awl972pl": [["PR",0,352,""]],
+    "1xlsntz8rri": [["H",0,40,""]],
+    "1xsh21us9sn": [["P",0,471,""],["R",336,341,"promises"]],
+    "1xtaj5cutkb": [["G",9,45,"two new powers"]],
+    "1y860irgm5p": [["R",6,28,[[6,16,"Take the "],[22,28," Step"]]]],
+    "1ybvqj56kqn": [["P",0,167,""]],
+    "1yg25n86sxq": [["S",68,167,"objects already affected by magic"]],
+    "1ygagrkhzn7": [["L",0,97,""],["R",59,70,[[64,70," Step"]]]],
+    "1yjikh6ksh": [["P",0,282,""]],
+    "1ylvth5gat": [["PR",12,421,"Something has taken notice of you, and it feels closer every day. Speak with your GM, then record what you learn in “Connections.” Your GM will tell you when it matters."]],
+    "1ynvjeh8k5w": [["PR",0,643,""]],
+    "1z3mfjc120h": [["R",0,12,[[6,12," Step"]]]],
+    "1z5nekc1c39": [["H",0,22,""]],
+    "1z7mbepr89x": [["L",0,267,""]],
+    "1zgoq12qhdm": [["L",0,234,""]],
+    "1zic1dy147b": [["P",12,54,"strengthen your magic"],["R",58,83,[[58,71,"taking the "],[77,83," Step"]]]],
+    "1ziyos4ztja": [["H",0,41,""]],
+    "1zjq0r13odc": [["H",0,18,""]],
+    "1zygprml1by": [["R",0,11,[[5,11," Step"]]]],
+    "201jlcdl8r9": [["PR",0,62,"You have"]],
+    "20aawxhh5jo": [["LPR",0,630,""]],
+    "20euyqys34n": [["P",0,573,""]],
+    "20lr7fjq5vh": [["P",0,270,""]],
+    "20marcopz7h": [["P",0,406,""]],
+    "20qebi83nba": [["R",0,12,[[6,12," Step"]]]],
+    "20uzu444sve": [["P",12,55,"strengthen your magic"],["R",59,84,[[59,72,"taking the "],[78,84," Step"]]]],
+    "20v9x05rw1r": [["H",0,13,""]],
+    "210kezmw008": [["P",0,44,"Something in you is changing"],["S",76,108,"to use magic"],["P",132,149,"this change"],["R",219,243,[[219,232,"taking the "],[237,243," Step"]]]],
+    "2156w61htmv": [["P",0,311,""]],
+    "216qorwq8sa": [["P",0,114,"Additionally, one of your focus costs becomes 1 lower (to a minimum of 1); your GM will tell you when it applies."]],
+    "21b4rmnaql2": [["S",38,83,"that hold Investiture"],["R",172,188,"someone with powers like yours,"]],
+    "21itb7qezjy": [["LP",0,485,""],["R",360,371,[[365,371," Step"]]]],
+    "21jurrfplye": [["L",0,254,""]],
+    "21mroo45qm1": [["S",33,47,"Investiture"]],
+    "220qt96r8r3": [["PR",0,319,""]],
+    "22cnkekj56i": [["H",0,30,""]],
+    "22f6dbk10uj": [["R",0,11,[[5,11," Step"]]]],
+    "22tl6ey3ui": [["R",0,12,[[6,12," Step"]]]],
+    "22ztvnqfnnx": [["H",0,15,""]],
+    "2358ktuttd5": [["P",0,19,""]],
+    "23604o85zfw": [["H",0,18,""]],
+    "23gf94tngf5": [["P",0,405,""]],
+    "23jayuzqj3r": [["R",76,145,"equaling the number of Steps you have taken (such as two allies after the Second Step)"]],
+    "23yfjjtdwz8": [["LR",0,653,""]],
+    "242o6xkn2f3": [["R",0,11,[[5,11," Step"]]]],
+    "24c29r6274b": [["R",0,20,[[0,5,"Shard"],[10,20,""]]]],
+    "24fcz1qk52m": [["LR",0,712,""]],
+    "258g01dzolr": [["P",0,242,""]],
+    "25eykhu2nr": [["P",0,324,""]],
+    "260tf6m1k9a": [["P",0,25,""]],
+    "265qnqx47nx": [["PR",0,352,""]],
+    "26aoifin5za": [["R",0,12,[[6,12," Step"]]]],
+    "26n7o9cdrin": [["P",0,151,""]],
+    "26sjjq9uxft": [["P",0,23,""]],
+    "26tjqhsmiup": [["P",41,57,"magic range"]],
+    "27ghozqq9uw": [["H",0,268,""],["R",24,72,""],["R",12,23,[[17,23," Step"]]],["R",158,164,"principles"],["R",79,84,"principle"],["R",262,267,"promises"]],
+    "27m051jomdw": [["P",94,110,"magic range"]],
+    "27o7moqpuvo": [["S",54,208,"it has a hidden cost that grows with how many characters come along (ask your GM before you use it)"]],
+    "27v47iqoty9": [["R",29,51,[[29,39,"Take the "],[45,51," Step"]]]],
+    "27z7rtkeduq": [["P",0,8,""]],
+    "283bzafrle0": [["P",0,211,""]],
+    "287fgybv56y": [["L",0,231,""]],
+    "289o251ibdm": [["R",0,12,[[6,12," Step"]]]],
+    "28cjpk45p1t": [["R",0,37,""]],
+    "28i8t6mxuln": [["S",12,22,"Investiture"]],
+    "28tlditww0u": [["R",0,11,[[5,11," Step"]]]],
+    "297olits3ka": [["P",0,44,"Something in you is changing"],["S",76,108,"to use magic"],["P",132,149,"this change"],["R",219,243,[[219,232,"taking the "],[237,243," Step"]]]],
+    "29gwx18pbhy": [["P",0,19,""]],
+    "29ih9eikv8y": [["P",0,526,""]],
+    "29qn4lpz536": [["L",0,286,""],["R",33,54,[[33,43,"Take the "],[48,54," Step"]]]],
+    "29u2draklh8": [["P",0,9,""]],
+    "29x09rr1uw1": [["LPR",0,619,""]],
+    "2a1leu7ctmt": [["H",0,21,""]],
+    "2a5uvsgxguy": [["H",0,28,""]],
+    "2a725y0n282": [["G",9,48,"two new powers"]],
+    "2a73mcskimp": [["LRG",0,541,""]],
+    "2a9j577lf3n": [["HR",0,311,""]],
+    "2afhe3tagy3": [["H",0,28,""]],
+    "2ahz3lxfzrq": [["PR",0,551,""]],
+    "2alt70cxiq2": [["L",0,282,""]],
+    "2axa9l9jtjo": [["P",0,180,""]],
+    "2b1fvt54yb5": [["LG",0,527,""]],
+    "2bb56zw5xnr": [["P",0,459,""]],
+    "2bj8q5lp33z": [["S",0,22,"Reclaim Investiture"]],
+    "2bkffouujv5": [["P",0,30,""]],
+    "2bmzm9580hj": [["P",0,322,""]],
+    "2bqs2rk0kkp": [["P",12,53,"strengthen your magic"],["R",57,82,[[57,70,"taking the "],[76,82," Step"]]]],
+    "2bwnwcl126w": [["P",0,20,""]],
+    "2bycmygj73m": [["H",0,532,""],["R",176,196,"leaders"]],
+    "2c17sfw4pyh": [["P",0,415,""]],
+    "2cda6svrg1f": [["R",0,12,[[6,12," Step"]]]],
+    "2cliwjvmg6c": [["P",0,470,""]],
+    "2cpuqixwqqc": [["H",0,436,""],["G",157,247,"D"],["R",429,435,"principles"],["R",267,280,"order"]],
+    "2cuyfhihgxy": [["LPR",0,487,""]],
+    "2cv21qa0ux5": [["P",0,21,""]],
+    "2cvaf9pzg83": [["P",0,426,""]],
+    "2d8s0h2mfja": [["H",0,620,""],["R",538,620,""],["R",386,392,"principles"],["R",406,420,"making promises"]],
+    "2d9i8wa65ue": [["P",0,62,""]],
+    "2de20gy5bbd": [["LRG",0,455,""]],
+    "2dfhca2u47q": [["R",14,35,[[14,24,"Take the "],[29,35," Step"]]]],
+    "2dhicky8t70": [["R",0,21,[[0,10,"Take the "],[15,21," Step"]]]],
+    "2dr77wy5rnr": [["R",19,40,[[19,29,"Take the "],[34,40," Step"]]]],
+    "2ds94uxrkv1": [["P",0,23,""]],
+    "2f1rr74vfji": [["PR",0,403,""]],
+    "2f58ilpkh56": [["G",53,72,"for the above power"]],
+    "2faecx6om81": [["P",0,30,"You can summon a weapon of your own, a"],["R",32,52,[[32,37,"Shard"],[42,52,""]]]],
+    "2fg7f17sfp5": [["PR",0,235,""]],
+    "2fi4ba8pj41": [["H",0,168,""],["R",24,72,""],["R",12,23,[[17,23," Step"]]]],
+    "2fncf4gh54b": [["P",0,439,""],["S",428,438,"Investiture"]],
+    "2fnhv78p4m7": [["P",0,10,""]],
+    "2ftituq9kep": [["PR",0,501,""]],
+    "2fvn4cmxbku": [["R",33,38,"principle"]],
+    "2fwnxoo7raf": [["S",8,74,"fix an illusion in a small object. The illusion moves with the object"]],
+    "2fxhnhwu0w7": [["P",0,15,""]],
+    "2g18p3o7p7f": [["P",203,270,"accompanying sounds"]],
+    "2g21i37tasj": [["R",196,220,"your GM will describe"],["R",16,24,"an apprentice"],["R",135,141,"apprentice"]],
+    "2g8syoerjg4": [["P",0,9,""]],
+    "2gfoqblzyc2": [["L",0,327,""]],
+    "2lp8ogtmof": [["L",0,213,""]],
+    "2n7blvvo85": [["R",5,11,"Apprentice"]],
+    "2pdkzu0nxf": [["LP",0,340,""]],
+    "2q6m6tbcv7": [["P",27,43,"magic range"]],
+    "2ux478e5kv": [["G",9,29,"a new power"]],
+    "2vebua1nr2": [["LP",0,835,""]],
+    "2w8wao3gt5": [["P",0,27,[[0,18,""]]]],
+    "2yz7u5j3e1": [["P",0,20,[[0,12,""]]]],
+    "3jocyq8cej": [["P",0,340,""]],
+    "3s36owyvpv": [["H",0,33,""]],
+    "40gkzj8vt": [["P",30,46,"magic range"]],
+    "44knrssn8g": [["P",0,241,""]],
+    "44zy4pf84i": [["S",66,89,"already affected by magic"]],
+    "4dqfdnruec": [["H",0,20,""]],
+    "4ilil8hz17": [["P",0,16,""]],
+    "4s3m88e3jc": [["R",0,40,""]],
+    "4vyya1hfvd": [["S",28,38,"Investiture"]],
+    "526cc4qd52": [["P",0,37,"You can call up a suit of"],["R",39,59,[[39,44,"Shard"],[49,59,""]]]],
+    "52g7pn7vqj": [["H",0,382,""],["R",24,72,""],["R",12,23,[[17,23," Step"]]],["R",376,381,"promises"]],
+    "59wazl1heb": [["G",9,51,"two new powers"]],
+    "5bt6ukvcl5": [["L",0,18,""]],
+    "5cszu07qid": [["LPR",0,1015,""]],
+    "5fuqcevw8j": [["R",0,39,""]],
+    "5jk3fiwlnl": [["S",0,179,""]],
+    "5w5kfd65cl": [["L",0,322,""]],
+    "600r3cmy21": [["R",0,12,[[6,12," Step"]]]],
+    "670i90kxfb": [["P",0,21,""]],
+    "6g4wqqwe43": [["P",0,865,""]],
+    "6pkz34tgoc": [["PR",0,375,"Something has taken notice of you, and it feels closer every day. Speak with your GM, then record what you learn on this connection. Your GM will tell you when it matters."]],
+    "6u5muyecw8": [["H",0,19,""]],
+    "6utd8ewf33": [["R",0,11,[[5,11," Step"]]]],
+    "6xmden6jjm": [["P",100,116,"magic range"]],
+    "6zr9nwthkw": [["PR",121,369,""]],
+    "73da2evu1y": [["H",0,563,""],["R",480,563,""],["R",127,138,[[132,138," Step"]]],["R",85,97,"the orders"]],
+    "7fmphp99ij": [["PR",208,249,"they must not already have magic of their own"],["R",92,98,"apprentice"]],
+    "7n1ojbdz7p": [["LP",0,478,""]],
+    "7xwt1cull2": [["P",0,161,""]],
+    "7yv9wbel3t": [["LPG",0,453,""]],
+    "87fc43zpmh": [["R",7,29,"characters with no magic"],["R",38,44,"apprentice"],["R",165,171,"apprentice"],["S",96,114,"Recharge Investiture"]],
+    "8er35u3ggf": [["P",0,508,""],["R",298,310,"the orders"]],
+    "8kqmhvpywi": [["R",0,11,[[5,11," Step"]]]],
+    "8m2h0zn6h4": [["PR",0,13,"Unseen Company"]],
+    "8v6uasvsm": [["P",0,13,""]],
+    "8znu0or0bs": [["R",0,11,[[5,11," Step"]]]],
+    "991t43c52t": [["R",0,11,[[5,11," Step"]]]],
+    "9at93xy92t": [["P",0,158,""]],
+    "9c31vhzsfu": [["G",9,44,"two new powers"]],
+    "9c3hicoayc": [["LRG",0,614,""],["S",331,341,"Investiture"]],
+    "9i0q1jgsh9": [["LG",0,459,""],["R",85,99,"They"]],
+    "9kc77f0v43": [["LPR",0,502,""]],
+    "9mputepocp": [["LP",0,339,""]],
+    "9qwsp5n39c": [["P",12,61,"strengthen your magic"],["R",65,90,[[65,78,"taking the "],[84,90," Step"]]]],
+    "9smsinjqtu": [["L",0,317,""]],
+    "9t2d9sgc7c": [["R",94,112,[[94,107,"Shard"]]],["R",29,51,[[29,39,"Take the "],[45,51," Step"]]]],
+    "ad6inkklw0": [["H",0,37,""]],
+    "ag6rm1jvr": [["P",0,13,"Strange Light"]],
+    "ahwif4cip3": [["R",0,21,[[0,10,"Take the "],[15,21," Step"]]]],
+    "akak0xeevs": [["H",0,29,""]],
+    "alw0duqyxs": [["PR",0,220,""]],
+    "apxa6x6i4j": [["S",108,136,"in a small object your GM finds suitable"],["S",211,218,[[214,218," object"]]],["S",253,261,[[257,261," object"]]],["S",528,548,"infusions in objects"]],
+    "b0ayzq7dgr": [["P",5,21,"magic range"]],
+    "b1en71stu": [["PS",0,328,""]],
+    "b1k93ql9xt": [["S",1,19,"Recharge Investiture"]],
+    "bf0kiukydl": [["HR",0,335,""]],
+    "bhqvww84a5": [["P",0,344,""]],
+    "bm7itke69m": [["P",0,24,""]],
+    "bwgtb2ygaa": [["R",0,41,""]],
+    "c3kkkzi19w": [["R",0,12,[[6,12," Step"]]]],
+    "c96gi30krq": [["P",0,471,""]],
+    "chgtr9d7wh": [["R",33,54,[[33,43,"Take the "],[48,54," Step"]]]],
+    "csn8s3ed5x": [["H",0,19,""]],
+    "cszckpml31": [["G",9,29,"a new power"]],
+    "cz64sqv61s": [["P",70,86,"magic range"]],
+    "cz9lai2kz1": [["P",0,14,""]],
+    "d53zmfjtkd": [["R",7,29,"characters with no magic"],["R",38,44,"apprentice"],["R",165,171,"apprentice"],["S",96,114,"Recharge Investiture"]],
+    "d71tazlcqu": [["L",0,18,""]],
+    "danpdml3f6": [["R",0,18,[[0,13,"Shard"]]],["R",25,43,[[25,38,"Shard"]]]],
+    "dbye4fnice": [["L",0,17,""]],
+    "deliasseac": [["LPR",0,286,""]],
+    "dg8h56oicq": [["P",0,644,""]],
+    "dhuixynima": [["S",176,194,"Recharge Investiture"]],
+    "e50efctfd": [["P",0,313,""]],
+    "ee2qzljtyz": [["PR",0,327,""]],
+    "ehaa06123j": [["H",0,17,""]],
+    "enx0wkrdh9": [["R",0,11,[[5,11," Step"]]]],
+    "ewryf7bsp": [["H",0,42,""]],
+    "f6h0e5x95v": [["P",0,23,""]],
+    "f7oxp9bpae": [["R",109,127,[[109,122,"Shard"]]],["P",79,107,"can call up a weapon of your own, a"],["R",29,50,[[29,39,"Take the "],[44,50," Step"]]]],
+    "fbsg1u1wof": [["PR",0,364,""]],
+    "fdjvyr2kk7": [["P",0,286,""]],
+    "fg7wo4iv5g": [["H",0,21,""]],
+    "fkjfjwtesz": [["H",0,18,""]],
+    "fsrrb156l": [["P",0,149,""]],
+    "fu03unjsp1": [["P",0,99,"Your magic now reaches further."]],
+    "g1bszvhzuu": [["S",31,41,"Investiture"]],
+    "g66dqdy58b": [["LPR",0,871,""]],
+    "g8zz6h47j6": [["H",0,19,""]],
+    "g9hkjpoo0r": [["S",16,26,"Investiture"]],
+    "gj1ibqigo": [["P",0,216,""]],
+    "h26rn5uzn7": [["P",0,178,""]],
+    "hhhad8jwjv": [["LG",0,138,""],["R",41,62,[[41,51,"Take the "],[56,62," Step"]]],["R",0,11,[[5,11," Step"]]]],
+    "i0l0lh5g09": [["L",0,318,""]],
+    "i6fqf9vh84": [["R",19,41,[[19,29,"Take the "],[35,41," Step"]]]],
+    "icyx4dzz93": [["P",0,284,""]],
+    "if9xqy9rst": [["P",86,102,"magic range"]],
+    "ihrzxnnikk": [["LR",0,681,""]],
+    "imqavn2ovw": [["P",0,344,""]],
+    "ircicgn707": [["H",0,424,""]],
+    "isfbezjm7v": [["S",233,332,"objects already affected by magic"]],
+    "iug423f5gk": [["P",0,8,""]],
+    "ixxh72qw8f": [["H",0,47,""]],
+    "j262k4fram": [["R",0,39,""]],
+    "j6grciucwn": [["P",0,367,""]],
+    "j7tl3z1xx1": [["H",0,546,""],["R",4,10,"principles"],["R",480,494,"orders"]],
+    "jbx6lu91e2": [["S",61,82,"to recharge Investiture"],["P",105,145,"they have magic of their own"]],
+    "js9gi68vfx": [["L",0,387,""],["R",20,34,"orders"]],
+    "juihkqe070": [["P",49,93,"one of your focus costs becomes 1 lower; your GM will tell you when it applies"],["P",5,21,"magic range"]],
+    "jupew3pino": [["P",0,21,""]],
+    "k3ai2v6hpm": [["P",0,80,[[0,65,"You can call up a suit of armor. When you do so as "],[66,80,", it manifests"]]],["P",178,188,"It"],["R",85,105,[[85,90,"Shard"],[95,105,""]]]],
+    "k50ym47kw7": [["P",69,85,"your magic range"]],
+    "kbqad0ezp4": [["R",0,22,[[0,10,"Take the "],[16,22," Step"]]]],
+    "ksr30i7bu7": [["P",0,45,"You can call up a suit of"],["R",47,67,[[47,52,"Shard"],[57,67,""]]]],
+    "kwecqpx2g3": [["P",0,15,""]],
+    "l3zvnptz8l": [["P",0,879,""]],
+    "lfoql97ifg": [["G",9,55,"two new powers"]],
+    "lkgfpg7e2d": [["H",0,672,""]],
+    "lmcsngvosy": [["R",0,40,"You seek to master your magic"],["R",44,69,[[44,57,"taking the "],[63,69," Step"]]]],
+    "ly1j1a79wm": [["LRG",0,526,""]],
+    "m3wgc8u0e1": [["R",0,12,[[6,12," Step"]]]],
+    "mdoxz4yt2e": [["P",0,359,""]],
+    "mgvlmtzvxk": [["R",0,12,[[6,12," Step"]]]],
+    "mxe90cwq1l": [["LP",0,25,""]],
+    "n32rbg9lmz": [["LR",0,701,""]],
+    "n5kfisa8m6": [["P",0,307,""]],
+    "n7bvdnwzft": [["P",0,22,""]],
+    "nce75ig3c4": [["L",0,18,""]],
+    "nhj1z64s43": [["R",0,11,[[5,11," Step"]]]],
+    "nkivd58wys": [["P",0,16,""]],
+    "nqk8uwi85z": [["H",0,41,""]],
+    "nupxow186d": [["L",0,318,""],["S",208,218,"Investiture"]],
+    "o06vonpnvd": [["L",0,437,""]],
+    "oajofcb1dg": [["P",0,662,""]],
+    "odi67p0by6": [["R",0,70,"When your power surges, you become Empowered, gaining"]],
+    "oe7bswx0k0": [["R",0,36,""]],
+    "oex5v63842": [["LP",0,525,""]],
+    "omcfw3ha37": [["P",12,53,"strengthen your magic"],["R",57,82,[[57,70,"taking the "],[76,82," Step"]]]],
+    "oxdb6aaoeu": [["PS",0,348,""]],
+    "oz5wygvmqa": [["P",0,57,""]],
+    "ozwceik443": [["R",5,11,"Apprentice"]],
+    "p046v4hdrm": [["PR",0,546,""]],
+    "p1im3oicb7": [["P",0,51,"Something in you is changing"],["S",83,115,"to use magic"],["P",139,156,"this change"],["R",226,250,[[226,239,"taking the "],[244,250," Step"]]]],
+    "p42522l9ki": [["H",0,22,""]],
+    "pep8v25prk": [["H",0,40,""]],
+    "pgenxxleys": [["H",0,424,""]],
+    "pn5scw2e8v": [["P",0,17,""]],
+    "po8c5wntws": [["P",0,13,"Longer Reach"]],
+    "ptjvi1loqd": [["R",0,22,[[0,10,"Take the "],[16,22," Step"]]]],
+    "pub2gzs17s": [["P",0,14,""]],
+    "pxpcsv2x34": [["PR",0,269,"You can call up this weapon whenever you wish (instead of waiting ten heartbeats, as for other Shardblades)."],["PR",415,609,""]],
+    "pzfym5fgcs": [["P",0,437,""]],
+    "q14c5c302s": [["P",0,156,""]],
+    "qckaj2yy9d": [["P",0,294,""]],
+    "qg6450qs3": [["R",0,12,[[6,12," Step"]]]],
+    "qmt9t4x9y1": [["R",5,11,"Apprentice"]],
+    "qmyct0j8l5": [["P",94,110,"magic range"]],
+    "r0zvllrpis": [["S",15,37,"Reclaim Investiture"]],
+    "r3byx7m5w3": [["L",0,524,""]],
+    "rb3ysxaegv": [["P",34,50,"magic range"]],
+    "rcdj0owiw": [["H",0,34,""]],
+    "rceqbxd0y": [["P",0,18,""]],
+    "rjgmb8wadl": [["LPR",0,592,""]],
+    "rrhic14lcj": [["P",58,186,"Additionally, one of your focus costs becomes 1 lower (to a minimum of 1); your GM will tell you when it applies."],["P",5,21,"magic range"]],
+    "rw34bmcb5p": [["S",215,238,"already affected by magic"]],
+    "rywsazig2e": [["P",218,234,"magic range"]],
+    "s5pr104iyl": [["P",0,10,""]],
+    "sd4rr96444": [["L",0,20,""]],
+    "sp2l229jof": [["P",0,70,""]],
+    "sy3zfipcs3": [["P",0,214,""]],
+    "t9cu3a2hsx": [["P",0,581,""]],
+    "tfijfgcv49": [["H",0,40,""]],
+    "tje0hqkxgm": [["L",0,19,""]],
+    "tlswtuz08e": [["H",0,27,""]],
+    "tmvngzf5o2": [["P",0,242,""]],
+    "tx2wdjqdu": [["H",0,31,""]],
+    "tx7dn73m0v": [["P",0,335,""]],
+    "tyhrspi97": [["R",0,11,[[5,11," Step"]]]],
+    "u0ovpmqvlm": [["P",0,204,""]],
+    "u7mc9ikpjj": [["PR",0,449,""]],
+    "uea9yyxx29": [["H",0,41,""]],
+    "ugq18cap0y": [["R",0,11,[[5,11," Step"]]]],
+    "uilm81c0uw": [["R",0,11,[[5,11," Step"]]]],
+    "ulprzkf41s": [["H",0,481,""],["R",302,320,"magical power"],["R",261,275,"orders"]],
+    "upw78v4phf": [["P",12,52,"strengthen your magic"],["R",56,81,[[56,69,"taking the "],[75,81," Step"]]]],
+    "ur8lmfkkhm": [["H",0,44,""]],
+    "uzjbfbrgc0": [["P",0,295,""]],
+    "v2rea6p004": [["R",5,11,"Apprentice"]],
+    "v7gl9lb0pu": [["H",0,39,""]],
+    "v7kjww5s2h": [["P",0,368,""]],
+    "vdbuj8tnm1": [["S",0,132,"You gather your strength and recover Investiture up to your maximum."]],
+    "vg0a7smm8d": [["L",0,236,""],["R",0,11,[[5,11," Step"]]]],
+    "vh007ogdcb": [["P",0,334,""]],
+    "w97ukfcyhx": [["PR",0,487,""]],
+    "wdipmupw15": [["PR",0,75,"You can call up this armor, which"],["PR",115,251,""],["R",281,299,[[281,294,"Shard"]]]],
+    "wdjtf238ns": [["H",0,24,""]],
+    "whlfahhz33": [["H",0,23,""]],
+    "wmbwtoz8fa": [["H",0,40,""]],
+    "x40wmqppxq": [["P",0,36,"You can call up a suit of"],["R",38,58,[[38,43,"Shard"],[48,58,""]]]],
+    "xbvqcxzq0p": [["R",33,55,[[33,43,"Take the "],[49,55," Step"]]]],
+    "xhfyq2bmic": [["LPRG",0,713,""]],
+    "xijua6pys6": [["LP",0,21,""]],
+    "xmlejfzmcw": [["L",0,258,""]],
+    "xzy72zrbwq": [["P",0,119,""]],
+    "y32o50tnfr": [["H",0,19,""]],
+    "yc07yzs001": [["P",0,149,""]],
+    "ygvue3pn6p": [["H",0,22,""]],
+    "yhgdo9b78r": [["P",0,147,""]],
+    "yxl3hohx8p": [["P",0,9,""]],
+    "yye3qdvb0f": [["P",0,340,""]],
+    "z1m10n48my": [["R",5,11,"Apprentice"]],
+    "z3fqk5mcj8": [["HPR",0,360,""]],
+    "z521ihxzau": [["P",0,15,""]],
+    "zblqdj9imo": [["L",0,216,""]],
+    "zdebncci00": [["H",0,459,""],["P",256,366,"You"],["R",174,255,"."],["R",11,17,"principles"],["R",118,124,"principles"],["R",433,438,"promises"]],
+    "zplaaijibe": [["R",0,18,[[0,13,"Shard"]]],["R",25,43,[[25,38,"Shard"]]]],
+    "zvla2uy5e0": [["P",0,207,""]],
+    "zwawr82elq": [["R",19,41,[[19,29,"Take the "],[35,41," Step"]]]],
+    "zzxb6evka5": [["P",105,121,"magic range"]]
   }
 }
