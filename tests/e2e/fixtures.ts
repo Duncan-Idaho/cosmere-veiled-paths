@@ -46,7 +46,7 @@ interface Fixtures {
   disconnect: (...pages: Page[]) => Promise<void>;
   /** Erreurs de console des sessions, apparues depuis le début de l'essai. */
   consoleErrors: (session: SessionBanc) => string[];
-  moduleStaysQuiet: void;
+  afterEachTest: void;
 }
 
 interface WorkerFixtures {
@@ -121,10 +121,22 @@ export const test = kit.extend<Fixtures & { bystanderSession: SessionBanc }, Wor
     });
   },
 
-  // Chaque essai vérifie, dans chaque session ouverte, qu'aucune erreur de console ne vient du module.
-  moduleStaysQuiet: [
+  // Après chaque essai, avant la remise à zéro du kit, dans chaque session ouverte : fenêtres au repos, puis aucune
+  // erreur de console venue du module.
+  afterEachTest: [
     async ({ sessions, consoleErrors }, use) => {
       await use();
+      // Le kit ne ferme que les fenêtres `rendered` : une fiche en train de se rendre lui échapperait, et ne se fermerait
+      // qu'à la suppression de son acteur, pendant l'essai suivant.
+      for (const { page } of sessions) await attendreRepos(page);
+      for (const { page } of sessions) {
+        await page.waitForFunction(() => {
+          const { RENDERING } = foundry.applications.api.ApplicationV2.RENDER_STATES;
+          return [...foundry.applications.instances.values()].every(
+            (app: any) => app.state !== RENDERING,
+          );
+        });
+      }
       for (const session of sessions) {
         expect(
           moduleErrors(consoleErrors(session), MODULE_ID),
