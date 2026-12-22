@@ -9,6 +9,7 @@ import {
   type SheetItem,
 } from './documents';
 import { completeOnce, type EventType } from './goals';
+import { redrawHud, type CombatHud } from './hud';
 import { judge, neutralFor } from './judge';
 import { startOfficial } from './official';
 import { reviewText, VeilPanel } from './panel';
@@ -86,6 +87,13 @@ function renderItemSheets(actor: SheetActor): void {
   }
 }
 
+/** Le HUD de combat d'Argon, s'il est là, ouvert chez le joueur sur ce personnage. */
+function renderHud(actor: SheetActor): void {
+  redrawHud((ui as unknown as { ARGON?: CombatHud }).ARGON, actor, () =>
+    game.tooltip!.deactivate(),
+  );
+}
+
 /** Mots, textes neutres ou compendiums lus : le joueur se prépare à nouveau, les panneaux et fiches du MJ se relisent. */
 function refreshAll(): void {
   if (isGM()) {
@@ -99,6 +107,7 @@ function refreshAll(): void {
     if (!isGM()) actor.reset();
     actor.render();
     renderItemSheets(actor);
+    if (!isGM()) renderHud(actor);
   }
 }
 
@@ -239,7 +248,9 @@ Hooks.on('updateActor', (actor: unknown, changes: object) => {
   if (!foundry.utils.hasProperty(changes, `flags.${MODULE_ID}`)) return;
   announceReveal(actor as SheetActor);
   renderItemSheets(actor as SheetActor);
-  if (!isGM()) renderChatCards(actor as SheetActor);
+  if (isGM()) return;
+  renderChatCards(actor as SheetActor);
+  renderHud(actor as SheetActor);
 });
 
 Hooks.once('ready', () => startOfficial(refreshAll));
