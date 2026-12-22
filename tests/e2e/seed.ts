@@ -17,7 +17,10 @@ import { activerModules, attendrePret } from './kit/foundry.mjs';
 
 /** Coche ou décoche des modules dans le monde, puis recharge. */
 export async function enableModules(page: Page, ids: string[], active = true): Promise<void> {
-  if (active) return activerModules(page, ids);
+  if (active) {
+    await activerModules(page, ids);
+    return;
+  }
   await page.evaluate(async (modules) => {
     const configuration = { ...game.settings.get('core', 'moduleConfiguration') };
     for (const id of modules) configuration[id] = false;
