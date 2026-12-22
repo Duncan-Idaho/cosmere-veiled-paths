@@ -135,8 +135,9 @@ test('joueur : arbre ouvert, autres voiles baissés, textes réécrits et suivis
 
     // Spren avant les autres, puis le reste, puis retour en arrière, fiche ouverte.
     await setVeils(gm, hero.uuid, ['stormlight', 'radiant']);
-    tooltip = await expectOpen(player, path, VEILED.glow.name, 'glow');
-    await expect(tooltip).toContainText(ITEMS.glow.description);
+    // Le nom ne change pas ici : le survol est rejoué jusqu'au texte qui change, pas sur l'ancienne infobulle.
+    tooltip = await expectOpen(player, path, ITEMS.glow.description, 'glow');
+    await expect(tooltip).toContainText(VEILED.glow.name);
     await expect(tooltip).toContainText(CONNECTION);
     await expect(tooltip).toContainText(VEILED.goal.name);
     await expect.poll(() => groupTitles(player)).toEqual([GROUP]);
@@ -145,8 +146,8 @@ test('joueur : arbre ouvert, autres voiles baissés, textes réécrits et suivis
     await expect(tooltip).toContainText(ITEMS.goal.name);
     expect(await treeLinks(path)).toBe(1);
     await setVeils(gm, hero.uuid, ['spren']);
-    tooltip = await expectOpen(player, path, ITEMS.glow.name, 'glow');
-    await expect(tooltip).toContainText(VEILED.glow.description);
+    tooltip = await expectOpen(player, path, VEILED.glow.description, 'glow');
+    await expect(tooltip).toContainText(ITEMS.glow.name);
     await expect.poll(() => groupTitles(player)).toEqual([VEILED.group]);
     // Le MJ lit l'original.
     const gmPath = await openTree(gm, hero.items.path);
