@@ -49,6 +49,7 @@ import {
 } from './veil';
 import { TREE_VIEW, veilTreeView, type TreeView } from './tree';
 import { readVeils, stageVeils, VEILS, VEILS_FLAG, type Flagged } from './veils';
+import { wrapMethod } from './wrap';
 
 const isGM = () => game.user?.isGM ?? true;
 const veiled = (item: VeilableItem) => !isGM() && isCovered(item, judge(item.actor));
@@ -136,18 +137,21 @@ interface Message {
 // Les cartes enregistrent le texte de leur auteur : le joueur voit le neutre à l'affichage, quel que soit l'auteur.
 // Le hook `renderChatMessageHTML` passe avant l'enrichissement du système, qui remplace l'en-tête et le contenu.
 Hooks.once('ready', () => {
-  const prototype = CONFIG.ChatMessage.documentClass.prototype as unknown as Message;
-  const render = prototype.renderHTML;
-  prototype.renderHTML = async function (options) {
-    const html = await render.call(this, options);
-    const actor = this.speakerActor;
-    const id = this.getFlag('cosmere-rpg', 'message.item') as string | undefined;
-    const item = id && actor ? findCardItem(actor, id, cardTitle(html)) : undefined;
-    const describe = (item as { getDescriptionHTML?: () => Promise<string> } | undefined)
-      ?.getDescriptionHTML;
-    if (item && describe) refreshCard(html, await describe.call(item));
-    return html;
-  };
+  wrapMethod<Message, [object?], Promise<HTMLElement>>(
+    CONFIG.ChatMessage.documentClass.prototype,
+    'CONFIG.ChatMessage.documentClass.prototype',
+    'renderHTML',
+    async function (wrapped, options) {
+      const html = await wrapped(options);
+      const actor = this.speakerActor;
+      const id = this.getFlag('cosmere-rpg', 'message.item') as string | undefined;
+      const item = id && actor ? findCardItem(actor, id, cardTitle(html)) : undefined;
+      const describe = (item as { getDescriptionHTML?: () => Promise<string> } | undefined)
+        ?.getDescriptionHTML;
+      if (item && describe) refreshCard(html, await describe.call(item));
+      return html;
+    },
+  );
 });
 
 /** Les cartes déjà affichées suivent l'état des voiles. */
