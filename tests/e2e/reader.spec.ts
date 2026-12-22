@@ -40,8 +40,10 @@ const use = (page: Page, uuid: string, id: string) =>
 async function expectCards(page: Page, count: number, text: { name: string; description: string }) {
   const cards = page.locator('#chat .chat-message');
   await expect(cards).toHaveCount(count);
-  await expect(cards.locator('.name-stacked .title')).toHaveText(Array(count).fill(text.name));
-  await expect(cards.locator('.details .wrapper')).toHaveText(
+  await expect(cards.locator('.chat-card-section.description .name-stacked .title')).toHaveText(
+    Array(count).fill(text.name),
+  );
+  await expect(cards.locator('.chat-card-section.description .details .wrapper')).toHaveText(
     Array(count).fill(new RegExp(text.description)),
   );
 }
@@ -106,12 +108,12 @@ test('la fiche d’un voisin, en observateur, suit le voile du lecteur', async (
   await addNeighbour(gm);
   const sheet = await openActor(player, NEIGHBOUR);
   await showTab(sheet, 'actions');
-  await expect(sheet.getByText(ITEMS.breathe.name)).toBeVisible();
+  await expect(sheet.getByText(ITEMS.breathe.name, { exact: true })).toBeVisible();
   await setVeiled(gm, hero.uuid, true);
-  await expect(sheet.getByText(VEILED.breathe.name)).toBeVisible();
-  await expect(sheet.getByText(ITEMS.breathe.name)).toHaveCount(0);
+  await expect(sheet.getByText(VEILED.breathe.name, { exact: true })).toBeVisible();
+  await expect(sheet.getByText(ITEMS.breathe.name, { exact: true })).toHaveCount(0);
   await setVeiled(gm, hero.uuid, false);
-  await expect(sheet.getByText(ITEMS.breathe.name)).toBeVisible();
+  await expect(sheet.getByText(ITEMS.breathe.name, { exact: true })).toBeVisible();
 });
 
 /** L'appel d'un autre module, tel que le README le donne (`regles.js`). */
