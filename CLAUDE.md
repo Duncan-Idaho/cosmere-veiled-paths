@@ -180,8 +180,8 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`. Les points marqués
 ## Cartes de chat, dialogues et HUD (#8)
 
 - ✔ Une carte d'action (`message.item`, uuid ou id d'un item de l'acteur qui parle) enregistre le texte de son auteur. Le
-  module enveloppe `renderHTML` de la classe de message (posé à `ready` : le hook `renderChatMessageHTML` passe avant
-  l'enrichissement du système) : il reprend nom et description de l'item tel que ce client le prépare
+  module enveloppe `renderHTML` de la classe de message (posé à `setup` : ✔ Foundry dessine
+  le chat avant `ready` ; le hook `renderChatMessageHTML` passe avant l'enrichissement du système) : il reprend nom et description de l'item tel que ce client le prépare
   (`getDescriptionHTML`), réécrit ou original selon les voiles. Le texte
   stocké n'est jamais lu ni modifié ; une carte du joueur, enregistrée neutre, montre l'original après la révélation.
   Au changement de voile, les cartes de l'acteur sont rendues à nouveau (`ui.chat.updateMessage`).
@@ -206,6 +206,8 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`. Les points marqués
 - `src/reader.ts` le juge à chaque appel, sans cache : les items se préparent avant les hooks. `Judge.reader` le porte, et
   `shownVeils` donne l'état à appliquer ; `readVeils` reste l'état réglé (panneau, proposition, annonce, repères du MJ).
 - `followReader` (`main.ts`) relit tout quand la réponse change : voile, propriété, création ou suppression d'un personnage.
+- ✔ Sans canevas (banc, ou réglage du joueur), un changement de propriété échoue dans Foundry 13 chez le joueur avant
+  `updateActor` : l'affichage ne suit qu'au changement suivant ou au rechargement.
 - Carte dont l'item n'est pas sur l'acteur (supprimé, ou joué depuis un compendium) : texte enregistré réécrit par le
   vocabulaire, chez le lecteur voilé seulement, si l'item ou le titre est au catalogue.
 - API publique (`src/api.ts`, décrite dans le README) : `isVeiledReader`, `readerText`. Noms à garder stables.

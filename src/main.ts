@@ -153,7 +153,8 @@ async function veilLostCard(html: HTMLElement, id: string): Promise<void> {
 
 // Les cartes enregistrent le texte de leur auteur : le joueur voit le neutre à l'affichage, quel que soit l'auteur.
 // Le hook `renderChatMessageHTML` passe avant l'enrichissement du système, qui remplace l'en-tête et le contenu.
-Hooks.once('ready', () => {
+// `setup` : au chargement, Foundry dessine le chat avant `ready`.
+Hooks.once('setup', () => {
   wrapMethod<Message, [object?], Promise<HTMLElement>>(
     CONFIG.ChatMessage.documentClass.prototype,
     'CONFIG.ChatMessage.documentClass.prototype',

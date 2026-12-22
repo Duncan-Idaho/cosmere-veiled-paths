@@ -86,6 +86,14 @@ test('les cartes d’un voisin non voilé suivent le voile du lecteur', async ({
   await expectCards(player, 3, VEILED.breathe);
 
   // Le personnage voilé change de mains, revient, puis disparaît.
+  // Le banc est sans canevas : chez un joueur, Foundry y cherche les jetons à un changement de propriété, et échoue avant le
+  // hook. Une couche vide suffit.
+  await player.evaluate(() => {
+    Object.defineProperty(canvas, 'tokens', {
+      configurable: true,
+      value: { placeables: [], cycleTokens: () => undefined },
+    });
+  });
   const own = (level: number) =>
     gm.evaluate(
       async ({ uuid, level }) => {
@@ -101,6 +109,7 @@ test('les cartes d’un voisin non voilé suivent le voile du lecteur', async ({
   await expectCards(player, 3, VEILED.breathe);
   await gm.evaluate(async (uuid) => (await fromUuid(uuid)).delete(), hero.uuid);
   await expectCards(player, 3, ITEMS.breathe);
+  await player.evaluate(() => delete canvas.tokens);
 });
 
 test('la fiche d’un voisin, en observateur, suit le voile du lecteur', async ({ gm, player }) => {
