@@ -1,7 +1,6 @@
 // Prépare le monde d'essai, par l'API de Foundry, depuis une session MJ.
 import type { Page } from '@playwright/test';
 import {
-  BYSTANDER,
   CONNECTION,
   GROUP,
   HERO,
@@ -13,33 +12,25 @@ import {
   RULES_ID,
   type ItemKey,
 } from './content';
-import { waitForReady } from './foundry';
+import { settle } from './fixtures';
+import { activerModules, attendrePret } from './kit/foundry.mjs';
 
 /** Coche ou décoche des modules dans le monde, puis recharge. */
 export async function enableModules(page: Page, ids: string[], active = true): Promise<void> {
-  await page.evaluate(
-    async ({ modules, active }) => {
-      const missing = modules.filter((id) => !game.modules.get(id));
-      if (missing.length) throw new Error(`modules absents de l'instance : ${missing.join(', ')}`);
-      const configuration = { ...game.settings.get('core', 'moduleConfiguration') };
-      for (const id of modules) configuration[id] = active;
-      await game.settings.set('core', 'moduleConfiguration', configuration);
-    },
-    { modules: ids, active },
-  );
+  if (active) return activerModules(page, ids);
+  await page.evaluate(async (modules) => {
+    const configuration = { ...game.settings.get('core', 'moduleConfiguration') };
+    for (const id of modules) configuration[id] = false;
+    await game.settings.set('core', 'moduleConfiguration', configuration);
+  }, ids);
   await page.reload();
-  await waitForReady(page);
+  await attendrePret(page);
 }
 
-/** Les joueurs, sans mot de passe, et le compendium des items fictifs. */
+/** Le compendium des items fictifs ; les joueurs sont créés par la mise en place du kit. */
 export async function seedWorld(page: Page): Promise<void> {
   await page.evaluate(
-    async ({ players, packName, texts, groupName, connection }) => {
-      for (const name of players) {
-        if (!game.users.getName(name)) {
-          await User.create({ name, role: CONST.USER_ROLES.PLAYER });
-        }
-      }
+    async ({ packName, texts, groupName, connection }) => {
       if (game.packs.get(`world.${packName}`)) return;
       const pack = await foundry.documents.collections.CompendiumCollection.createCompendium({
         name: packName,
@@ -192,7 +183,6 @@ export async function seedWorld(page: Page): Promise<void> {
       });
     },
     {
-      players: [PLAYER, BYSTANDER],
       packName: PACK,
       groupName: GROUP,
       connection: CONNECTION,
@@ -215,15 +205,17 @@ export interface Hero {
 
 /** Refait les deux personnages du joueur ; `keys` : les items du premier, copiés du compendium. */
 export async function resetHeroes(page: Page, keys: ItemKey[]): Promise<Hero> {
-  return page.evaluate(
+  const created = await page.evaluate(
     async ({ keys, texts, hero, otherHero, player, packName, rules }) => {
       await Actor.deleteDocuments(game.actors.map((actor: any) => actor.id));
       await ChatMessage.deleteDocuments(game.messages.map((message: any) => message.id));
       const ownership = { [game.users.getName(player).id]: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER };
+      // Marque du banc : la remise à zéro du kit supprime ces personnages après l'essai.
+      const flags = { world: { banc: 'essai' } };
       // Foundry ne rend pas forcément les documents créés dans l'ordre demandé : on les retrouve par leur nom.
       await Actor.implementation.create([
-        { name: hero, type: 'character', ownership },
-        { name: otherHero, type: 'character', ownership },
+        { name: hero, type: 'character', ownership, flags },
+        { name: otherHero, type: 'character', ownership, flags },
       ]);
       const actor = game.actors.getName(hero);
       const other = game.actors.getName(otherHero);
@@ -234,13 +226,6 @@ export async function resetHeroes(page: Page, keys: ItemKey[]): Promise<Hero> {
         return item;
       });
       await actor.createEmbeddedDocuments('Item', data);
-      // Le système relie ensuite les talents à leur Path, sans qu'on puisse l'attendre.
-      for (let previous = '', quiet = 0; quiet < 3;) {
-        await new Promise((resolve) => setTimeout(resolve, 200));
-        const current = JSON.stringify(actor.toObject().items);
-        quiet = current === previous ? quiet + 1 : 0;
-        previous = current;
-      }
       return {
         uuid: actor.uuid,
         otherUuid: other.uuid,
@@ -259,6 +244,9 @@ export async function resetHeroes(page: Page, keys: ItemKey[]): Promise<Hero> {
       rules: RULES_ID,
     },
   );
+  // Le système relie ensuite les talents à leur Path : on attend que la page soit au repos.
+  await settle(page);
+  return created;
 }
 
 /** Rend le compendium visible ou non aux joueurs, puis recharge le joueur : c'est ce qu'il lit en arrivant. */
@@ -272,5 +260,5 @@ export async function setPackVisible(gm: Page, player: Page, visible: boolean): 
     { packName: PACK, level: visible ? 'OBSERVER' : 'NONE' },
   );
   await player.reload();
-  await waitForReady(player);
+  await attendrePret(player);
 }

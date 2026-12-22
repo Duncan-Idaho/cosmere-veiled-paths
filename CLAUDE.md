@@ -211,28 +211,6 @@ jeu ; les textes neutres sont écrits pour lui.
 Ce qui servirait au-delà de ce module (Foundry, système, modules tiers) s'écrit dans une section « Pour le pilote » de l'état de l'issue en
 cours, ou d'une issue en `Backlog`.
 
-## Instance de test (`tests/e2e/lanceur/`)
-
-Les bancs et les essais à la main se font dans une instance Foundry jetable, lancée par le lanceur de ce dépôt. Il
-installe les versions de `tests/e2e/lanceur/manifeste.json`, démarre Foundry sur un port libre de `127.0.0.1` et
-n'écrit jamais dans les données Foundry de la machine.
-
-```
-pwsh -File tests/e2e/lanceur/instance.ps1 lancer -Nom <nom> -Module <worktree>\dist
-pwsh -File tests/e2e/lanceur/instance.ps1 arreter -Nom <nom>     # par pid ; supprimer pour effacer
-```
-
-Prérequis du poste (Windows, PowerShell 7), fournis hors de ce dépôt et réglés une fois pour l'utilisateur Windows :
-
-- `FOUNDRY_TEST_ROOT` : racine des instances (défaut `%LOCALAPPDATA%\foundry-test`), avec la copie de Foundry
-  (`foundry/v<génération>/resources/app`) et la licence signée. À la première activation seulement,
-  `FOUNDRY_LICENSE_KEY` dans un fichier env ignoré par Git, donné par `-Secrets` (bancs : `FOUNDRY_SECRETS_FILE`) ; une
-  session ne lit jamais ce fichier.
-- `FOUNDRY_TEST_PROTECTED` : dossiers de la machine où rien ne doit être écrit, séparés par « ; ».
-
-Les fichiers du lanceur sont une copie : on ne les modifie pas ici (une nouvelle copie arrive par une issue de ce
-dépôt) ; un défaut se signale dans « Pour le pilote ».
-
 ## Développement
 
 ```
@@ -249,16 +227,30 @@ npm run test:e2e   # banc en jeu, sur le poste seulement
 - Textes dans `lang/en.json`, clés sous `CVP` ; classes CSS au préfixe `cvp-`.
 - Un essai en jeu fait le geste réel (souris, dialogues), en MJ **et** en joueur.
 
-### Banc e2e (Playwright, sur le poste seulement)
+### Bancs
 
-- Licence de Foundry : **pas en CI**. À rejouer avant de fusionner une PR qui change ce qui se voit en jeu.
-- `npm run test:e2e` construit le module et part d'une instance neuve `cvp-e2e-<empreinte du worktree>`, arrêtée par pid à
-  la fin. `E2E_KEEP=1` la laisse en marche ; `E2E_URL=<adresse>` rejoue dessus (mise au point seulement).
-- Un MJ (`Gamemaster`), un joueur (`Joueur e2e`) et, si l'essai le demande, un joueur sans personnage
-  (`Autre joueur e2e`), sans mot de passe, en sessions séparées (`fixtures.ts`) ; les
-  personnages sont refaits à chaque essai (`seed.ts`, `resetHeroes`), les gestes sont dans `sheets.ts`.
-- Items fictifs dans `content.ts`, types et sections que donnerait un module de règles dans `regles/`. Aucun texte ni image
-  sous licence.
+Le banc e2e passe par le **service de bancs** du poste, avec le kit de `tests/e2e/kit/` (version dans `VERSION`). Le
+module ne lance jamais Foundry. Le guide `tests/e2e/kit/BANCS.md` dit la mise en place, la remise à zéro, l'attente de
+repos et le suivi : le lire avant de toucher au banc. Les fichiers du kit ne se modifient pas ici (une nouvelle version
+arrive par une issue de ce dépôt) ; un défaut se signale dans « Pour le pilote ».
+
+- Environnement de l'utilisateur, jamais dans le dépôt : `FOUNDRY_BANCS_JETON`. Sans lui, ou sans service : « banc en jeu
+  non disponible », sans repli. Licence de Foundry : **pas en CI**.
+- `npm run test:e2e` construit le module, réserve une place, joue tous les essais et la libère, même en échec. Pendant le
+  travail : `npm run build` puis `npx playwright test --grep "<motif>"`. Avant de fusionner une PR qui change ce qui se
+  voit en jeu : le banc complet, en arrière-plan.
+- Essai à la main : il n'y a plus d'instance lancée par ce dépôt ; le geste réel se joue par un essai du banc.
+- Un MJ (`Gamemaster`) et un joueur (`Joueur e2e`), connectés une fois par worker ; un joueur sans personnage
+  (`Autre joueur e2e`), connecté au premier essai qui le demande, puis gardé (`fixtures.ts`). Un essai qui les veut
+  absents les déconnecte (`disconnect`). Sans mot de passe.
+- Entre deux essais, rien n'est rechargé : les personnages sont marqués et refaits (`seed.ts`, `resetHeroes`), un réglage
+  se change par `reglages.poser`, et un essai qui remplace une fonction de la page la remet (ou recharge la page). Les
+  gestes sont dans `sheets.ts`.
+- Pas d'attente fixe : un état, ou le repos des pages (`settle`, `repos.mjs` copié dans `regles/`, qui enveloppe les
+  gestionnaires de `Hooks` : la fonction d'origine est sous `Symbol.for('banc.repos.origine')`).
+- Items fictifs dans `content.ts`, types et sections que donnerait un module de règles dans `regles/` (module d'essai
+  `cvp-e2e-rules`). Aucun texte ni image sous licence. Un autre contenu de l'instance reste inactif (`global-setup.ts`
+  le contrôle).
 - « Enregistré » se juge sur `_source` des deux clients **et** sur ce que le serveur donne à un nouvel arrivant
   (`readItems`).
 - Navigateur absent : `npx playwright install chromium`.

@@ -1,6 +1,10 @@
 // Règles fictives du banc : ce qu'un module de règles enregistre auprès du système.
 /* global Hooks, cosmereRPG */
 import catalogue from './catalogue.js';
+import { suivreHooks } from './repos.mjs';
+
+// Attente de repos du banc (copie du kit) : avant tout `Hooks.on` de ce module.
+suivreHooks();
 
 const source = 'cvp-e2e-rules';
 

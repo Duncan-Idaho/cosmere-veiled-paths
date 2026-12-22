@@ -7,7 +7,6 @@ declare const CONFIG: any;
 declare const Hooks: any;
 declare const foundry: any;
 declare const fromUuid: any;
-declare const User: any;
 declare const Actor: any;
 declare const Item: any;
 declare const ChatMessage: any;

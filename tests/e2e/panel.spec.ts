@@ -1,8 +1,8 @@
 // Voiles et panneau du MJ (#5) : gestes du MJ dans le panneau, effet chez le joueur, rien d'enregistré sur les items.
 import type { Locator, Page } from '@playwright/test';
 import { HERO, ITEMS, MODULE_ID, OTHER_HERO, VEILED, type ItemKey } from './content';
-import { expect, test } from './fixtures';
-import { waitForReady } from './foundry';
+import { expect, settle, test } from './fixtures';
+import { attendrePret } from './kit/foundry.mjs';
 import { STAGE_VEILS } from './leaks';
 import { resetHeroes } from './seed';
 import { completeGoal, editItem, openActor, powers, readItems, showTab } from './sheets';
@@ -96,7 +96,7 @@ test('étapes et voiles se changent dans les deux sens, pour ce personnage seule
   await expect.poll(() => stored(gm, hero.uuid)).toEqual(custom);
   for (const page of [gm, player]) {
     await page.reload();
-    await waitForReady(page);
+    await attendrePret(page);
   }
   const again = await openPanel(gm);
   for (const [id, lowered] of Object.entries(custom)) {
@@ -161,6 +161,7 @@ test('le joueur n’a ni bouton, ni panneau, ni liste de mots', async ({ gm, pla
 test('un paragraphe du MJ reste tel quel chez le joueur, et ses mots voilés lui sont signalés', async ({
   gm,
   player,
+  reglages,
 }) => {
   const hero = await resetHeroes(gm, KEYS);
   const own = '<p>Your spren waits for an answer.</p>';
@@ -198,14 +199,10 @@ test('un paragraphe du MJ reste tel quel chez le joueur, et ses mots voilés lui
   await veil(opened, 'spren').click();
 
   // Les mots à chercher se règlent, sans recharger.
-  try {
-    await gm.evaluate((id) => game.settings.set(id, 'words.spren', 'answer'), MODULE_ID);
-    await expect(review).toContainText('“answer”');
-    await gm.evaluate((id) => game.settings.set(id, 'words.spren', 'moth'), MODULE_ID);
-    await expect(review).toHaveCount(0);
-  } finally {
-    await gm.evaluate((id) => game.settings.set(id, 'words.spren', 'spren, Nahel'), MODULE_ID);
-  }
+  await reglages.poser(`${MODULE_ID}.words.spren`, 'answer');
+  await expect(review).toContainText('“answer”');
+  await reglages.poser(`${MODULE_ID}.words.spren`, 'moth');
+  await expect(review).toHaveCount(0);
 });
 
 test('un item hors catalogue garde son texte, même s’il contient un mot voilé', async ({
@@ -264,7 +261,10 @@ for (const who of ['MJ', 'joueur'] as const) {
   });
 }
 
-test('proposition refusée, réglage voile par voile, et goals sans proposition', async ({ gm }) => {
+test('proposition refusée, réglage voile par voile, et goals sans proposition', async ({
+  gm,
+  player,
+}) => {
   const hero = await resetHeroes(gm, ['path', 'goal']);
   const sheet = await openActor(gm);
   const reset = (veils: object, level = 0) =>
@@ -306,7 +306,7 @@ test('proposition refusée, réglage voile par voile, et goals sans proposition'
     return goal.id;
   }, hero.uuid);
   await completeGoal(sheet, personal);
-  await gm.waitForTimeout(1_000);
+  await settle(gm, player);
   await expect(proposal(gm)).toHaveCount(0);
 });
 
