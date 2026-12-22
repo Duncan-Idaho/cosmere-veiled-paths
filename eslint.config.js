@@ -8,9 +8,10 @@ export default tseslint.config(
       '.cache/',
       'test-results/',
       'playwright-report/',
-      'tests/e2e/lanceur/',
       'tests/e2e/kit/',
       'tests/e2e/regles/catalogue.js',
+      // Copie du kit, telle quelle.
+      'tests/e2e/regles/repos.mjs',
     ],
   },
   js.configs.recommended,

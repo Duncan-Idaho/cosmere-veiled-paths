@@ -2,7 +2,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { ITEMS, MODULE_ID, OTHER_HERO, SENSITIVE, VEILED, type ItemKey } from './content';
 import { expect, test } from './fixtures';
-import { waitForReady } from './foundry';
+import { attendrePret } from './kit/foundry.mjs';
 import { enableModules, resetHeroes, type Hero } from './seed';
 import {
   actorSheet,
@@ -104,7 +104,7 @@ test('voilé avant l’arrivée du joueur : aucun onglet ne montre l’original'
   const hero = await resetHeroes(gm, KEYS);
   await setVeiled(gm, hero.uuid, true);
   await player.reload();
-  await waitForReady(player);
+  await attendrePret(player);
   const sheet = await openActor(player);
   for (const tab of TABS) {
     await showTab(sheet, tab);
@@ -178,19 +178,22 @@ test.describe('rien de neutre n’est enregistré', () => {
     gm,
     player,
   }) => {
-    await player.evaluate(
-      (id) =>
-        Hooks.events.preUpdateItem
-          .filter(({ fn }: any) => String(fn).includes('dropVeiledChanges'))
-          .forEach(({ hook, fn }: any) => Hooks.off(hook ?? 'preUpdateItem', fn)) ?? id,
-      MODULE_ID,
-    );
+    await player.evaluate(() => {
+      // `repos.mjs` enveloppe les gestionnaires : on lit la fonction d'origine.
+      const origin = Symbol.for('banc.repos.origine');
+      Hooks.events.preUpdateItem
+        .filter(({ fn }: any) => String(fn[origin] ?? fn).includes('dropVeiledChanges'))
+        .forEach(({ fn }: any) => Hooks.off('preUpdateItem', fn));
+    });
     const goal = await editItem(player, sheet, 'goals', hero.items.goal);
     await nameField(goal).evaluate((field: HTMLInputElement) => (field.disabled = false));
     await setProgress(goal, 1);
     await expect.poll(() => level(gm)).toBe(1);
     const { base } = await readItems(gm, hero.uuid);
     expect(base.find(({ _id }) => _id === hero.items.goal).name).toBe(VEILED.goal.name);
+    // Le gestionnaire retiré revient avec la page.
+    await player.reload();
+    await attendrePret(player);
   });
 
   test('le joueur déplace et duplique un item', async ({ gm, player }) => {
@@ -225,7 +228,7 @@ test.describe('rien de neutre n’est enregistré', () => {
     await enableModules(gm, [MODULE_ID], false);
     try {
       await player.reload();
-      await waitForReady(player);
+      await attendrePret(player);
       const plain = await openActor(player);
       await showTab(plain, 'actions');
       await expect(plain.getByText(ITEMS.inhale.name)).toBeVisible();
@@ -238,6 +241,8 @@ test.describe('rien de neutre n’est enregistré', () => {
       await expectSourcesIntact([gm, player], hero.uuid, before);
     } finally {
       await enableModules(gm, [MODULE_ID]);
+      await player.reload();
+      await attendrePret(player);
     }
   });
 

@@ -3,8 +3,6 @@
 export const MODULE_ID = 'cosmere-veiled-paths';
 /** Module de règles fictif (`regles/`) : types, compétences et section d'actions que le système seul n'a pas. */
 export const RULES_ID = 'cvp-e2e-rules';
-export const WORLD = 'essai';
-export const GM = 'Gamemaster';
 export const PLAYER = 'Joueur e2e';
 /** Un second joueur, propriétaire d'aucun personnage. */
 export const BYSTANDER = 'Autre joueur e2e';
@@ -57,13 +55,6 @@ export const VEILED = {
   goal: { name: 'Say the Test Words', description: 'Say the words.' },
   path: { description: 'There is more to this path than you know yet.' },
 } as const;
-
-/** Une instance de recette de l'humain (`…recette…`) n'est jamais effacée par un banc. */
-export function assertInstanceName(name: string): void {
-  if (/recette/i.test(name)) {
-    throw new Error(`${name} : nom réservé à la recette de l'humain, en prendre un autre`);
-  }
-}
 
 /** Les erreurs de console qui viennent du module (message ou pile qui le nomme). */
 export function moduleErrors(errors: readonly string[], moduleId: string): string[] {
