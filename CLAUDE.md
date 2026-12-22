@@ -192,6 +192,9 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`. Les points marqués
 - HUD : le système n'en a pas (le suivi de combat n'affiche que des noms de combattants). Argon
   (`enhancedcombathud-cosmere-rpg`) lit `item.name` et `item.system.description` de l'acteur, donc les données préparées :
   neutre sans code du module. ✔ Essayé avec Argon 4.1.2 et le vrai Handbook (#24), à l'étape 1.
+- ✔ Argon écrit noms et infobulles à son rendu et ne se redessine que sur les changements d'items : au changement de voile,
+  `src/hud.ts` relie à nouveau le HUD ouvert chez le joueur à sa cible (#35). Essayé avec Argon 4.1.2 et son module Cosmere
+  1.0.2, règles fictives ; le banc n'a pas Argon, `tests/e2e/hud.spec.ts` en joue une doublure.
 
 ## Migration des personnages caviardés (#10, #20)
 
