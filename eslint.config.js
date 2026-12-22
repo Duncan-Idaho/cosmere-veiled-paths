@@ -9,6 +9,7 @@ export default tseslint.config(
       'test-results/',
       'playwright-report/',
       'tests/e2e/lanceur/',
+      'tests/e2e/kit/',
       'tests/e2e/regles/catalogue.js',
     ],
   },
