@@ -185,6 +185,9 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`. Les points marqués
   (`getDescriptionHTML`), réécrit ou original selon les voiles. Le texte
   stocké n'est jamais lu ni modifié ; une carte du joueur, enregistrée neutre, montre l'original après la révélation.
   Au changement de voile, les cartes de l'acteur sont rendues à nouveau (`ui.chat.updateMessage`).
+- ✔ libWrapper actif : l'enveloppe lui est confiée (`src/wrap.ts`, type `WRAPPER`), sinon elle remplace la méthode. Une
+  méthode remplacée à côté d'un module qui l'enveloppe par libWrapper (Advanced Cards) fait signaler un conflit à chaque
+  chargement (#36). Au banc, `libwrapper.spec.ts` active libWrapper, et les règles fictives jouent l'autre module.
 - ✔ Fenêtres de dialogue : rien de propre au module, elles lisent les données préparées. ✔ Essayé (#20, geste réel du joueur) sur les fenêtres de jet du système
   (`RollConfigurationDialog` par une compétence, `AttackConfigurationDialog` par l'action d'une arme) : titre et contenu
   neutres à l'étape 1, même formule que chez le MJ, original une fois révélé. Le titre d'attaque prend `item.name`, déjà

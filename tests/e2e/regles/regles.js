@@ -1,5 +1,5 @@
 // Règles fictives du banc : ce qu'un module de règles enregistre auprès du système.
-/* global Hooks, cosmereRPG */
+/* global Hooks, cosmereRPG, game */
 import catalogue from './catalogue.js';
 import { suivreHooks } from './repos.mjs';
 
@@ -30,4 +30,18 @@ Hooks.once('init', () => {
     default: false,
     filter: (item) => item.isAction() && item.getFlag(source, 'light') === true,
   });
+});
+
+// Un autre module qui enveloppe `renderHTML` par libWrapper, comme Cosmere Advanced Cards (#36).
+Hooks.once('setup', () => {
+  if (!game.modules.get('lib-wrapper')?.active) return;
+  globalThis.libWrapper.register(
+    source,
+    'CONFIG.ChatMessage.documentClass.prototype.renderHTML',
+    function (wrapped, ...args) {
+      return wrapped(...args);
+    },
+    'WRAPPER',
+  );
+  game.modules.get(source).wrapsCards = true;
 });
