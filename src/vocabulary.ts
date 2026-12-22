@@ -6,9 +6,9 @@ import { WORD_VEILS, type Words } from './veils.ts';
 const STEP = '(First|Second|Third|Fourth|Fifth) Ideal';
 
 const VOCABULARY: readonly Rule[] = [
-  ['S', /Breathe Stormlight/g, 'Recharge Investiture'],
+  ['S', /\bBreathe Stormlight/gi, 'Recharge Investiture'],
   ['S', /infused spheres?/gi, 'reserves'],
-  ['S', /(?:the )?Stormlight/gi, 'Investiture'],
+  ['S', /(?:\bthe )?Stormlight/gi, 'Investiture'],
   ['P', /Nahel bond/gi, 'magic'],
   ['P', /(?<=\b(?:your|their|his|her|its|my|our) )\w*spren\b/gi, 'magic'],
   ['P', /\ban? \w*spren\b/gi, 'a presence'],

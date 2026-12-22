@@ -37,6 +37,12 @@ export function readVeils({ flags }: Flagged): VeilState {
   return stateOf((veil) => stored?.[veil] === true);
 }
 
+/** Les voiles d'un personnage tels qu'un client les applique : pour un lecteur voilé (`reader.ts`), Stormlight est baissé partout. */
+export function shownVeils(actor: Flagged, reader = false): VeilState {
+  const state = readVeils(actor);
+  return reader ? { ...state, stormlight: true } : state;
+}
+
 /** L'arbre de talents suit le seul voile Surges ; ouvert, ses textes suivent les autres voiles (`tree.ts`). */
 export const isTreeOpen = (state: VeilState): boolean => !state.surges;
 

@@ -85,6 +85,7 @@ export async function seedWorld(page: Page): Promise<void> {
       );
       const flame = await create('flame', 'talent', { id: 'flame' });
       await create('inhale', 'action', { id: 'inhale' });
+      await create('breathe', 'action', { id: 'breathe' });
 
       const glow = await create('glow', 'talent', { id: 'glow' });
 

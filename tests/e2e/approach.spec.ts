@@ -217,9 +217,9 @@ test.describe('rien de neutre n’est enregistré', () => {
     expect(copy.name).toBe(ITEMS.inhale.name);
     expect(copy.system.description.value).toContain(ITEMS.inhale.description);
     await expectSourcesIntact([gm, player], hero.uuid, before);
-    // La copie est chez un personnage non voilé : elle montre l'original.
+    // La copie est chez un personnage non voilé, mais son lecteur est voilé (#42) : il la lit neutre.
     await showTab(other, 'actions');
-    await expect(other.getByText(ITEMS.inhale.name)).toBeVisible();
+    await expect(other.getByText(VEILED.inhale.name)).toBeVisible();
   });
 
   test('le module désactivé, l’original revient', async ({ gm, player }) => {

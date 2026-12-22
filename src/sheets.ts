@@ -2,7 +2,7 @@ import { plainBlock } from './blocks.ts';
 import { knownFragments } from './catalogue.ts';
 import { rewriteHtml, rewriteText } from './fragments.ts';
 import type { Judge } from './veil.ts';
-import { readVeils, type Flagged } from './veils.ts';
+import { shownVeils, type Flagged } from './veils.ts';
 import { vocabularyFragments } from './vocabulary.ts';
 
 const TEXT_ATTRIBUTES = ['data-tooltip', 'title', 'placeholder', 'aria-label'] as const;
@@ -16,8 +16,8 @@ export interface Relabel {
   html(value: string): string;
 }
 
-export function relabel(actor: Flagged, { words, label }: Judge): Relabel {
-  const state = readVeils(actor);
+export function relabel(actor: Flagged, { words, label, reader }: Judge): Relabel {
+  const state = shownVeils(actor, reader);
   const text = (value: string) => {
     const trimmed = value.trim();
     if (!trimmed) return value;

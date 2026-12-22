@@ -1,4 +1,5 @@
 import { isOfficial } from './official';
+import { isVeiledReader } from './reader';
 import { readWords, readWorldTexts } from './settings';
 import { readTexts, resolveText, type TextKey } from './texts';
 import type { Judge } from './veil';
@@ -17,5 +18,6 @@ export const neutralFor = (actor: Flagged | null, key: TextKey): string =>
 export const judge = (actor: Flagged | null): Judge => ({
   words: readWords(),
   label: neutralFor(actor, 'label'),
+  reader: isVeiledReader(),
   isOfficial,
 });

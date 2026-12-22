@@ -1,4 +1,6 @@
-import { addCatalogue, type Catalogue } from './catalogue.ts';
+import { api } from './api';
+import { addCatalogue, knownFragments, type Catalogue } from './catalogue.ts';
+import { plainBlock } from './blocks.ts';
 import bundled from './catalogue.json';
 import { MODULE_ID } from './constants';
 import {
@@ -14,6 +16,7 @@ import { judge, neutralFor } from './judge';
 import { startOfficial } from './official';
 import { reviewText, VeilPanel } from './panel';
 import { proposeNextStage, type Goal } from './proposal';
+import { isVeiledReader } from './reader';
 import { announceReveal, rememberVeils } from './announce';
 import { readOption, registerSettings } from './settings';
 import { escapeHtml } from './texts';
@@ -26,6 +29,7 @@ import {
   markVeiled,
   refreshCard,
   relabel,
+  rewriteLabels,
   actorSheetLabels,
   cardTitle,
   neutraliseTreeTab,
@@ -41,6 +45,7 @@ import {
   hasVeiledTree,
   isTreeClosed,
   isTreeLinkHidden,
+  itemVeils,
   reviewOf,
   TREE_TYPES,
   veilPrepared,
@@ -48,7 +53,7 @@ import {
   type VeilableItem,
 } from './veil';
 import { TREE_VIEW, veilTreeView, type TreeView } from './tree';
-import { readVeils, stageVeils, VEILS, VEILS_FLAG, type Flagged } from './veils';
+import { readVeils, shownVeils, stageVeils, VEILS, VEILS_FLAG, type Flagged } from './veils';
 import { wrapMethod } from './wrap';
 
 const isGM = () => game.user?.isGM ?? true;
@@ -103,7 +108,7 @@ function refreshAll(): void {
     }
   }
   for (const actor of game.actors as unknown as Iterable<SheetActor>) {
-    const state = readVeils(actor);
+    const state = shownVeils(actor, isVeiledReader());
     if (!VEILS.some((veil) => state[veil])) continue;
     if (!isGM()) actor.reset();
     actor.render();
@@ -134,9 +139,22 @@ interface Message {
   renderHTML(options?: object): Promise<HTMLElement>;
 }
 
+/**
+ * Carte d'un item que l'acteur ne porte pas : supprimé depuis, ou joué par le MJ depuis un compendium ou le monde. Pour un
+ * lecteur voilé, le texte enregistré est réécrit s'il vient du catalogue.
+ */
+async function veilLostCard(html: HTMLElement, id: string): Promise<void> {
+  const section = html.querySelector('.chat-card-section.description');
+  if (!section) return;
+  const source = id.includes('.') ? ((await fromUuid(id)) as unknown as VeilableItem | null) : null;
+  const known = source ? isKnown(source) : knownFragments(plainBlock(cardTitle(html).trim()));
+  if (known) rewriteLabels(section, relabel({ flags: {} }, judge(null)));
+}
+
 // Les cartes enregistrent le texte de leur auteur : le joueur voit le neutre à l'affichage, quel que soit l'auteur.
 // Le hook `renderChatMessageHTML` passe avant l'enrichissement du système, qui remplace l'en-tête et le contenu.
-Hooks.once('ready', () => {
+// `setup` : au chargement, Foundry dessine le chat avant `ready`.
+Hooks.once('setup', () => {
   wrapMethod<Message, [object?], Promise<HTMLElement>>(
     CONFIG.ChatMessage.documentClass.prototype,
     'CONFIG.ChatMessage.documentClass.prototype',
@@ -149,15 +167,16 @@ Hooks.once('ready', () => {
       const describe = (item as { getDescriptionHTML?: () => Promise<string> } | undefined)
         ?.getDescriptionHTML;
       if (item && describe) refreshCard(html, await describe.call(item));
+      else if (id && isVeiledReader()) await veilLostCard(html, id);
       return html;
     },
   );
 });
 
-/** Les cartes déjà affichées suivent l'état des voiles. */
-function renderChatCards(actor: SheetActor): void {
+/** Les cartes déjà affichées suivent l'état des voiles ; sans acteur, toutes les cartes d'un item. */
+function renderChatCards(actor?: SheetActor): void {
   for (const message of game.messages as unknown as Iterable<Message>) {
-    if (message.speakerActor === actor)
+    if (actor ? message.speakerActor === actor : message.getFlag('cosmere-rpg', 'message.item'))
       void (ui.chat as unknown as { updateMessage(message: Message): unknown }).updateMessage(
         message,
       );
@@ -167,6 +186,7 @@ function renderChatCards(actor: SheetActor): void {
 Hooks.once('init', () => {
   registerSettings(refreshAll);
   addCatalogue(bundled as unknown as Catalogue);
+  (game.modules!.get(MODULE_ID) as unknown as { api: typeof api }).api = api;
 });
 
 // `i18nInit` : le système a posé sa classe d'item (`init`), les textes sont chargés, et aucun document n'est
@@ -248,6 +268,43 @@ Hooks.once('ready', () => {
   });
 });
 
+let wasReader = false;
+
+/**
+ * L'utilisateur devient un lecteur voilé, ou cesse de l'être : tous les personnages se lisent autrement chez lui, ceux des
+ * jetons non liés compris.
+ */
+function followReader(): void {
+  const reader = isVeiledReader();
+  if (reader === wasReader) return;
+  wasReader = reader;
+  const actors = new Set(game.actors as unknown as Iterable<SheetActor>);
+  for (const { speakerActor } of game.messages as unknown as Iterable<Message>) {
+    if (speakerActor) actors.add(speakerActor);
+  }
+  for (const { actor } of canvas?.tokens?.placeables ?? []) {
+    if (actor) actors.add(actor as unknown as SheetActor);
+  }
+  for (const actor of actors) {
+    const by = judge(actor);
+    if ([...allItems(actor.items)].some((item) => itemVeils(item, by).includes('stormlight'))) {
+      actor.reset();
+      renderItemSheets(actor);
+      renderHud(actor);
+    }
+    // Les étiquettes de la fiche changent, même sans item concerné ; une fiche fermée ne s'ouvre pas.
+    actor.render();
+  }
+  renderChatCards();
+}
+
+Hooks.once('ready', () => (wasReader = isVeiledReader()));
+Hooks.on('createActor', followReader);
+Hooks.on('deleteActor', followReader);
+Hooks.on('updateActor', (_actor: unknown, changes: object) => {
+  if ('flags' in changes || 'ownership' in changes) followReader();
+});
+
 Hooks.on('updateActor', (actor: unknown, changes: object) => {
   if (!foundry.utils.hasProperty(changes, `flags.${MODULE_ID}`)) return;
   announceReveal(actor as SheetActor);
@@ -325,7 +382,7 @@ on('renderItemSheetV2', (sheet: Sheet & Partial<TalentsSheet>, element: HTMLElem
   if (!(TREE_TYPES as readonly string[]).includes(item.type)) return;
   const closed = treeClosed(item);
   if (closed) neutraliseTreeTab(element, neutralFor(item.actor, 'tree'));
-  if (!isGM() && isTreeLinkHidden(item)) removeTreeLink(element);
+  if (!isGM() && isTreeLinkHidden(item, by.reader)) removeTreeLink(element);
   // L'arbre rouvert sur l'onglet affiché : le système ne dimensionne la vue qu'au changement d'onglet.
   if (closedTrees.get(sheet) && !closed && sheet.tab === 'talents') {
     setTimeout(() => void sheet.onTabChange?.());

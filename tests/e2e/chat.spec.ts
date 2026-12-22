@@ -1,6 +1,7 @@
 // Ce qui sort de la fiche (#8) : cartes de chat de l'auteur MJ ou joueur, fenêtres de jet et de dialogue.
 import { ITEMS, VEILED } from './content';
 import { expect, test } from './fixtures';
+import { attendrePret } from './kit/foundry.mjs';
 import { forbidden, leaks, STAGE_VEILS } from './leaks';
 import { resetHeroes } from './seed';
 import { openActor, readItems, showTab } from './sheets';
@@ -63,6 +64,11 @@ test('les cartes du MJ et du joueur sont neutres chez le joueur, avant et après
       expect(await leaks(player.locator('#chat'), /lantern bearers/i)).toEqual([]);
     }
   }
+  // Le joueur arrive sur un chat déjà rempli : les cartes du MJ y sont neutres aussi.
+  await player.reload();
+  await attendrePret(player);
+  await expect(chat(player)).toHaveCount(3);
+  await expect.poll(() => leaks(player.locator('#chat'), pattern)).toEqual([]);
   // Rien de neutre n'est enregistré dans les items.
   expect((await readItems(gm, hero.uuid)).base).toEqual(before);
 });

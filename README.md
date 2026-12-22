@@ -40,6 +40,30 @@ a veiled topic are rewritten. The GM always reads the originals. The rules are n
 The module recognises the items of the official content modules without containing any of their text. It never changes a
 text the GM wrote: it points out the words that still give something away.
 
+A player whose own character does not know about Stormlight yet should not learn it from a neighbour. While the
+_Stormlight_ veil is lowered on at least one character they own, that player also reads the neutral words on everybody
+else's actions: chat cards, including those already in the log, and any sheet they can open. The other five veils only
+concern the character they are set on. The GM and the other players see no change.
+
+## For module developers
+
+If your module shows an action name that it stored itself, ask this one how the current user should read it:
+
+```js
+const veiledPaths = game.modules.get('cosmere-veiled-paths')?.api;
+const label = veiledPaths?.readerText(name) ?? name;
+```
+
+The `api` object exists from the `init` hook on, and only while the module is active. Call it from `ready` or later.
+
+| Function | Returns |
+| --- | --- |
+| `isVeiledReader(user = game.user)` | `true` if this user is not a GM and owns a character whose _Stormlight_ veil is lowered |
+| `readerText(text, user = game.user)` | the plain text (no HTML) as this user should read it; unchanged if they are not a veiled reader |
+
+Use the result for display only, never save it. The answer changes when a veil is raised or lowered: render again on
+`updateActor` when the change touches `flags.cosmere-veiled-paths`.
+
 ## What it is not
 
 This is not a security feature. A player's browser receives all the data of their character, and compendiums are left
