@@ -6,7 +6,7 @@ import {
   isTreeSheetOpen,
   foundWords,
   readCovered,
-  readVeils,
+  shownVeils,
   VEILS,
   WORD_VEILS,
   wordVeils,
@@ -46,6 +46,8 @@ export interface Judge {
   words: Words;
   /** Remplace un mot ajouté par le MJ aux listes. */
   label: string;
+  /** L'utilisateur est un lecteur voilé (`reader.ts`). */
+  reader?: boolean;
   /**
    * Le bloc est-il celui d'un compendium de module ? `undefined` : pas encore lu ; il est alors traité comme tel, pour ne
    * rien montrer en attendant.
@@ -98,7 +100,7 @@ export function itemVeils(item: VeilableItem, by: Judge): Veil[] {
 /** Le joueur voit autre chose que l'original. */
 export function isCovered(item: VeilableItem, by: Judge): boolean {
   if (!item.actor) return false;
-  const state = readVeils(item.actor);
+  const state = shownVeils(item.actor, by.reader);
   return VEILS.some((veil) => state[veil]) && itemVeils(item, by).some((veil) => state[veil]);
 }
 
@@ -138,18 +140,20 @@ export const hasVeiledTree = (item: VeilableItem): boolean =>
 
 /** L'arbre est fermé au joueur tant que le voile Surges est baissé. */
 export const isTreeClosed = (item: VeilableItem): boolean =>
-  hasVeiledTree(item) && !isTreeOpen(readVeils(item.actor!));
+  hasVeiledTree(item) && !isTreeOpen(shownVeils(item.actor!));
 
 /** Le lien vers la fiche de l'arbre est retiré au joueur : elle montre l'original. */
-export const isTreeLinkHidden = (item: VeilableItem): boolean =>
-  hasVeiledTree(item) && !isTreeSheetOpen(readVeils(item.actor!));
+export const isTreeLinkHidden = (item: VeilableItem, reader = false): boolean =>
+  hasVeiledTree(item) && !isTreeSheetOpen(shownVeils(item.actor!, reader));
 
 /**
  * Réécrit les textes préparés selon les voiles baissés. À appeler après la préparation du système, qui tire
  * `system.id` du nom. Un item que le MJ a voilé à la main prend les textes génériques.
  */
 export function veilPrepared(item: VeilableItem, by: Judge, texts: NeutralTexts): void {
-  if (item.actor) rewriteItem(item, readVeils(item.actor), by, texts, chosenVeil(item));
+  if (item.actor) {
+    rewriteItem(item, shownVeils(item.actor, by.reader), by, texts, chosenVeil(item));
+  }
 }
 
 /** Le nom d'origine tel que ces voiles le laissent lire, pour tout item (groupe d'un arbre compris). */

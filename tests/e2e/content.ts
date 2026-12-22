@@ -29,6 +29,7 @@ export const ITEMS = {
   wickbinding: { name: 'Wickbinding', description: 'A spren helps you tie two wicks together.' },
   flare: { name: 'Stormlight Flare', description: 'Burn Stormlight to dazzle a moth.' },
   inhale: { name: 'Inhale Stormlight', description: 'Draw Stormlight from a nearby lantern.' },
+  breathe: { name: 'Breathe Stormlight', description: 'Breathe Stormlight from a bright lamp.' },
   spark: { name: 'Radiant Spark', description: 'Your spren lights a candle for you.' },
   flame: { name: 'Steady Flame', description: 'The candle no longer flickers near a spren.' },
   glow: { name: 'Stormlight Glow', description: 'A spren polishes the lamp glass.' },
@@ -47,6 +48,10 @@ export const itemHtml = (key: ItemKey): string =>
 /** Ce que le joueur lit quand tous les voiles sont baissés (règles de `catalogue.ts`). */
 export const VEILED = {
   inhale: { name: 'Refill the Lamp', description: 'Gather your strength.' },
+  breathe: {
+    name: 'Recharge Investiture',
+    description: 'Recharge Investiture from a bright lamp.',
+  },
   flare: { name: 'Bright Flare' },
   spark: { name: 'Bright Spark', description: 'A candle lights up for you.' },
   glow: { name: 'Investiture Glow', description: 'The lamp glass gleams.' },

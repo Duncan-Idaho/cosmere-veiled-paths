@@ -6,7 +6,7 @@ import type { Relabel } from './sheets.ts';
 import { rewriteLabels } from './sheets.ts';
 import { chosenVeil, rewriteItem, rewriteName, type Judge, type NeutralTexts } from './veil.ts';
 import type { VeilableItem } from './veil.ts';
-import { readVeils, VEILS, wordVeils, type VeilState } from './veils.ts';
+import { shownVeils, VEILS, wordVeils, type VeilState } from './veils.ts';
 import { knownFragments } from './catalogue.ts';
 
 export const TREE_VIEW = 'app-talent-tree-view';
@@ -76,7 +76,7 @@ async function withRewritten(
 ): Promise<void> {
   const { name } = item;
   const description = { ...item.system.description };
-  const state = readVeils(actor);
+  const state = shownVeils(actor, by.reader);
   // Le personnage a peut-être déjà ce talent, voilé à la main par le MJ.
   const own = [...actor.items].find(
     ({ type, _source }) => type === item.type && _source.system.id === item._source.system.id,
@@ -154,9 +154,9 @@ export function veilTreeView(
   };
 
   replace('mouseover-node', async (event) => {
-    const state = readVeils(actor);
-    if (!anyLowered(state)) return view.onMouseOverNode(event);
     const { by, labels } = rewriter();
+    const state = shownVeils(actor, by.reader);
+    if (!anyLowered(state)) return view.onMouseOverNode(event);
     const names = await referenceNames(event.node.data, state, by);
     await run(event, () => view.onMouseOverNode(event));
     // Le système vient d'afficher l'infobulle, et le navigateur ne l'a pas encore dessinée.
@@ -183,7 +183,9 @@ export function veilTreeView(
   world.visible = false;
   const renderCanvas = view.renderCanvas.bind(view);
   view.renderCanvas = async (force) => {
-    const changed = rewriteTitles(view.canvasTree.nodes ?? [], readVeils(actor), rewriter().by);
+    const { by } = rewriter();
+    const state = shownVeils(actor, by.reader);
+    const changed = rewriteTitles(view.canvasTree.nodes ?? [], state, by);
     // Le cadre d'un groupe se mesure sur son titre.
     if (changed) await view.canvasTree.refresh();
     await renderCanvas(force || changed);

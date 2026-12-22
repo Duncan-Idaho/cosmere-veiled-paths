@@ -45,3 +45,11 @@ Hooks.once('setup', () => {
   );
   game.modules.get(source).wrapsCards = true;
 });
+
+// Un autre module qui affiche un nom d'action enregistré ailleurs, comme Cosmere Advanced Encounters (#42) : l'appel du README.
+Hooks.once('init', () => {
+  game.modules.get(source).actionLabel = (name) => {
+    const veiledPaths = game.modules.get('cosmere-veiled-paths')?.api;
+    return veiledPaths?.readerText(name) ?? name;
+  };
+});

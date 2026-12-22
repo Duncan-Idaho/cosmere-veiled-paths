@@ -52,6 +52,24 @@ const seen = (veilable: VeilableItem, judge: Judge = by) => {
   return [veilable.name, veilable.system.description?.value];
 };
 
+describe('lecteur voilé (#42)', () => {
+  const reader = { ...by, reader: true };
+
+  it('lit neutre l’action d’un personnage non voilé, et elle seule relève de Stormlight', () => {
+    expect(seen(known('breathe', stageVeils(4)), reader)).toEqual([
+      VEILED.breathe.name,
+      `<p>${VEILED.breathe.description}</p>`,
+    ]);
+    // Les autres voiles restent ceux du personnage.
+    expect(seen(known('spark', stageVeils(4)), reader)[0]).toBe(ITEMS.spark.name);
+    expect(isCovered(known('breathe', stageVeils(4)), reader)).toBe(true);
+  });
+
+  it('un autre lecteur garde le vrai nom', () => {
+    expect(seen(known('breathe', stageVeils(4)))[0]).toBe(ITEMS.breathe.name);
+  });
+});
+
 describe('reconnaissance', () => {
   it('par type et identifiant : un item hors catalogue n’est pas touché, même s’il dit un mot voilé', () => {
     const own = item('Spren Net', '<p>Catches a spren.</p>', { id: 'spren-net' });

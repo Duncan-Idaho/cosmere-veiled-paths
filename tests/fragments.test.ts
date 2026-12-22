@@ -51,6 +51,24 @@ describe('vocabulaire', () => {
       'A magic user and their magic draw Investiture; the magical powers of a presence.',
     );
   });
+
+  it.each([
+    ['Breathe Stormlight', 'Recharge Investiture'],
+    ['breathe stormlight', 'Recharge Investiture'],
+    ['BREATHE STORMLIGHT', 'Recharge Investiture'],
+    [
+      'You can breathe Stormlight as a free action.',
+      'You can Recharge Investiture as a free action.',
+    ],
+    ['Draw the Stormlight from a lamp.', 'Draw Investiture from a lamp.'],
+    ['The Stormlight fades', 'Investiture fades'],
+    ['She breathes stormlight', 'She breathes Investiture'],
+    ['bathe Stormlight', 'bathe Investiture'],
+  ])('Stormlight : « %s »', (text, expected) => {
+    const fragments = vocabularyFragments(text, by.words, 'Unfamiliar');
+    expect(rewriteText(text, fragments, lowered('stormlight'))).toBe(expected);
+    expect(rewriteText(text, fragments, lowered('spren', 'radiant'))).toBe(text);
+  });
 });
 
 describe('fragments', () => {

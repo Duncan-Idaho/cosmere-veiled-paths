@@ -199,6 +199,17 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`. Les points marqués
   `src/hud.ts` relie à nouveau le HUD ouvert chez le joueur à sa cible (#35). Essayé avec Argon 4.1.2 et son module Cosmere
   1.0.2, règles fictives ; le banc n'a pas Argon, `tests/e2e/hud.spec.ts` en joue une doublure.
 
+## Lecteur voilé (#42)
+
+- Demande de l'humain du 2026-12-22 : un joueur (pas MJ) propriétaire d'au moins un personnage au voile Stormlight baissé
+  lit ce voile comme baissé chez **tous** les personnages. Les cinq autres voiles restent ceux du personnage.
+- `src/reader.ts` le juge à chaque appel, sans cache : les items se préparent avant les hooks. `Judge.reader` le porte, et
+  `shownVeils` donne l'état à appliquer ; `readVeils` reste l'état réglé (panneau, proposition, annonce, repères du MJ).
+- `followReader` (`main.ts`) relit tout quand la réponse change : voile, propriété, création ou suppression d'un personnage.
+- Carte dont l'item n'est pas sur l'acteur (supprimé, ou joué depuis un compendium) : texte enregistré réécrit par le
+  vocabulaire, chez le lecteur voilé seulement, si l'item ou le titre est au catalogue.
+- API publique (`src/api.ts`, décrite dans le README) : `isVeiledReader`, `readerText`. Noms à garder stables.
+
 ## Migration des personnages caviardés (#10, #20)
 
 - Les items marqués par la macro (`flags.world.caviarde`) se migrent depuis le panneau du MJ (`src/migrate.ts`,
