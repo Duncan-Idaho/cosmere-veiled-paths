@@ -18,7 +18,8 @@ const VOCABULARY: readonly Rule[] = [
   ['R', new RegExp(STEP, 'gi'), '$1 Step'],
   ['R', /squire/g, 'apprentice'],
   ['R', /Squire/g, 'Apprentice'],
-  ['R', /Radiant (path|order|Investiture)/gi, '$1'],
+  // `\s+` : un gabarit du système peut couper l'étiquette en deux lignes (type d'un Path sous cosmere-rpg 3.2.0).
+  ['R', /Radiant\s+(path|order|Investiture)/gi, '$1'],
   ['R', /^Radiant$/g, 'Path'],
   ['R', /\bKnights? Radiant|\bRadiants\b/g, 'magic users'],
   ['R', / \(Radiant\)/g, ''],

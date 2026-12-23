@@ -151,6 +151,9 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`. Les points marqués
 
 ## Affichage du joueur (#6)
 
+- ✔ `cosmere-rpg` 3.2.0 coupe en deux lignes le type d'un Path (« Radiant ⏎ Path ») : les règles du vocabulaire admettent
+  tout blanc entre les deux mots (#46). Son bouton « Open Talent Tree » (onglet Talents du personnage) ouvre la fiche
+  d'item : mêmes voiles, `tree.spec.ts` le vise (essai sauté avant la 3.2.0).
 - ✔ Les infobulles des conditions (`data-tooltip`, HTML tiré d'un journal du système) contiennent « Radiant » : réécrites au
   rendu, comme l'identifiant (`system.id`) et l'onglet Events d'un item du catalogue. Un champ réécrit est désactivé (non
   envoyé avec le formulaire).

@@ -3,7 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 import { CONNECTION, GROUP, ITEMS, SENSITIVE, VEILED } from './content';
 import { expect, test } from './fixtures';
 import { attendrePret } from './kit/foundry.mjs';
-import { VEIL_IDS } from './leaks';
+import { leaks, VEIL_IDS } from './leaks';
 import { resetHeroes } from './seed';
 import { editItem, itemSheet, openActor, setVeils, showTab, type Veil } from './sheets';
 
@@ -12,6 +12,10 @@ const STAGE: Record<1 | 2, Veil[]> = {
   1: [...VEIL_IDS],
   2: ['surges', 'spren', 'radiant', 'lore'],
 };
+
+/** La version du système est au moins la 3.2.0. */
+const hasTreeButton = (version: string): boolean =>
+  version.localeCompare('3.2.0', undefined, { numeric: true }) >= 0;
 
 /** Ouvre la fiche du Path depuis la fiche du personnage, sur l'onglet Talents. */
 async function openTree(page: Page, id: string): Promise<Locator> {
@@ -94,6 +98,38 @@ test('joueur : l’arbre suit les voiles sans recharger, dans les deux sens', as
   await expectOpen(player, path);
 
   expect(await player.evaluate(() => (window as any).sameLoad)).toBe(true);
+});
+
+// cosmere-rpg 3.2.0 : bouton « Open Talent Tree » dans l'onglet Talents du personnage.
+test('joueur : le bouton « Open Talent Tree » suit les voiles', async ({ gm, player }) => {
+  const version = await gm.evaluate(() => game.system.version);
+  test.skip(!hasTreeButton(version), `pas de bouton sous cosmere-rpg ${version}`);
+  const hero = await resetHeroes(gm, ['path', 'spark']);
+  const open = async () => {
+    const sheet = await openActor(player);
+    await showTab(sheet, 'talents');
+    await sheet
+      .locator('.tab[data-tab="talents"] [data-action="open-talent-tree"]')
+      .first()
+      .click();
+    const path = itemSheet(player, hero.items.path);
+    await expect(path.locator('.tab[data-tab="talents"]')).toBeVisible();
+    return path;
+  };
+  const close = async (path: Locator) => {
+    await path.locator('[data-action="close"]').click();
+    await expect(path).toHaveCount(0);
+  };
+
+  await setVeils(gm, hero.uuid, STAGE[1]);
+  let path = await open();
+  await expectClosed(path);
+  expect(await leaks(path)).toEqual([]);
+  await close(path);
+
+  await setVeils(gm, hero.uuid, ['stormlight', 'spren', 'radiant', 'philosophy', 'lore']);
+  path = await open();
+  await expectOpen(player, path, VEILED.spark.name);
 });
 
 test('joueur : arbre ouvert, autres voiles baissés, textes réécrits et suivis sans recharger', async ({
