@@ -1,6 +1,7 @@
 // Prépare le monde d'essai, par l'API de Foundry, depuis une session MJ.
 import type { Page } from '@playwright/test';
 import {
+  BYSTANDER,
   CONNECTION,
   GROUP,
   HERO,
@@ -252,6 +253,37 @@ export async function resetHeroes(page: Page, keys: ItemKey[]): Promise<Hero> {
   await settle(page);
   return created;
 }
+
+export const NEIGHBOUR = 'Unveiled Neighbour';
+
+/** Un personnage non voilé du second joueur, que le premier peut observer. */
+export const addNeighbour = (gm: Page): Promise<{ uuid: string; item: string }> =>
+  gm.evaluate(
+    async ({ name, owner, item }) => {
+      const { OWNER, OBSERVER } = CONST.DOCUMENT_OWNERSHIP_LEVELS;
+      const actor = await Actor.implementation.create({
+        name,
+        type: 'character',
+        ownership: { default: OBSERVER, [game.users.getName(owner).id]: OWNER },
+        flags: { world: { banc: 'essai' } },
+      });
+      const pack = game.packs.get('world.cvp-e2e-items');
+      const source = (await pack.getDocuments()).find((entry: any) => entry.name === item);
+      const [created] = await actor.createEmbeddedDocuments('Item', [source.toObject()]);
+      return { uuid: actor.uuid, item: created.id };
+    },
+    { name: NEIGHBOUR, owner: BYSTANDER, item: ITEMS.breathe.name },
+  );
+
+/** Joue une action d'un personnage, depuis cette page. */
+export const use = (page: Page, uuid: string, id: string): Promise<void> =>
+  page.evaluate(
+    async ({ uuid, id }) => {
+      const actor: any = await fromUuid(uuid);
+      await actor.useItem(actor.items.get(id));
+    },
+    { uuid, id },
+  );
 
 /** Rend le compendium visible ou non aux joueurs, puis recharge le joueur : c'est ce qu'il lit en arrivant. */
 export async function setPackVisible(gm: Page, player: Page, visible: boolean): Promise<void> {
