@@ -180,13 +180,17 @@ test.describe('avec Advanced Encounters', () => {
     // Stormlight révélée, le personnage du joueur garde ses autres voiles, chez lui seulement.
     const removed = (name: string) => [`Remove used action: ${name}`];
     await gm.evaluate(
-      async ({ id, name }) => game.combat.combatants.get(id).useSpecialAction({ cost: 1, name }),
-      { id: own, name: ITEMS.spark.name },
+      async ({ id, from, name }) => {
+        // La classe des actions dépensées n'est pas publiée : on la prend sur une action du voisin.
+        const UsedAction = game.combat.combatants.get(from).specialActionsUsed[0].constructor;
+        await game.combat.combatants.get(id).useSpecialAction(new UsedAction(1, name));
+      },
+      { id: own, from: next, name: ITEMS.spark.name },
     );
     await expect.poll(() => tooltips(tracker(player), own)).toEqual(removed(VEILED.spark.name));
-    for (const page of [gm, other]) {
-      await expect.poll(() => tooltips(tracker(page), own)).toEqual(removed(ITEMS.spark.name));
-    }
+    // Le second joueur n'observe pas ce personnage : Advanced Encounters ne lui en montre pas les actions.
+    await expect.poll(() => tooltips(tracker(gm), own)).toEqual(removed(ITEMS.spark.name));
+    expect(await tooltips(tracker(other), own)).toEqual([]);
     await row(tracker(player), own).locator('[data-action="restoreSpecialAction"]').click();
     await expect.poll(() => tooltips(tracker(player), own)).toEqual([]);
     await setVeiled(gm, hero.uuid, true);
