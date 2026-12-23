@@ -1,9 +1,18 @@
 // Affichage du joueur (#6) : à chaque étape, rien de ce que les voiles baissés cachent n'est lisible.
 import { ITEMS, VEILED } from './content';
 import { expect, test } from './fixtures';
-import { forbidden, leaksInTabs, STAGE_VEILS } from './leaks';
+import { forbidden, leaksInTabs, STAGE_VEILS, VEIL_IDS } from './leaks';
 import { resetHeroes } from './seed';
-import { actorSheet, editItem, itemSheet, openActor, readItems, showTab, type Tab } from './sheets';
+import {
+  actorSheet,
+  editItem,
+  itemSheet,
+  openActor,
+  readItems,
+  setVeils,
+  showTab,
+  type Tab,
+} from './sheets';
 import type { Page } from '@playwright/test';
 
 /** La fiche d'un Path ou d'un talent n'a pas de ligne à menu dans l'onglet : on l'ouvre par l'API. */
@@ -91,6 +100,20 @@ test('le MJ voit le repère « veiled » sur ce qui est caché, et lui seul', as
     await item.locator('[data-action="close"]').click();
     await expect(playerSheet.locator(mark)).toHaveCount(0);
   }
+});
+
+test('le type du Path se lit « Path » chez le joueur voilé, et son vrai nom chez le MJ', async ({
+  gm,
+  player,
+}) => {
+  const hero = await resetHeroes(gm, ['path']);
+  await setVeils(gm, hero.uuid, [...VEIL_IDS]);
+  // La 3.2.0 coupe l'étiquette en deux lignes : `toHaveText` réduit les blancs.
+  const type = async (page: Page) => (await openActor(page)).locator('.path .item-type');
+  await expect(await type(player)).toHaveText('Path');
+  await expect(await type(gm)).toHaveText('Radiant Path');
+  await setVeils(gm, hero.uuid, []);
+  await expect(await type(player)).toHaveText('Radiant Path');
 });
 
 test('identifiant verrouillé, et éditeur déjà ouvert quand le voile tombe ou revient', async ({

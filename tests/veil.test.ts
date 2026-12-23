@@ -12,6 +12,7 @@ import {
   type Judge,
   type VeilableItem,
 } from '../src/veil';
+import { relabel } from '../src/sheets';
 import { stageVeils, type VeilState } from '../src/veils';
 import { RULES, SOURCES } from './e2e/catalogue';
 import { ITEMS, itemHtml, VEILED, type ItemKey } from './e2e/content';
@@ -67,6 +68,15 @@ describe('lecteur voilé (#42)', () => {
 
   it('un autre lecteur garde le vrai nom', () => {
     expect(seen(known('breathe', stageVeils(4)))[0]).toBe(ITEMS.breathe.name);
+  });
+});
+
+describe('étiquette composée par le gabarit', () => {
+  // cosmere-rpg 3.2.0 met le type et le mot « Path » sur deux lignes.
+  it('le type d’un Path se lit « Path », quel que soit le blanc entre les deux mots', () => {
+    const label = '\n    Radiant \n\n    Path';
+    const actor = { flags: { [MODULE_ID]: { veils: stageVeils(1) } } };
+    expect(relabel(actor, by).text(label).trim()).toBe('Path');
   });
 });
 
