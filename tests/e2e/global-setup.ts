@@ -4,25 +4,28 @@ import { writeFileSync } from 'node:fs';
 import { buildCatalogue, checkCatalogue } from '../../scripts/build-catalogue.ts';
 import { RULES, SOURCES } from './catalogue.ts';
 import { BYSTANDER, MODULE_ID, PLAYER, RULES_ID } from './content';
+import { fetchEncounters } from './encounters';
 import { miseEnPlace } from './kit/mise-en-place.mjs';
 import { seedWorld } from './seed';
 
-const reserve = miseEnPlace({
-  module: MODULE_ID,
-  // dist/ : le module construit (`npm run build`, fait par le script npm du banc).
-  liens: ['dist', 'tests/e2e/regles'],
-  modules: [RULES_ID],
-  joueurs: [PLAYER, BYSTANDER],
-  preparer: async (page) => {
-    // L'instance peut contenir d'autres modules (contenu payant) : le banc n'en veut aucun d'actif.
-    const active = await page.evaluate(() =>
-      [...game.modules.values()].filter((m: any) => m.active).map((m: any) => m.id),
-    );
-    const others = active.filter((id: string) => id !== MODULE_ID && id !== RULES_ID);
-    if (others.length) throw new Error(`modules actifs inattendus : ${others.join(', ')}`);
-    await seedWorld(page);
-  },
-});
+const reserve = (encounters: string) =>
+  miseEnPlace({
+    module: MODULE_ID,
+    // dist/ : le module construit (`npm run build`, fait par le script npm du banc).
+    // Advanced Encounters n'est qu'installé : son essai l'active (`tracker.spec.ts`).
+    liens: ['dist', 'tests/e2e/regles', encounters],
+    modules: [RULES_ID],
+    joueurs: [PLAYER, BYSTANDER],
+    preparer: async (page) => {
+      // L'instance peut contenir d'autres modules (contenu payant) : le banc n'en veut aucun d'actif.
+      const active = await page.evaluate(() =>
+        [...game.modules.values()].filter((m: any) => m.active).map((m: any) => m.id),
+      );
+      const others = active.filter((id: string) => id !== MODULE_ID && id !== RULES_ID);
+      if (others.length) throw new Error(`modules actifs inattendus : ${others.join(', ')}`);
+      await seedWorld(page);
+    },
+  });
 
 export default async function globalSetup() {
   const catalogue = buildCatalogue(SOURCES, RULES);
@@ -32,5 +35,5 @@ export default async function globalSetup() {
     'tests/e2e/regles/catalogue.js',
     `export default ${JSON.stringify(catalogue, null, 2)};\n`,
   );
-  return reserve();
+  return reserve(await fetchEncounters())();
 }

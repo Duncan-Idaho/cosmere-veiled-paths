@@ -42,7 +42,8 @@ text the GM wrote: it points out the words that still give something away.
 
 A player whose own character does not know about Stormlight yet should not learn it from a neighbour. While the
 _Stormlight_ veil is lowered on at least one character they own, that player also reads the neutral words on everybody
-else's actions: chat cards, including those already in the log, and any sheet they can open. The other five veils only
+else's actions: chat cards, including those already in the log, any sheet they can open, and the action names in the
+combat tracker of Cosmere Advanced Encounters. The other five veils only
 concern the character they are set on. The GM and the other players see no change.
 
 ## For module developers

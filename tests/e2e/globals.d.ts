@@ -11,3 +11,4 @@ declare const fromUuid: any;
 declare const Actor: any;
 declare const Item: any;
 declare const ChatMessage: any;
+declare const Combat: any;

@@ -52,6 +52,7 @@ import {
   type NeutralTexts,
   type VeilableItem,
 } from './veil';
+import { veilTracker } from './tracker';
 import { TREE_VIEW, veilTreeView, type TreeView } from './tree';
 import { readVeils, shownVeils, stageVeils, VEILS, VEILS_FLAG, type Flagged } from './veils';
 import { wrapMethod } from './wrap';
@@ -115,6 +116,7 @@ function refreshAll(): void {
     renderItemSheets(actor);
     if (!isGM()) renderHud(actor);
   }
+  if (!isGM()) veilTrackers();
 }
 
 /**
@@ -268,6 +270,31 @@ Hooks.once('ready', () => {
   });
 });
 
+interface TrackerApp {
+  element: HTMLElement;
+  viewed: { combatants: { get(id: string): { actor: SheetActor | null } | undefined } } | null;
+}
+
+/**
+ * Les noms d'action du suivi (Advanced Encounters) : le voile du lecteur, et tous ceux du combattant si c'est son
+ * personnage. Un joueur non voilé lit le vrai nom.
+ */
+function veilTrackerApp({ element, viewed }: TrackerApp): void {
+  veilTracker(element, (id) => {
+    const actor = id ? viewed?.combatants.get(id)?.actor : null;
+    const own = actor?.isOwner ? actor : null;
+    return relabel(own ?? { flags: {} }, judge(own)).text;
+  });
+}
+
+/** Les suivis ouverts, barre latérale et fenêtre détachée, sans les rendre à nouveau. */
+function veilTrackers(): void {
+  for (const app of foundry.applications.instances.values()) {
+    if (app instanceof foundry.applications.sidebar.tabs.CombatTracker && app.rendered)
+      veilTrackerApp(app as unknown as TrackerApp);
+  }
+}
+
 let wasReader = false;
 
 /**
@@ -275,6 +302,7 @@ let wasReader = false;
  * jetons non liés compris.
  */
 function followReader(): void {
+  if (!isGM()) veilTrackers();
   const reader = isVeiledReader();
   if (reader === wasReader) return;
   wasReader = reader;
@@ -388,6 +416,10 @@ on('renderItemSheetV2', (sheet: Sheet & Partial<TalentsSheet>, element: HTMLElem
     setTimeout(() => void sheet.onTabChange?.());
   }
   closedTrees.set(sheet, closed);
+});
+
+on('renderCombatTracker', (app: TrackerApp) => {
+  if (!isGM()) veilTrackerApp(app);
 });
 
 on('renderActiveEffectConfig', (sheet: Sheet, element: HTMLElement) => {

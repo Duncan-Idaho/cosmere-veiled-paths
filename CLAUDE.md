@@ -212,6 +212,17 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`. Les points marqués
   vocabulaire, chez le lecteur voilé seulement, si l'item ou le titre est au catalogue.
 - API publique (`src/api.ts`, décrite dans le README) : `isVeiledReader`, `readerText`. Noms à garder stables.
 
+## Suivi de combat d'Advanced Encounters (#44)
+
+- Son suivi enregistre le nom d'une action tel que l'a lu celui qui l'a jouée, et le montre dans `data-tooltip-text`.
+  `src/tracker.ts` réécrit cet attribut seul, au hook `renderCombatTracker` (barre latérale et fenêtre détachée) ;
+  `action-name` et `action-group-name` rendent l'action : intacts. Rien à faire quand ces attributs n'existent pas.
+- Voiles : celui du lecteur voilé partout, et tous ceux du combattant si le joueur en est propriétaire. Un joueur non voilé
+  lit le vrai nom.
+- Le texte d'origine de chaque bouton est gardé en mémoire : `followReader` relit les suivis ouverts sans les rendre.
+- ✔ `tests/e2e/tracker.spec.ts` joue avec la **dernière release** du vrai module (`encounters.ts`, dans `.cache/`, somme
+  vérifiée ; il faut le réseau) : il échoue si elle écrit ces noms ailleurs. Celle de l'instance peut être ancienne.
+
 ## Migration des personnages caviardés (#10, #20)
 
 - Les items marqués par la macro (`flags.world.caviarde`) se migrent depuis le panneau du MJ (`src/migrate.ts`,

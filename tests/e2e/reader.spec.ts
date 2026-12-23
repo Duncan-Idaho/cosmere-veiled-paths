@@ -1,40 +1,10 @@
 // Lecteur voilé (#42) : ce que le personnage du joueur ne sait pas ne se lit pas non plus chez un autre.
 import type { Page } from '@playwright/test';
-import { BYSTANDER, ITEMS, MODULE_ID, VEILED } from './content';
+import { ITEMS, MODULE_ID, VEILED } from './content';
 import { expect, test } from './fixtures';
 import { attendrePret } from './kit/foundry.mjs';
-import { enableModules, resetHeroes } from './seed';
+import { addNeighbour, enableModules, NEIGHBOUR, resetHeroes, use } from './seed';
 import { openActor, setVeiled, setVeils, showTab } from './sheets';
-
-const NEIGHBOUR = 'Unveiled Neighbour';
-
-/** Un personnage non voilé du second joueur, que le premier peut observer. */
-const addNeighbour = (gm: Page): Promise<{ uuid: string; item: string }> =>
-  gm.evaluate(
-    async ({ name, owner, item }) => {
-      const { OWNER, OBSERVER } = CONST.DOCUMENT_OWNERSHIP_LEVELS;
-      const actor = await Actor.implementation.create({
-        name,
-        type: 'character',
-        ownership: { default: OBSERVER, [game.users.getName(owner).id]: OWNER },
-        flags: { world: { banc: 'essai' } },
-      });
-      const pack = game.packs.get('world.cvp-e2e-items');
-      const source = (await pack.getDocuments()).find((entry: any) => entry.name === item);
-      const [created] = await actor.createEmbeddedDocuments('Item', [source.toObject()]);
-      return { uuid: actor.uuid, item: created.id };
-    },
-    { name: NEIGHBOUR, owner: BYSTANDER, item: ITEMS.breathe.name },
-  );
-
-const use = (page: Page, uuid: string, id: string) =>
-  page.evaluate(
-    async ({ uuid, id }) => {
-      const actor: any = await fromUuid(uuid);
-      await actor.useItem(actor.items.get(id));
-    },
-    { uuid, id },
-  );
 
 /** Titre et texte de chaque carte affichée. */
 async function expectCards(page: Page, count: number, text: { name: string; description: string }) {
