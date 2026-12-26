@@ -6,16 +6,16 @@ const hud = (over: Partial<CombatHud> = {}) => ({
   _actor: { id: 'hero' },
   _target: token,
   _tooltip: null,
-  bind: vi.fn(),
+  refresh: vi.fn(),
   ...over,
 });
 
 describe('redrawHud', () => {
-  it('relie à nouveau le HUD ouvert sur ce personnage', () => {
+  it('redessine le HUD ouvert sur ce personnage', () => {
     const open = hud();
     const hide = vi.fn();
     redrawHud(open, { id: 'hero' }, hide);
-    expect(open.bind).toHaveBeenCalledExactlyOnceWith(token);
+    expect(open.refresh).toHaveBeenCalledOnce();
     expect(hide).not.toHaveBeenCalled();
   });
 
@@ -31,7 +31,7 @@ describe('redrawHud', () => {
     expect(() => redrawHud(undefined, { id: 'hero' }, vi.fn())).not.toThrow();
     for (const other of [hud({ _target: null }), hud({ _actor: null }), hud()]) {
       redrawHud(other, { id: other._actor && other._target ? 'other' : 'hero' }, vi.fn());
-      expect(other.bind).not.toHaveBeenCalled();
+      expect(other.refresh).not.toHaveBeenCalled();
     }
   });
 });
