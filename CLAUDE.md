@@ -209,8 +209,10 @@ essai :
   (`enhancedcombathud-cosmere-rpg`) lit `item.name` et `item.system.description` de l'acteur, donc les données préparées :
   neutre sans code du module. ✔ Essayé avec Argon 4.1.2 et le vrai Handbook (#24), à l'étape 1.
 - ✔ Argon écrit noms et infobulles à son rendu et ne se redessine que sur les changements d'items : au changement de voile,
-  `src/hud.ts` relie à nouveau le HUD ouvert chez le joueur à sa cible (#35). Essayé avec Argon 4.1.2 et son module Cosmere
-  1.0.2, règles fictives ; le banc n'a pas Argon, `tests/e2e/hud.spec.ts` en joue une doublure.
+  `src/hud.ts` demande à Argon son redessin (`refresh`) pour le HUD ouvert chez le joueur (#35). Argon 6 ignore `bind`
+  quand le HUD montre déjà cette cible (#52). Essayé avec Encounter HUD 1.1.0 sur Argon 4.1.2 (Foundry 13) et 6.0.9
+  (Foundry 14), règles fictives, noms, infobulles et tiroir ouvert ; le banc n'a pas Argon, `tests/e2e/hud.spec.ts` en
+  joue une doublure.
 
 ## Lecteur voilé (#42)
 

@@ -1,4 +1,5 @@
-// HUD de combat ouvert (#35) : Argon n'est pas dans le banc, une doublure de `ui.ARGON` écrit les noms à `bind`, comme lui.
+// HUD de combat ouvert (#35) : Argon n'est pas dans le banc, une doublure de `ui.ARGON` écrit les noms à son
+// rendu, comme lui : à `refresh`, et à `bind` seulement pour une autre cible (Argon 6 ignore la même, #52).
 import { HERO, ITEMS, VEILED } from './content';
 import { expect, test } from './fixtures';
 import { resetHeroes } from './seed';
@@ -12,11 +13,16 @@ test('le HUD ouvert chez le joueur suit le voile et la révélation', async ({ g
     document.body.append(element);
     const actor: any = game.actors.getName(name);
     const hud = {
-      _actor: actor,
-      _target: actor,
+      _actor: null as any,
+      _target: null as any,
       _tooltip: null,
+      refresh() {
+        element.textContent = [...hud._target.items].map((item: any) => item.name).join(', ');
+      },
       bind(target: any) {
-        element.textContent = [...target.items].map((item: any) => item.name).join(', ');
+        if (target === hud._target) return;
+        hud._actor = hud._target = target;
+        hud.refresh();
       },
     };
     hud.bind(actor);
