@@ -4,10 +4,10 @@ import type { Locator, Page } from '@playwright/test';
 import { ITEMS, MODULE_ID, VEILED } from './content';
 import { expect, settle, test } from './fixtures';
 import { attendrePret, fermerFenetres } from './kit/foundry.mjs';
+import { ENCOUNTERS } from './encounters';
 import { addNeighbour, enableModules, resetHeroes, use } from './seed';
 import { setVeiled, setVeils } from './sheets';
 
-const ENCOUNTERS = 'cosmere-advanced-encounters';
 const REAL = ITEMS.breathe.name;
 const NEUTRAL = VEILED.breathe.name;
 const NAMED = '[data-tooltip-text][action-name], [data-tooltip-text][action-group-name]';
@@ -69,7 +69,7 @@ const readable = (tracker: Locator): Promise<string> =>
 
 test.describe('avec Advanced Encounters', () => {
   test.beforeEach(async ({ gm, player, bystanderSession }) => {
-    await enableModules(gm, [ENCOUNTERS]);
+    await enableModules(gm, ENCOUNTERS);
     // Les notes de version du module, ouvertes au MJ à la première activation.
     await fermerFenetres(gm);
     await reload(player);
@@ -77,7 +77,7 @@ test.describe('avec Advanced Encounters', () => {
   });
   test.afterEach(async ({ gm, player, bystanderSession }) => {
     await gm.evaluate(() => Combat.deleteDocuments(game.combats.map((combat: any) => combat.id)));
-    await enableModules(gm, [ENCOUNTERS], false);
+    await enableModules(gm, ENCOUNTERS, false);
     await reload(player);
     await reload(bystanderSession.page);
   });
@@ -226,7 +226,7 @@ test('sans Advanced Encounters, le suivi du système s’affiche sans erreur', a
 }) => {
   const hero = await resetHeroes(gm, ['path', 'breathe']);
   await setVeiled(gm, hero.uuid, true);
-  expect(await player.evaluate((id) => !!game.modules.get(id)?.active, ENCOUNTERS)).toBe(false);
+  expect(await player.evaluate((id) => !!game.modules.get(id)?.active, ENCOUNTERS[1])).toBe(false);
   const errors: string[] = [];
   const listen = (error: Error) => void errors.push(String(error.stack));
   player.on('pageerror', listen);

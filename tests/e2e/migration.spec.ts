@@ -4,7 +4,7 @@ import { HERO, ITEMS, MODULE_ID, SENSITIVE, VEILED } from './content';
 import { expect, test } from './fixtures';
 import { lowered } from './leaks';
 import { resetHeroes } from './seed';
-import { openActor, readItems } from './sheets';
+import { openActor, readItems, clickPanelEntry, storedActor } from './sheets';
 
 const secret = (inner: string, revealed = false) =>
   `<section class="secret${revealed ? ' revealed' : ''}" id="secret-${Math.random().toString(36).slice(2)}">${inner}</section>`;
@@ -111,8 +111,7 @@ async function seedMacro(gm: Page, uuid: string): Promise<Record<string, string>
 const panel = (page: Page) => page.locator('.cvp-panel');
 async function openPanel(page: Page): Promise<Locator> {
   const sheet = await openActor(page, HERO);
-  await sheet.locator('.window-header [data-action="toggleControls"]').click();
-  await sheet.locator('.controls-dropdown [data-action="cvpOpenPanel"]').click();
+  await clickPanelEntry(page, sheet);
   await expect(panel(page)).toBeVisible();
   return panel(page);
 }
@@ -149,14 +148,8 @@ const seen = (
     { uuid, ids },
   );
 
-const storedVeils = (page: Page, uuid: string): Promise<unknown> =>
-  page.evaluate(
-    async ({ uuid, id }) => {
-      const world: any = await new Promise((resolve) => game.socket.emit('world', resolve));
-      return world.actors.find(({ _id }: any) => _id === uuid.split('.')[1]).flags[id]?.veils;
-    },
-    { uuid, id: MODULE_ID },
-  );
+const storedVeils = async (page: Page, uuid: string): Promise<unknown> =>
+  (await storedActor(page, uuid)).flags[MODULE_ID]?.veils;
 
 async function expectMigrated(gm: Page, player: Page, uuid: string, ids: Record<string, string>) {
   for (const page of [gm, player]) {
@@ -309,12 +302,11 @@ test('une action portée et caviardée est migrée ; relancer ne change rien', a
     { uuid: hero.uuid, carried },
   );
 
-  const stored = (page: Page) =>
+  const stored = async (page: Page) =>
     page.evaluate(
-      async ({ uuid, ids }) => {
+      async ({ uuid, ids, saved }) => {
         const actor = await fromUuid(uuid);
-        const world: any = await new Promise((resolve) => game.socket.emit('world', resolve));
-        const base = world.actors.find(({ _id }: any) => _id === actor.id).items[0].items;
+        const base = saved.items[0].items;
         const client = actor.items.contents[0].toObject().items;
         const pick = (list: any[]) =>
           Object.fromEntries(
@@ -332,7 +324,11 @@ test('une action portée et caviardée est migrée ; relancer ne change rien', a
           );
         return { base: pick(base), client: pick(client) };
       },
-      { uuid: hero.uuid, ids: CARRIED.map(({ id }) => id) },
+      {
+        uuid: hero.uuid,
+        ids: CARRIED.map(({ id }) => id),
+        saved: await storedActor(page, hero.uuid),
+      },
     );
 
   const content = await migrate(gm);

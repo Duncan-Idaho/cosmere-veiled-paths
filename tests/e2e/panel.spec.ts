@@ -5,7 +5,17 @@ import { expect, settle, test } from './fixtures';
 import { attendrePret } from './kit/foundry.mjs';
 import { STAGE_VEILS } from './leaks';
 import { resetHeroes } from './seed';
-import { completeGoal, editItem, openActor, powers, readItems, showTab } from './sheets';
+import {
+  completeGoal,
+  editItem,
+  openActor,
+  powers,
+  readItems,
+  showTab,
+  clickPanelEntry,
+  panelEntry,
+  storedActor,
+} from './sheets';
 
 const KEYS: ItemKey[] = ['path', 'goal', 'inhale', 'lampcraft', 'spark', 'flame'];
 const { 1: ALL, 2: SECOND, 4: NONE } = STAGE_VEILS;
@@ -13,13 +23,10 @@ const SURGES = [ITEMS.lampcraft.name, ITEMS.wickbinding.name];
 
 const panel = (page: Page) => page.locator('.cvp-panel');
 const proposal = (page: Page) => page.locator('.cvp-proposal');
-const menuEntry = (sheet: Locator) =>
-  sheet.locator('.controls-dropdown [data-action="cvpOpenPanel"]');
 
 async function openPanel(page: Page, name = HERO): Promise<Locator> {
   const sheet = await openActor(page, name);
-  await sheet.locator('.window-header [data-action="toggleControls"]').click();
-  await menuEntry(sheet).click();
+  await clickPanelEntry(page, sheet);
   await expect(panel(page)).toBeVisible();
   return panel(page);
 }
@@ -29,15 +36,8 @@ const stage = (opened: Locator, number: number) =>
 const veil = (opened: Locator, id: string) => opened.locator(`input[value="${id}"]`);
 
 /** L'état des voiles tel que le serveur le donne à un nouvel arrivant. */
-const stored = (page: Page, uuid: string): Promise<unknown> =>
-  page.evaluate(
-    async ({ uuid, id }) => {
-      const world: any = await new Promise((resolve) => game.socket.emit('world', resolve));
-      const actorId = uuid.split('.')[1];
-      return world.actors.find(({ _id }: any) => _id === actorId).flags[id]?.veils;
-    },
-    { uuid, id: MODULE_ID },
-  );
+const stored = async (page: Page, uuid: string): Promise<unknown> =>
+  (await storedActor(page, uuid)).flags[MODULE_ID]?.veils;
 
 /** Noms affichés au client, par nom du banc. */
 const names = (page: Page, uuid: string, ids: Record<string, string>) =>
@@ -144,7 +144,9 @@ test('le panneau liste les items concernés, actions portées par un pouvoir com
 test('le joueur n’a ni bouton, ni panneau, ni liste de mots', async ({ gm, player }) => {
   await resetHeroes(gm, KEYS);
   const sheet = await openActor(player);
-  await expect(menuEntry(sheet)).toHaveCount(0);
+  const toggle = sheet.locator('.window-header [data-action="toggleControls"]');
+  if (await toggle.isVisible()) await toggle.click();
+  await expect(panelEntry(player)).toHaveCount(0);
 
   for (const [page, count] of [
     [gm, 3],

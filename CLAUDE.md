@@ -34,7 +34,7 @@ dans les issues GitHub.
 
 | Dépendance | Version | Source |
 | --- | --- | --- |
-| Foundry VTT | 13.351 (travail) ; 14.371 surveillée | code non public : pas de lien |
+| Foundry VTT | 13.351 (travail) ; 14.371 essayée et déclarée (#48) | code non public : pas de lien |
 | Système `cosmere-rpg` | 3.1.2 (minimum déclaré 3.0.0) | `the-metalworks/cosmere-rpg`, tag `release-3.1.2` |
 
 Lire le code d'une dépendance à son tag (clone en lecture seule hors du dépôt), jamais sa branche principale. Ces
@@ -77,6 +77,16 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`. Les points marqués
   (`src/system/applications/component-system/component.ts`), donc par le hook de rendu de la fiche.
 - Foundry 13 est la version de travail ; rien qui casse en 14 : pas d'AppV1 nouvelle, pas de jQuery dans les hooks de
   rendu, éléments DOM natifs.
+
+## Foundry 14 (#48)
+
+Essayé en 14.371 avec le système porté (3.2.0.1) et le Handbook 3.1.1 : aucun défaut du module. Ce qui diffère pour un
+essai :
+
+- Le menu d'en-tête d'une fiche est rendu hors de la fiche, sans `data-action` sur ses entrées (`panelEntry`).
+- La demande `world` répétée répond `retryAfter` : ce que le serveur a enregistré se lit par
+  `SocketInterface.dispatch('modifyDocument', …)` (`storedActor`).
+- Le système range les actions portées sous `system.__embedded` dans les données brutes du serveur.
 
 ## État des voiles (#5)
 
@@ -223,8 +233,9 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`. Les points marqués
 - Voiles : celui du lecteur voilé partout, et tous ceux du combattant si le joueur en est propriétaire. Un joueur non voilé
   lit le vrai nom.
 - Le texte d'origine de chaque bouton est gardé en mémoire : `followReader` relit les suivis ouverts sans les rendre.
-- ✔ `tests/e2e/tracker.spec.ts` joue avec la **dernière release** du vrai module (`encounters.ts`, dans `.cache/`, somme
-  vérifiée ; il faut le réseau) : il échoue si elle écrit ces noms ailleurs. Celle de l'instance peut être ancienne.
+- ✔ `tests/e2e/tracker.spec.ts` joue avec la **dernière release** du vrai module et de `cosmere-enhanced-system`, qu'il
+  exige (`encounters.ts`, dans `.cache/`, sommes vérifiées ; il faut le réseau) : il échoue si elle écrit ces noms
+  ailleurs. Celle de l'instance peut être ancienne.
 
 ## Migration des personnages caviardés (#10, #20)
 
@@ -267,6 +278,10 @@ module ne lance jamais Foundry. Le guide `tests/e2e/kit/BANCS.md` dit la mise en
 repos et le suivi : le lire avant de toucher au banc. Les fichiers du kit ne se modifient pas ici (une nouvelle version
 arrive par une issue de ce dépôt) ; un défaut se signale dans « Pour le pilote ».
 
+- Foundry 14 : `FOUNDRY_BANCS_GENERATION=14 npm run test:e2e` (système porté, contenu officiel) ; les deux générations
+  se jouent avant une release.
+- `official.spec.ts` active le Handbook de l'instance et ne porte que des items du catalogue ; les autres gardent leurs
+  mots.
 - Environnement de l'utilisateur, jamais dans le dépôt : `FOUNDRY_BANCS_JETON`. Sans lui, ou sans service : « banc en jeu
   non disponible », sans repli. Licence de Foundry : **pas en CI**.
 - `npm run test:e2e` construit le module, réserve une place, joue tous les essais et la libère, même en échec. Pendant le
