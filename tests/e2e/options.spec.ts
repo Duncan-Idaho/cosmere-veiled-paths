@@ -1,6 +1,15 @@
 // Options du MJ (#9) : textes neutres, voile à l'ajout, annonce de la révélation, autre item voilé.
 import type { Locator, Page } from '@playwright/test';
-import { HERO, ITEMS, MODULE_ID, NEUTRAL_NAME, SENSITIVE, type ItemKey } from './content';
+import {
+  HERO,
+  ITEMS,
+  MODULE_ID,
+  NEUTRAL_NAME,
+  OTHER_HERO,
+  PACK,
+  SENSITIVE,
+  type ItemKey,
+} from './content';
 import { expect, settle, test } from './fixtures';
 import { STAGE_VEILS } from './leaks';
 import { resetHeroes } from './seed';
@@ -107,6 +116,63 @@ test('voile à l’ajout : désactivé par défaut, puis actif', async ({ gm, pl
   await reglages.poser(`${MODULE_ID}.veilOnAdd`, true);
   await add('path');
   await expect.poll(() => veils(gm, hero.uuid)).toEqual(STAGE_VEILS[1]);
+});
+
+/** Le joueur glisse le Path du compendium sur la fiche du personnage. */
+async function dropPath(page: Page, name: string): Promise<void> {
+  const sheet = await openActor(page, name);
+  await page.evaluate(
+    async ({ name, pack }) => {
+      game.actors.getName(name).sheet.setPosition({ left: 620, top: 20 });
+      ui.sidebar.collapse();
+      const app = await game.packs.get(`world.${pack}`).render(true);
+      (Array.isArray(app) ? app[0] : app)?.setPosition?.({ left: 0, top: 20 });
+    },
+    { name, pack: PACK },
+  );
+  const entry = page.locator('.directory-item', { hasText: ITEMS.path.name });
+  await entry.dragTo(sheet.locator('.window-content').first(), {
+    targetPosition: { x: 500, y: 600 },
+  });
+}
+
+test('voile à l’ajout par le joueur, avec puis sans MJ : une seule écriture', async ({
+  gm,
+  player,
+  reglages,
+  disconnect,
+}) => {
+  const hero = await resetHeroes(gm, []);
+  await reglages.poser(`${MODULE_ID}.veilOnAdd`, true);
+
+  // Les écritures du drapeau des voiles, vues par une page : une par personnage.
+  const watch = (page: Page) =>
+    page.evaluate(() => {
+      const w = window as any;
+      w.cvpWrites = 0;
+      w.cvpHook = Hooks.on('updateActor', (_actor: unknown, changes: any) => {
+        if (changes.flags?.['cosmere-veiled-paths']) w.cvpWrites++;
+      });
+    });
+  const writes = (page: Page) => page.evaluate(() => (window as any).cvpWrites as number);
+  const unwatch = () =>
+    player.evaluate(() => Hooks.off('updateActor', (window as any).cvpHook as number));
+
+  await watch(player);
+  try {
+    await dropPath(player, HERO);
+    await expect.poll(() => veils(player, hero.uuid)).toEqual(STAGE_VEILS[1]);
+    await settle(gm, player);
+    expect(await writes(player)).toBe(1);
+
+    await disconnect(gm);
+    await dropPath(player, OTHER_HERO);
+    await expect.poll(() => veils(player, hero.otherUuid)).toEqual(STAGE_VEILS[1]);
+    await settle(player);
+    expect(await writes(player)).toBe(2);
+  } finally {
+    await unwatch();
+  }
 });
 
 test('annonce : seulement ce qui est révélé, jamais en voilant, désactivable', async ({

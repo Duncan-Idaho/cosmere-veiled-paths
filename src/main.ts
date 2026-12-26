@@ -346,11 +346,11 @@ Hooks.once('ready', () => startOfficial(refreshAll));
 Hooks.once('ready', () => rememberVeils(game.actors as unknown as Iterable<SheetActor>));
 Hooks.on('createActor', (actor: unknown) => rememberVeils([actor as SheetActor]));
 
-// Un Path voilé dès son ajout : le MJ actif seulement (le hook passe chez chaque client), et jamais sur un personnage
-// dont les voiles ont déjà été réglés.
-Hooks.on('createItem', (item: unknown) => {
+// Un Path voilé dès son ajout : un geste, joué par le client qui l'ajoute, avec ou sans MJ (le hook passe chez chacun),
+// et jamais sur un personnage dont les voiles ont déjà été réglés.
+Hooks.on('createItem', (item: unknown, _options: object, userId: string) => {
   const { actor, type } = item as VeilableItem & { actor: SheetActor | null };
-  if (!game.users?.activeGM?.isSelf || type !== 'path' || actor?.type !== 'character') return;
+  if (userId !== game.userId || type !== 'path' || actor?.type !== 'character') return;
   if (!readOption('veilOnAdd') || actor.flags[MODULE_ID]?.[VEILS_FLAG]) return;
   if (!isKnown(item as VeilableItem)) return;
   void actor.update({ flags: { [MODULE_ID]: { [VEILS_FLAG]: stageVeils(1) } } });
