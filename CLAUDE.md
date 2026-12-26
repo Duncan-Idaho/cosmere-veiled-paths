@@ -182,8 +182,8 @@ essai :
   mot hors vocabulaire ou un arbre fermé. Ordre : variante du personnage (drapeau
   `texts`, saisie dans le panneau) → réglage du monde `texts.<clé>` → texte par défaut (`CVP.Neutral`). Un texte vidé
   revient au suivant. Rien n'est écrit dans un item.
-- Voile à l'ajout : réglage `veilOnAdd` (défaut faux). Le MJ actif baisse les six voiles quand un Path du catalogue
-  est ajouté à un personnage dont le drapeau `veils` n'existe pas encore.
+- Voile à l'ajout : réglage `veilOnAdd` (défaut faux). Le client qui ajoute un Path du catalogue, joueur ou MJ, avec ou
+  sans MJ connecté (#50), baisse les six voiles d'un personnage dont le drapeau `veils` n'existe pas encore.
 - Annonce : réglages `announce.message` et `announce.sound` (défaut vrai). Le client du joueur propriétaire compare l'état
   des voiles au dernier connu (`announce.ts`) ; seuls les voiles levés sont nommés, rien quand on en baisse un. Son :
   `sounds/notify.wav`, fourni par Foundry.
