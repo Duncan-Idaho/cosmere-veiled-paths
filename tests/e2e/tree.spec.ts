@@ -163,8 +163,10 @@ test('joueur : arbre ouvert, autres voiles baissés, textes réécrits et suivis
       await expect(tooltip).toContainText(text);
     }
     expect(await groupTitles(player)).toEqual([VEILED.group]);
-    const seen = await player.evaluate(() => (window as any).seenTips as string[]);
-    expect(seen.length).toBeGreaterThan(1);
+    // Relevé à l'image qui suit : on l'attend.
+    const tips = () => player.evaluate(() => (window as any).seenTips as string[]);
+    await expect.poll(async () => (await tips()).length).toBeGreaterThan(1);
+    const seen = await tips();
     expect(seen.filter((text) => SENSITIVE.test(text))).toEqual([]);
     // La fiche de l'arbre montrerait l'original.
     expect(await treeLinks(path)).toBe(0);

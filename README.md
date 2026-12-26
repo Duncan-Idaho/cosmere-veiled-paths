@@ -78,7 +78,7 @@ them. No contributions or requests are sent to those projects.
 
 ## Requirements
 
-Foundry VTT 13 and the `cosmere-rpg` system 3.0.0 or later.
+Foundry VTT 13 or later (tried on 13.351 and 14.371) and the `cosmere-rpg` system 3.0.0 or later.
 
 ## Development
 

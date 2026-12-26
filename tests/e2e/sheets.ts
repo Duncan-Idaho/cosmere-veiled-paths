@@ -90,17 +90,58 @@ export async function setVeils(gm: Page, uuid: string, veils: Veil[]): Promise<v
   );
 }
 
+/** L'entrée du panneau dans le menu d'en-tête d'une fiche : Foundry 13 le pose dans la fiche, la 14 à part, sans action. */
+export const panelEntry = (page: Page): Locator =>
+  page.locator(
+    '.controls-dropdown [data-action="cvpOpenPanel"], .context-items .context-item:has-text("Veiled Paths")',
+  );
+
+/** Ouvre le panneau par le menu d'en-tête de la fiche ; en Foundry 14, un clic pendant que le menu se place se perd. */
+export async function clickPanelEntry(page: Page, sheet: Locator): Promise<void> {
+  await expect(async () => {
+    if (!(await panelEntry(page).isVisible())) {
+      await sheet.locator('.window-header [data-action="toggleControls"]').click();
+    }
+    await panelEntry(page).click({ timeout: 2_000 });
+    await expect(page.locator('.cvp-panel')).toBeVisible({ timeout: 3_000 });
+  }).toPass({ timeout: 30_000 });
+}
+
+/** L'acteur tel que le serveur le donne à un nouvel arrivant. */
+export const storedActor = (page: Page, uuid: string): Promise<any> =>
+  page.evaluate(async (uuid) => {
+    const { id } = await fromUuid(uuid);
+    // La réponse brute : des documents construits d'après elle perdent les actions portées, et la demande `world` est
+    // refusée en Foundry 14 quand elle est répétée (`retryAfter`).
+    const { result } = await (foundry.helpers as any).SocketInterface.dispatch('modifyDocument', {
+      type: 'Actor',
+      action: 'get',
+      operation: { query: { _id: id }, pack: null },
+    });
+    // Le système range les actions portées sous `system.__embedded` : remises dans `items`, comme chez le client.
+    const unembed = (item: any) => {
+      const carried = item.system?.__embedded?.items;
+      if (carried) delete item.system.__embedded;
+      item.items = (carried ?? item.items ?? []).map(unembed);
+      return item;
+    };
+    result[0].items.forEach(unembed);
+    return result[0];
+  }, uuid);
+
 /** Les items tels que le client les tient (`_source`) et tels que le serveur les donne à un nouvel arrivant. */
 export async function readItems(page: Page, uuid: string): Promise<{ client: any[]; base: any[] }> {
-  return page.evaluate(async (uuid) => {
-    const actor = await fromUuid(uuid);
-    const world: any = await new Promise((resolve) => game.socket.emit('world', resolve));
-    const stored = world.actors.find(({ _id }: any) => _id === actor.id);
-    // Les dates et auteurs de modification ne comptent pas.
-    const plain = (items: any[]) =>
-      JSON.parse(
-        JSON.stringify(items, (key, value) => (key === '_stats' ? undefined : value)),
-      ).sort((a: any, b: any) => a._id.localeCompare(b._id));
-    return { client: plain(actor.toObject().items), base: plain(stored.items) };
-  }, uuid);
+  const stored = await storedActor(page, uuid);
+  return page.evaluate(
+    async ({ uuid, stored }) => {
+      const actor = await fromUuid(uuid);
+      // Les dates et auteurs de modification ne comptent pas.
+      const plain = (items: any[]) =>
+        JSON.parse(
+          JSON.stringify(items, (key, value) => (key === '_stats' ? undefined : value)),
+        ).sort((a: any, b: any) => a._id.localeCompare(b._id));
+      return { client: plain(actor.toObject().items), base: plain(stored.items) };
+    },
+    { uuid, stored },
+  );
 }

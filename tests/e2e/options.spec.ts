@@ -4,15 +4,14 @@ import { HERO, ITEMS, MODULE_ID, NEUTRAL_NAME, SENSITIVE, type ItemKey } from '.
 import { expect, settle, test } from './fixtures';
 import { STAGE_VEILS } from './leaks';
 import { resetHeroes } from './seed';
-import { openActor, readItems, showTab } from './sheets';
+import { openActor, readItems, showTab, clickPanelEntry } from './sheets';
 
 const KEYS: ItemKey[] = ['path', 'goal', 'inhale', 'lampcraft', 'spark', 'flame'];
 const panel = (page: Page) => page.locator('.cvp-panel');
 
 async function openPanel(page: Page): Promise<Locator> {
   const sheet = await openActor(page, HERO);
-  await sheet.locator('.window-header [data-action="toggleControls"]').click();
-  await sheet.locator('.controls-dropdown [data-action="cvpOpenPanel"]').click();
+  await clickPanelEntry(page, sheet);
   await expect(panel(page)).toBeVisible();
   return panel(page);
 }

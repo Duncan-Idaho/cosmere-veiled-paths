@@ -8,12 +8,14 @@ import { fetchEncounters } from './encounters';
 import { miseEnPlace } from './kit/mise-en-place.mjs';
 import { seedWorld } from './seed';
 
-const reserve = (encounters: string) =>
+const reserve = (encounters: string[]) =>
   miseEnPlace({
     module: MODULE_ID,
+    // Foundry 13 par défaut ; la 14 se joue avec FOUNDRY_BANCS_GENERATION=14.
+    generation: process.env.FOUNDRY_BANCS_GENERATION ?? '13',
     // dist/ : le module construit (`npm run build`, fait par le script npm du banc).
     // Advanced Encounters n'est qu'installé : son essai l'active (`tracker.spec.ts`).
-    liens: ['dist', 'tests/e2e/regles', encounters],
+    liens: ['dist', 'tests/e2e/regles', ...encounters],
     modules: [RULES_ID],
     joueurs: [PLAYER, BYSTANDER],
     preparer: async (page) => {
