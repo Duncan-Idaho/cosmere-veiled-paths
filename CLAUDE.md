@@ -254,8 +254,8 @@ jeu ; les textes neutres sont écrits pour lui.
 
 ## Connaissances nouvelles
 
-Ce qui servirait au-delà de ce module (Foundry, système, modules tiers) s'écrit dans une section « Pour le pilote » de l'état de l'issue en
-cours, ou d'une issue en `Backlog`.
+Ce qui servirait au-delà de ce module (Foundry, système, modules tiers) se fait savoir aussitôt par l'outil `remonter`
+du gouverneur (skill `remontee`) : un sujet par appel, compréhensible seul.
 
 ## Développement
 
@@ -278,7 +278,7 @@ npm run test:e2e   # banc en jeu, sur le poste seulement
 Le banc e2e passe par le **service de bancs** du poste, avec le kit de `tests/e2e/kit/` (version dans `VERSION`). Le
 module ne lance jamais Foundry. Le guide `tests/e2e/kit/BANCS.md` dit la mise en place, la remise à zéro, l'attente de
 repos et le suivi : le lire avant de toucher au banc. Les fichiers du kit ne se modifient pas ici (une nouvelle version
-arrive par une issue de ce dépôt) ; un défaut se signale dans « Pour le pilote ».
+arrive par une issue de ce dépôt) ; un défaut se signale par l'outil `remonter`.
 
 - Foundry 14 : `FOUNDRY_BANCS_GENERATION=14 npm run test:e2e` (système porté, contenu officiel) ; les deux générations
   se jouent avant une release.
