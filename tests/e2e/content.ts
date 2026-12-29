@@ -3,6 +3,8 @@
 export const MODULE_ID = 'cosmere-veiled-paths';
 /** Module de règles fictif (`regles/`) : types, compétences et section d'actions que le système seul n'a pas. */
 export const RULES_ID = 'cvp-e2e-rules';
+/** Cosmere Advanced Encounters (fork) et son socle, servis par l'instance, dans l'ordre d'activation. */
+export const ENCOUNTERS = ['cosmere-enhanced-system', 'cosmere-advanced-encounters'];
 export const PLAYER = 'Joueur e2e';
 /** Un second joueur, propriétaire d'aucun personnage. */
 export const BYSTANDER = 'Autre joueur e2e';

@@ -1,10 +1,9 @@
 // Suivi de combat d'Advanced Encounters (#44), avec le vrai module : le nom d'une action, enregistré par celui qui l'a
 // jouée, se lit selon le voile de chaque lecteur. L'essai échoue si ce module écrit ces noms ailleurs.
 import type { Locator, Page } from '@playwright/test';
-import { ITEMS, MODULE_ID, VEILED } from './content';
+import { ENCOUNTERS, ITEMS, MODULE_ID, VEILED } from './content';
 import { expect, settle, test } from './fixtures';
 import { attendrePret, fermerFenetres } from './kit/foundry.mjs';
-import { ENCOUNTERS } from './encounters';
 import { addNeighbour, enableModules, resetHeroes, use } from './seed';
 import { setVeiled, setVeils } from './sheets';
 

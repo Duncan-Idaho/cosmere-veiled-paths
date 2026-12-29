@@ -5,7 +5,6 @@ export default tseslint.config(
   {
     ignores: [
       'dist/',
-      '.cache/',
       'test-results/',
       'playwright-report/',
       'tests/e2e/kit/',

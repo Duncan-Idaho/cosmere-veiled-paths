@@ -235,9 +235,9 @@ essai :
 - Voiles : celui du lecteur voilé partout, et tous ceux du combattant si le joueur en est propriétaire. Un joueur non voilé
   lit le vrai nom.
 - Le texte d'origine de chaque bouton est gardé en mémoire : `followReader` relit les suivis ouverts sans les rendre.
-- ✔ `tests/e2e/tracker.spec.ts` joue avec la **dernière release** du vrai module et de `cosmere-enhanced-system`, qu'il
-  exige (`encounters.ts`, dans `.cache/`, sommes vérifiées ; il faut le réseau) : il échoue si elle écrit ces noms
-  ailleurs. Celle de l'instance peut être ancienne.
+- ✔ `tests/e2e/tracker.spec.ts` joue avec le vrai module et son socle `cosmere-enhanced-system`, servis par l'instance à
+  leur **dernière release** (`kit/BANCS.md`, « Dépendances servies par l'instance ») : il échoue si elle écrit ces noms
+  ailleurs. Rien n'est téléchargé.
 
 ## Migration des personnages caviardés (#10, #20)
 
@@ -298,6 +298,9 @@ arrive par une issue de ce dépôt) ; un défaut se signale par l'outil `remonte
   gestes sont dans `sheets.ts`.
 - Pas d'attente fixe : un état, ou le repos des pages (`settle`, `repos.mjs` copié dans `regles/`, qui enveloppe les
   gestionnaires de `Hooks` : la fonction d'origine est sous `Symbol.for('banc.repos.origine')`).
+- `boot.spec.ts` démarre le module **sans** le module d'essai, en MJ et en joueur, sans aucune erreur.
+- Sans canevas, aucun essai ne crée de scène ni de jeton : la remise à zéro n'a ni vision ni vue à rendre. Un essai qui le
+  ferait donne une `remiseAZero()` au module d'essai.
 - Items fictifs dans `content.ts`, types et sections que donnerait un module de règles dans `regles/` (module d'essai
   `cvp-e2e-rules`). Aucun texte ni image sous licence. Un autre contenu de l'instance reste inactif (`global-setup.ts`
   le contrôle).
