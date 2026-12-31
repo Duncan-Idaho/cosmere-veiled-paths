@@ -1,4 +1,4 @@
-// Contournement d'un défaut de cosmere-rpg 3.1.2 (#13) : la récompense d'un goal s'exécute chez chaque client connecté.
+// Contournement d'un défaut de cosmere-rpg 3.1.2, toujours là en 3.2.1 (#13) : la récompense d'un goal s'exécute chez chaque client connecté.
 // À retirer avec ce fichier quand le système transmettra l'utilisateur (voir CLAUDE.md).
 
 /** Type d'événement d'item du système (`CONFIG.COSMERE.items.events.types`). */
