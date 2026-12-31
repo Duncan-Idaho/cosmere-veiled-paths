@@ -35,14 +35,14 @@ dans les issues GitHub.
 | Dépendance | Version | Source |
 | --- | --- | --- |
 | Foundry VTT | 13.351 (travail) ; 14.371 essayée et déclarée (#48) | code non public : pas de lien |
-| Système `cosmere-rpg` | 3.2.1 (minimum déclaré 3.0.0) | `the-metalworks/cosmere-rpg`, tag `release-3.2.1` |
+| Système `cosmere-rpg` | 3.2.2 (minimum déclaré 3.0.0) | `the-metalworks/cosmere-rpg`, tag `release-3.2.2` |
 
 Lire le code d'une dépendance à son tag (clone en lecture seule hors du dépôt), jamais sa branche principale. Ces
 versions sont tenues à jour par des issues de ce dépôt quand elles changent.
 
 ## Ce qu'il faut savoir
 
-Sources : `the-metalworks/cosmere-rpg`, tag `release-3.2.1`. Les points marqués ✔ sont constatés dans l'instance de test
+Sources : `the-metalworks/cosmere-rpg`, tag `release-3.2.2`. Les points marqués ✔ sont constatés dans l'instance de test
 (#4, `npm run test:e2e`) ; les autres sont lus dans le code seulement.
 
 - ✔ Approche retenue : sur le client du joueur, nom et description réécrits dans les **données préparées** de l'item
@@ -158,7 +158,7 @@ essai :
 
 ## Récompense d'un goal (#13)
 
-- Contournement du défaut de `cosmere-rpg` 3.1.2, toujours là en 3.2.1 (surges en double), pour les goals de tout personnage, voilé ou non :
+- Contournement du défaut de `cosmere-rpg` 3.1.2, toujours là en 3.2.2 (surges en double), pour les goals de tout personnage, voilé ou non :
   `src/goals.ts` enveloppe la `condition` de l'événement `goal-complete` (posé à `ready`). Seul le client qui a coché,
   connu par `updateItem`, exécute la récompense ; aucun item n'est supprimé après coup. ✔ Constaté à plusieurs clients.
 - Il s'efface de lui-même si le système passe plus que le goal à `completeGoal`, ou change l'hôte de l'événement. Pour le
@@ -289,8 +289,7 @@ module ne lance jamais Foundry. Le guide `tests/e2e/kit/BANCS.md` dit la mise en
 repos et le suivi : le lire avant de toucher au banc. Les fichiers du kit ne se modifient pas ici (une nouvelle version
 arrive par une issue de ce dépôt) ; un défaut se signale par l'outil `remonter`.
 
-- Le banc vise `cosmere-rpg` 3.2.1 : `FOUNDRY_BANCS_SYSTEME=3.2.1 npm run test:e2e` tant que le service de bancs ne la
-  sert pas par défaut.
+- Le banc vise `cosmere-rpg` 3.2.2, servie par défaut par le service de bancs : `npm run test:e2e`.
 - Foundry 14 : `FOUNDRY_BANCS_GENERATION=14 npm run test:e2e` (système porté, contenu officiel) ; les deux générations
   se jouent avant une release.
 - `official.spec.ts` active le Handbook de l'instance et ne porte que des items du catalogue ; les autres gardent leurs
