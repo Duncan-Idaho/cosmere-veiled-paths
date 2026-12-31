@@ -13,10 +13,6 @@ const STAGE: Record<1 | 2, Veil[]> = {
   2: ['surges', 'spren', 'radiant', 'lore'],
 };
 
-/** La version du système est au moins la 3.2.0. */
-const hasTreeButton = (version: string): boolean =>
-  version.localeCompare('3.2.0', undefined, { numeric: true }) >= 0;
-
 /** Ouvre la fiche du Path depuis la fiche du personnage, sur l'onglet Talents. */
 async function openTree(page: Page, id: string): Promise<Locator> {
   const sheet = await openActor(page);
@@ -102,8 +98,6 @@ test('joueur : l’arbre suit les voiles sans recharger, dans les deux sens', as
 
 // cosmere-rpg 3.2.0 : bouton « Open Talent Tree » dans l'onglet Talents du personnage.
 test('joueur : le bouton « Open Talent Tree » suit les voiles', async ({ gm, player }) => {
-  const version = await gm.evaluate(() => game.system.version);
-  test.skip(!hasTreeButton(version), `pas de bouton sous cosmere-rpg ${version}`);
   const hero = await resetHeroes(gm, ['path', 'spark']);
   const open = async () => {
     const sheet = await openActor(player);
@@ -161,6 +155,10 @@ test('joueur : arbre ouvert, autres voiles baissés, textes réécrits et suivis
       VEILED.connection,
     ]) {
       await expect(tooltip).toContainText(text);
+    }
+    // Prérequis en liste (3.2) : la surge acquise ou à venir garde son nom, l'arbre étant ouvert.
+    for (const text of [ITEMS.lampcraft.name, ITEMS.wickbinding.name, 'or']) {
+      await expect(tooltip.locator('.prerequisites')).toContainText(text);
     }
     expect(await groupTitles(player)).toEqual([VEILED.group]);
     // Relevé à l'image qui suit : on l'attend.

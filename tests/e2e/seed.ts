@@ -90,10 +90,10 @@ export async function seedWorld(page: Page): Promise<void> {
 
       const glow = await create('glow', 'talent', { id: 'glow' });
 
-      const [first, second, third, group, rule, need, words, friend] = Array.from(
-        { length: 8 },
+      const [first, second, third, group, rule, need, words, friend, skill, power] = Array.from(
+        { length: 10 },
         () => foundry.utils.randomID(),
-      ) as [string, string, string, string, string, string, string, string];
+      ) as [string, string, string, string, string, string, string, string, string, string];
       const goal = await create('goal', 'goal', {
         id: 'test-words',
         level: 0,
@@ -120,7 +120,7 @@ export async function seedWorld(page: Page): Promise<void> {
         prerequisites,
         connections: {},
       });
-      // Un groupe : son titre se dessine dans l'arbre, et son talent a trois sortes de prérequis.
+      // Un groupe : son titre se dessine dans l'arbre, et son talent a cinq sortes de prérequis.
       const inner = await Item.implementation.create(
         {
           name: groupName,
@@ -143,6 +143,25 @@ export async function seedWorld(page: Page): Promise<void> {
                     },
                   },
                   [friend]: { id: friend, type: 'connection', description: connection },
+                  // Prérequis en liste (cosmere-rpg 3.2) : une entrée suffit.
+                  [skill]: {
+                    id: skill,
+                    type: 'skill',
+                    skills: [
+                      { key: 'ath', value: 1 },
+                      { key: 'agi', value: 2 },
+                    ],
+                  },
+                  [power]: {
+                    id: power,
+                    type: 'power',
+                    powers: Object.fromEntries(
+                      [lampcraft, wickbinding].map((surge: any) => [
+                        surge.system.id,
+                        { id: surge.system.id, uuid: surge.uuid, label: surge.name },
+                      ]),
+                    ),
+                  },
                 }),
                 position: { x: 0, y: 0 },
               },

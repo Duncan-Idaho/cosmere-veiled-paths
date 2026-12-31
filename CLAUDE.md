@@ -35,14 +35,14 @@ dans les issues GitHub.
 | Dépendance | Version | Source |
 | --- | --- | --- |
 | Foundry VTT | 13.351 (travail) ; 14.371 essayée et déclarée (#48) | code non public : pas de lien |
-| Système `cosmere-rpg` | 3.1.2 (minimum déclaré 3.0.0) | `the-metalworks/cosmere-rpg`, tag `release-3.1.2` |
+| Système `cosmere-rpg` | 3.2.1 (minimum déclaré 3.0.0) | `the-metalworks/cosmere-rpg`, tag `release-3.2.1` |
 
 Lire le code d'une dépendance à son tag (clone en lecture seule hors du dépôt), jamais sa branche principale. Ces
 versions sont tenues à jour par des issues de ce dépôt quand elles changent.
 
 ## Ce qu'il faut savoir
 
-Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`. Les points marqués ✔ sont constatés dans l'instance de test
+Sources : `the-metalworks/cosmere-rpg`, tag `release-3.2.1`. Les points marqués ✔ sont constatés dans l'instance de test
 (#4, `npm run test:e2e`) ; les autres sont lus dans le code seulement.
 
 - ✔ Approche retenue : sur le client du joueur, nom et description réécrits dans les **données préparées** de l'item
@@ -78,6 +78,15 @@ Sources : `the-metalworks/cosmere-rpg`, tag `release-3.1.2`. Les points marqués
 - Foundry 13 est la version de travail ; rien qui casse en 14 : pas d'AppV1 nouvelle, pas de jQuery dans les hooks de
   rendu, éléments DOM natifs.
 
+## cosmere-rpg 3.2 (#57)
+
+- ✔ Droit Limité : la fiche ne rend que ce que permet le réglage du monde `limitedVisibility`
+  (`src/system/applications/ownership-visibility-menu.ts`) ; des onglets et des éléments manquent. Le module ne suppose la
+  présence d'aucun d'eux. Essayé, réglage par défaut puis tout montré (`limited.spec.ts`).
+- Arbres de talents : les prérequis `attribute`, `skill`, `ancestry`, `culture` et `power` sont des listes, dont une entrée
+  suffit ; le module ne lit que ceux de talent et de goal (`src/tree.ts`).
+- Réglage `applyButtonsTo` : des mots au lieu de nombres ; le module ne le lit pas.
+
 ## Foundry 14 (#48)
 
 Essayé en 14.371 avec le système porté (3.2.0.1) et le Handbook 3.1.1 : aucun défaut du module. Ce qui diffère pour un
@@ -111,7 +120,7 @@ essai :
   couverts.
 - ✔ Dans le Handbook, seuls les Paths portent un arbre ; les surges n'ont pas d'onglet Talents. Les arbres n'ont pas de
   `system.id` : leurs noms sont au catalogue par `type` + nom.
-- ✔ Deux rafraîchissements simultanés de la vue dessinent chaque groupe deux fois (défaut du système 3.1.2, visible aussi
+- ✔ Deux rafraîchissements simultanés de la vue dessinent chaque groupe deux fois (défaut du système, vu en 3.1.2, visible aussi
   chez le MJ) ; le module les met l'un après l'autre chez le joueur.
 - ✔ Le système cache le titre des fenêtres de classe `sheet` : une fiche qui en a besoin le réaffiche en CSS.
 - ✔ Un changement de réglage ne prépare rien à nouveau : le client du joueur appelle `actor.reset()`, qui prépare aussi ses
@@ -149,7 +158,7 @@ essai :
 
 ## Récompense d'un goal (#13)
 
-- Contournement du défaut de `cosmere-rpg` 3.1.2 (surges en double), pour les goals de tout personnage, voilé ou non :
+- Contournement du défaut de `cosmere-rpg` 3.1.2, toujours là en 3.2.1 (surges en double), pour les goals de tout personnage, voilé ou non :
   `src/goals.ts` enveloppe la `condition` de l'événement `goal-complete` (posé à `ready`). Seul le client qui a coché,
   connu par `updateItem`, exécute la récompense ; aucun item n'est supprimé après coup. ✔ Constaté à plusieurs clients.
 - Il s'efface de lui-même si le système passe plus que le goal à `completeGoal`, ou change l'hôte de l'événement. Pour le
@@ -163,7 +172,7 @@ essai :
 
 - ✔ `cosmere-rpg` 3.2.0 coupe en deux lignes le type d'un Path (« Radiant ⏎ Path ») : les règles du vocabulaire admettent
   tout blanc entre les deux mots (#46). Son bouton « Open Talent Tree » (onglet Talents du personnage) ouvre la fiche
-  d'item : mêmes voiles, `tree.spec.ts` le vise (essai sauté avant la 3.2.0).
+  d'item : mêmes voiles, `tree.spec.ts` le vise.
 - ✔ Les infobulles des conditions (`data-tooltip`, HTML tiré d'un journal du système) contiennent « Radiant » : réécrites au
   rendu, comme l'identifiant (`system.id`) et l'onglet Events d'un item du catalogue. Un champ réécrit est désactivé (non
   envoyé avec le formulaire).
@@ -280,6 +289,8 @@ module ne lance jamais Foundry. Le guide `tests/e2e/kit/BANCS.md` dit la mise en
 repos et le suivi : le lire avant de toucher au banc. Les fichiers du kit ne se modifient pas ici (une nouvelle version
 arrive par une issue de ce dépôt) ; un défaut se signale par l'outil `remonter`.
 
+- Le banc vise `cosmere-rpg` 3.2.1 : `FOUNDRY_BANCS_SYSTEME=3.2.1 npm run test:e2e` tant que le service de bancs ne la
+  sert pas par défaut.
 - Foundry 14 : `FOUNDRY_BANCS_GENERATION=14 npm run test:e2e` (système porté, contenu officiel) ; les deux générations
   se jouent avant une release.
 - `official.spec.ts` active le Handbook de l'instance et ne porte que des items du catalogue ; les autres gardent leurs
