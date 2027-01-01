@@ -1,6 +1,6 @@
 // Ce qui sort de la fiche (#8) : cartes de chat de l'auteur MJ ou joueur, fenêtres de jet et de dialogue.
 import { ITEMS, VEILED } from './content';
-import { expect, test } from './fixtures';
+import { expect, settle, test } from './fixtures';
 import { attendrePret } from './kit/foundry.mjs';
 import { forbidden, leaks, STAGE_VEILS } from './leaks';
 import { resetHeroes } from './seed';
@@ -161,3 +161,74 @@ for (const [name, open] of [
     await rollDialog(player).locator('[data-action="close"]').click();
   });
 }
+
+const openChatTab = (page: Page) =>
+  page.evaluate(() => {
+    const sidebar = ui.sidebar as any;
+    sidebar.expand();
+    sidebar.changeTab('chat', 'primary');
+  });
+
+// En Foundry 13, `updateMessage` ajoute au journal un message qui n'y est pas, visible ou non (#60).
+test('un changement de voile ne montre pas au joueur les cartes chuchotées au MJ', async ({
+  gm,
+  player,
+}) => {
+  const hero = await resetHeroes(gm, ['path', 'inhale']);
+  await setStage(gm, hero.uuid, 1);
+  await use(gm, hero.uuid, hero.items.inhale);
+  // Une carte de l'acteur et une carte d'item d'un autre locuteur, chuchotées au MJ.
+  await gm.evaluate(
+    async ({ uuid, id }) => {
+      const actor: any = await fromUuid(uuid);
+      for (const speaker of [{ actor: actor.id }, { alias: 'Nobody' }]) {
+        await ChatMessage.create({
+          content: '<p>Only the GM reads this.</p>',
+          speaker,
+          whisper: [game.user.id],
+          flags: { 'cosmere-rpg': { message: { item: id } } },
+        } as any);
+      }
+    },
+    { uuid: hero.uuid, id: hero.items.inhale },
+  );
+
+  // Le journal affiché, pas `message.visible` : c'est lui qui montrait les cartes.
+  for (const page of [gm, player]) await openChatTab(page);
+  const shown = (page: Page) => page.locator('#chat li.chat-message:visible');
+  await expect(shown(gm)).toHaveCount(3);
+  await expect(shown(player)).toHaveCount(1);
+  await setStage(gm, hero.uuid, 4);
+  await expect(player.locator('#chat')).toContainText(ITEMS.inhale.name);
+  await settle(gm, player);
+  await expect(shown(player)).toHaveCount(1);
+  await expect(player.locator('#chat')).not.toContainText('Only the GM reads this.');
+});
+
+// Au-delà du lot que charge le journal, un redessin y remettrait une vieille carte, sous les messages récents.
+test('un changement de voile ne ramène pas au journal une carte trop vieille pour y être', async ({
+  gm,
+  player,
+}) => {
+  const hero = await resetHeroes(gm, ['path', 'inhale']);
+  await setStage(gm, hero.uuid, 1);
+  await use(gm, hero.uuid, hero.items.inhale);
+  await gm.evaluate(async () => {
+    const filler = Array.from({ length: CONFIG.ChatMessage.batchSize + 5 }, (_, index) => ({
+      content: '<p>Filler ' + index + '</p>',
+    }));
+    await ChatMessage.implementation.createDocuments(filler as any);
+  });
+  await player.reload();
+  await attendrePret(player);
+  await settle(player);
+
+  const old = player.locator('#chat li.chat-message', { hasText: VEILED.inhale.name });
+  const shown = player.locator('#chat li.chat-message');
+  await expect(old).toHaveCount(0);
+  const count = await shown.count();
+  await setStage(gm, hero.uuid, 4);
+  await settle(gm, player);
+  await expect(shown).toHaveCount(count);
+  await expect(player.locator('#chat')).not.toContainText(ITEMS.inhale.name);
+});

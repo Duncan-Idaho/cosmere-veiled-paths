@@ -207,6 +207,9 @@ essai :
   (`getDescriptionHTML`), réécrit ou original selon les voiles. Le texte
   stocké n'est jamais lu ni modifié ; une carte du joueur, enregistrée neutre, montre l'original après la révélation.
   Au changement de voile, les cartes de l'acteur sont rendues à nouveau (`ui.chat.updateMessage`).
+- ✔ En Foundry 13, `updateMessage` insère au journal un message qui n'y est pas, sans regarder `visible` (#60) :
+  ne lui donner ni un message invisible (chuchoté au MJ), ni un message plus vieux que ceux que le journal a chargés
+  (`isInLog`). Un essai lit le journal affiché (`li.chat-message:visible`), pas `message.visible`.
 - ✔ libWrapper actif : l'enveloppe lui est confiée (`src/wrap.ts`, type `WRAPPER`), sinon elle remplace la méthode. Une
   méthode remplacée à côté d'un module qui l'enveloppe par libWrapper (Advanced Cards) fait signaler un conflit à chaque
   chargement (#36). Au banc, `libwrapper.spec.ts` active libWrapper, et les règles fictives jouent l'autre module.

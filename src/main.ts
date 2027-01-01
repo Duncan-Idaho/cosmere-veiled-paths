@@ -136,6 +136,8 @@ function findCardItem(actor: SheetActor, id: string, title: string): SheetItem |
 }
 
 interface Message {
+  id: string;
+  visible: boolean;
   speakerActor: SheetActor | null;
   getFlag(scope: string, key: string): unknown;
   renderHTML(options?: object): Promise<HTMLElement>;
@@ -175,14 +177,35 @@ Hooks.once('setup', () => {
   );
 });
 
+interface ChatLog {
+  element?: HTMLElement;
+  popout?: { element?: HTMLElement };
+  updateMessage(message: Message): unknown;
+}
+
+/**
+ * En Foundry 13, `updateMessage` ajoute au journal un message qui n'y est pas : on ne lui donne ni un message que
+ * l'utilisateur ne voit pas (chuchoté au MJ), ni un message plus vieux que ceux que le journal a chargés. Un message plus
+ * récent et encore absent est en cours d'affichage : il reste à redessiner.
+ */
+function isInLog(log: ChatLog, message: Message, index: number): boolean {
+  if (!message.visible) return false;
+  const logs = [log.element, log.popout?.element];
+  if (logs.some((element) => element?.querySelector(`[data-message-id="${message.id}"]`)))
+    return true;
+  const oldest = log.element?.querySelector<HTMLElement>('[data-message-id]')?.dataset.messageId;
+  return !oldest || index > game.messages!.contents.findIndex(({ id }) => id === oldest);
+}
+
 /** Les cartes déjà affichées suivent l'état des voiles ; sans acteur, toutes les cartes d'un item. */
 function renderChatCards(actor?: SheetActor): void {
-  for (const message of game.messages as unknown as Iterable<Message>) {
-    if (actor ? message.speakerActor === actor : message.getFlag('cosmere-rpg', 'message.item'))
-      void (ui.chat as unknown as { updateMessage(message: Message): unknown }).updateMessage(
-        message,
-      );
-  }
+  const log = ui.chat as unknown as ChatLog;
+  (game.messages!.contents as unknown as Message[]).forEach((message, index) => {
+    const concerned = actor
+      ? message.speakerActor === actor
+      : message.getFlag('cosmere-rpg', 'message.item');
+    if (concerned && isInLog(log, message, index)) void log.updateMessage(message);
+  });
 }
 
 Hooks.once('init', () => {
